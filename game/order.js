@@ -149,15 +149,19 @@
       };
     }
 
-    // Pavlova Edamame Easter egg chance (approx 18% or forced in tests)
+    // Pavlova Edamame Easter egg chance (respects level orderProfile.specialChance if provided)
+    const levelProfile = opts.orderProfile || null;
     const allowEasterEgg = scene.id === 'pavlova' && scene.easterEgg;
+    const eggProb =
+      levelProfile && typeof levelProfile.specialChance === 'number' ? levelProfile.specialChance : 0.18;
     const triggerEasterEgg =
       allowEasterEgg &&
       (opts.forceEasterEgg === true ||
-        (opts.forceEasterEgg !== false && prevSignature !== 'edamame:3' && rng() < 0.18));
+        (opts.forceEasterEgg !== false && prevSignature !== 'edamame:3' && rng() < eggProb));
 
     if (triggerEasterEgg) {
-      const eggCount = mode.id === 'l1' ? Math.min(3, mode.maxTotal) : Math.min(4, mode.maxTotal);
+      const eggMaxTotal = levelProfile ? levelProfile.maxTotal : mode.maxTotal;
+      const eggCount = mode.id === 'l1' ? Math.min(3, eggMaxTotal) : Math.min(4, eggMaxTotal);
       const items = [{ ingredientId: 'edamame', count: eggCount }];
       const signature = getOrderSignature(items);
       return {
@@ -165,6 +169,8 @@
         sceneId: scene.id,
         modeId: mode.id,
         customer: 'bluey',
+        speakerId: 'bluey',
+        voiceProfile: 'child',
         items,
         totalCount: eggCount,
         signature,
@@ -182,26 +188,31 @@
         ? scene.regularIngredients.slice()
         : scene.ingredients.slice();
 
+    const effMinTypes = levelProfile ? levelProfile.minTypes : mode.minTypes;
+    const effMaxTypes = levelProfile ? levelProfile.maxTypes : mode.maxTypes;
+    const effMinTotal = levelProfile ? levelProfile.minTotal : mode.minTotal;
+    const effMaxTotal = levelProfile ? levelProfile.maxTotal : mode.maxTotal;
+
     let bestItems = null;
     let bestSig = '';
 
     for (let attempt = 0; attempt < 24; attempt++) {
-      const maxTypesCap = Math.min(mode.maxTypes, pool.length);
-      const minTypesCap = Math.min(mode.minTypes, maxTypesCap);
+      const maxTypesCap = Math.min(effMaxTypes, pool.length);
+      const minTypesCap = Math.min(effMinTypes, maxTypesCap);
 
       // Pavlova favors 2 ingredients in L1 so 5-within concrete addition shines (e.g. 2 + 2 = 4)
       let typeCount;
-      if (scene.id === 'pavlova' && mode.id === 'l1') {
-        typeCount = rng() < 0.72 ? 2 : 1;
+      if (scene.id === 'pavlova' && mode.id === 'l1' && minTypesCap < maxTypesCap) {
+        typeCount = rng() < 0.72 ? Math.min(2, maxTypesCap) : minTypesCap;
       } else {
         typeCount = randInt(minTypesCap, maxTypesCap, rng);
       }
 
       const chosenIds = shuffle(pool, rng).slice(0, typeCount);
 
-      // Determine total budget within [max(typeCount, mode.minTotal), mode.maxTotal]
-      const minBudget = Math.max(typeCount, mode.minTotal);
-      const maxBudget = mode.maxTotal;
+      // Determine total budget within [max(typeCount, effMinTotal), max(typeCount, effMaxTotal)]
+      const minBudget = Math.max(typeCount, effMinTotal);
+      const maxBudget = Math.max(minBudget, effMaxTotal);
       const totalTarget = randInt(minBudget, maxBudget, rng);
 
       // Distribute counts >= 1 across chosenIds
@@ -446,6 +457,29 @@
     };
   }
 
+  function calculateOrderScore(options) {
+    const opts = options || {};
+    const base = 10;
+    const isFree = opts.modeId === 'free';
+    const wrongCount = Math.max(0, Math.floor(opts.wrongServeCount || 0));
+    const accuracyBonus = isFree || wrongCount === 0 ? 5 : 0;
+    const cookBonus = opts.cooked ? 5 : 0;
+    return {
+      base,
+      accuracyBonus,
+      cookBonus,
+      total: base + accuracyBonus + cookBonus,
+    };
+  }
+
+  function calculateLevelStars(levelMistakes, modeId) {
+    if (modeId === 'free') return 3;
+    const mistakes = Math.max(0, Math.floor(levelMistakes || 0));
+    if (mistakes <= 1) return 3;
+    if (mistakes <= 3) return 2;
+    return 1;
+  }
+
   function createServeLock() {
     let locked = false;
     return {
@@ -469,6 +503,8 @@
     generateOrder,
     countPlateItems,
     evaluateServe,
+    calculateOrderScore,
+    calculateLevelStars,
     createServeLock,
   };
 

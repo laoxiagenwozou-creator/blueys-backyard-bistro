@@ -198,6 +198,81 @@
     };
   }
 
+  function createRoundTokenGuard() {
+    let token = 1;
+    return {
+      current() {
+        return token;
+      },
+      next() {
+        token += 1;
+        return token;
+      },
+      isValid(t) {
+        return t === token;
+      },
+    };
+  }
+
+  function createSwirlGuard(options) {
+    const opts = options || {};
+    const thresholdPx = typeof opts.thresholdPx === 'number' ? opts.thresholdPx : 75;
+    const throttleMs = typeof opts.throttleMs === 'number' ? opts.throttleMs : 180;
+    const nowFn = typeof opts.now === 'function' ? opts.now : () => Date.now();
+
+    let activePointerId = null;
+    let lastX = 0;
+    let lastY = 0;
+    let accumDist = 0;
+    let lastTriggerTime = -Infinity;
+
+    return {
+      start(pointerId, x, y) {
+        activePointerId = pointerId;
+        lastX = x;
+        lastY = y;
+        accumDist = 0;
+      },
+      move(pointerId, x, y) {
+        if (activePointerId === null || pointerId !== activePointerId) {
+          return { triggered: false, reason: 'wrong_pointer' };
+        }
+        const dx = x - lastX;
+        const dy = y - lastY;
+        lastX = x;
+        lastY = y;
+        accumDist += Math.hypot(dx, dy);
+        if (accumDist < thresholdPx) {
+          return { triggered: false, reason: 'below_threshold' };
+        }
+        const now = nowFn();
+        if (now - lastTriggerTime < throttleMs) {
+          accumDist = 0;
+          return { triggered: false, reason: 'throttled' };
+        }
+        accumDist = 0;
+        lastTriggerTime = now;
+        return { triggered: true };
+      },
+      end(pointerId) {
+        if (pointerId === undefined || pointerId === activePointerId) {
+          activePointerId = null;
+          accumDist = 0;
+          return true;
+        }
+        return false;
+      },
+      reset() {
+        activePointerId = null;
+        accumDist = 0;
+        lastTriggerTime = -Infinity;
+      },
+      getActivePointerId() {
+        return activePointerId;
+      },
+    };
+  }
+
   const api = {
     POKE_COOLDOWN_MS,
     POKE_ANIMS,
@@ -207,6 +282,8 @@
     createPokeController,
     isWildDarkCuisine,
     buildDarkCuisineReaction,
+    createRoundTokenGuard,
+    createSwirlGuard,
   };
 
   if (typeof module === 'object' && module.exports) {

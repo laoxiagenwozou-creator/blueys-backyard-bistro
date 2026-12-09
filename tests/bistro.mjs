@@ -47,7 +47,7 @@ function makeSeededRng(seed) {
   };
 }
 
-console.log("Running Bluey's Backyard Bistro M4 Test Suite...\n");
+console.log("Running Bluey's Backyard Bistro M5 Test Suite...\n");
 
 // 1. 4 Scenes & Catalog Integrity (including M3 Takeaway & 3-voice family cast)
 await runTest('1. 4 scenes (incl. Takeaway), 3-voice family cast, Fortune Cookies, and complete catalog', () => {
@@ -797,6 +797,214 @@ await runTest('14. scenes.js M4 cooking props/poses ART_DATA mapping + SVG fallb
   } finally {
     globalThis.ART_DATA = prevArt;
   }
+});
+
+// 15. M5: 16-Level Progressive Adventure Catalog & Level-Aware Order Generation
+await runTest('15. catalog.js 16-level configuration integrity and level-profile order bounds', () => {
+  assert.equal(Catalog.CHAPTERS.length, 4, 'Must have 4 chapters');
+  assert.equal(Catalog.LEVELS.length, 16, 'Must have exactly 16 levels');
+
+  const validScenes = new Set(Object.keys(Catalog.SCENES));
+  const rng = makeSeededRng(20261209);
+
+  Catalog.LEVELS.forEach((lv, idx) => {
+    assert.equal(lv.id, idx + 1, `Level index ${idx} must have id ${idx + 1}`);
+    assert.equal(lv.chapterIndex, Math.floor(idx / 4) + 1);
+    assert.ok(validScenes.has(lv.sceneId), `L${lv.id} valid sceneId: ${lv.sceneId}`);
+    assert.ok(lv.title && lv.titleZh, `L${lv.id} has titles`);
+    assert.ok(lv.targetScore > 0, `L${lv.id} targetScore > 0`);
+    assert.ok(lv.bonusReward > 0, `L${lv.id} bonusReward > 0`);
+    assert.ok(
+      lv.orderProfile &&
+        lv.orderProfile.minTypes >= 1 &&
+        lv.orderProfile.maxTypes >= lv.orderProfile.minTypes &&
+        lv.orderProfile.minTotal >= lv.orderProfile.minTypes &&
+        lv.orderProfile.maxTotal >= lv.orderProfile.minTotal,
+      `L${lv.id} valid orderProfile`
+    );
+
+    // Every level generates valid orders within its orderProfile
+    const ord = Order.generateOrder(lv.sceneId, 'l1', {
+      orderProfile: lv.orderProfile,
+      forceEasterEgg: false,
+      rng,
+    });
+    assert.ok(ord.items.length >= lv.orderProfile.minTypes && ord.items.length <= lv.orderProfile.maxTypes);
+    assert.ok(ord.totalCount >= lv.orderProfile.minTotal && ord.totalCount <= lv.orderProfile.maxTotal);
+  });
+
+  // Chapter bosses on L4, L8, L12, L16 and L16 Grand Finale
+  for (const bossId of [4, 8, 12, 16]) {
+    assert.equal(Catalog.getLevel(bossId).isChapterBoss, true, `L${bossId} is Chapter Boss`);
+  }
+  assert.equal(Catalog.getLevel(16).isFinale, true, 'L16 is Grand Finale');
+});
+
+// 16. M5: Order Scoring Formula, Star Ratings & Automatic Next-Level Unlock
+await runTest('16. order.js scoring rules, star ratings, level completion, and next-level unlock', () => {
+  // Base 10 + Accuracy 5 + Cook 5 = 20
+  const perfect = Order.calculateOrderScore({ wrongServeCount: 0, cooked: true, modeId: 'l1' });
+  assert.equal(perfect.base, 10);
+  assert.equal(perfect.accuracyBonus, 5);
+  assert.equal(perfect.cookBonus, 5);
+  assert.equal(perfect.total, 20);
+
+  // With 1 mistake + cooked = 15
+  const withMistake = Order.calculateOrderScore({ wrongServeCount: 1, cooked: true, modeId: 'l1' });
+  assert.equal(withMistake.total, 15);
+
+  // Zero mistakes + skipped cook = 15
+  const skippedCook = Order.calculateOrderScore({ wrongServeCount: 0, cooked: false, modeId: 'l1' });
+  assert.equal(skippedCook.total, 15);
+
+  // Free play always gets accuracy bonus
+  const freeScore = Order.calculateOrderScore({ wrongServeCount: 2, cooked: true, modeId: 'free' });
+  assert.equal(freeScore.total, 20);
+
+  // Star rating thresholds
+  assert.equal(Order.calculateLevelStars(0, 'l1'), 3);
+  assert.equal(Order.calculateLevelStars(1, 'l1'), 3);
+  assert.equal(Order.calculateLevelStars(2, 'l1'), 2);
+  assert.equal(Order.calculateLevelStars(3, 'l1'), 2);
+  assert.equal(Order.calculateLevelStars(4, 'l1'), 1);
+  assert.equal(Order.calculateLevelStars(9, 'free'), 3);
+
+  // Level completion unlocks L2 and awards bonus Dollarbucks
+  const store = Profile.createProfileStore({ now: () => new Date('2026-12-09T14:00:00Z') });
+  assert.equal(store.isLevelUnlocked(1), true);
+  assert.equal(store.isLevelUnlocked(2), false);
+
+  const clr = store.recordLevelCompletion(1, { score: 40, stars: 3, bonusDollarbucks: 3 });
+  assert.equal(clr.ok, true);
+  assert.equal(clr.unlockedNextLevelId, 2);
+  assert.equal(clr.isGrandFinale, false);
+  assert.equal(store.isLevelUnlocked(2), true);
+  assert.equal(store.getState().levelProgress['1'].passed, true);
+  assert.equal(store.getState().levelProgress['1'].stars, 3);
+  assert.equal(store.getState().levelProgress['1'].bestScore, 40);
+  assert.equal(store.getState().dollarbucks, 3);
+
+  // L16 marks Grand Finale
+  const finale = store.recordLevelCompletion(16, { score: 110, stars: 3, bonusDollarbucks: 15 });
+  assert.equal(finale.isGrandFinale, true);
+  assert.equal(finale.unlockedNextLevelId, null);
+});
+
+// 17. M5: Lossless v1 -> v2 Profile Migration, unlockAllLevels Toggle & v1/v2 Export/Import Round-Trip
+await runTest('17. profile.js lossless v1->v2 migration, unlockAllLevels toggle, and strict v1/v2 JSON import', () => {
+  assert.equal(Profile.SCHEMA_VERSION, 2);
+
+  const legacyV1 = {
+    version: 1,
+    mode: 'l2',
+    activeScene: 'pavlova',
+    bgmEnabled: false,
+    voiceEnabled: true,
+    dollarbucks: 42,
+    totalOrdersCompleted: 19,
+    unlockedIds: ['hat_classic', 'hat_french', 'sticker_balloon'],
+    equippedHat: 'hat_french',
+    activeStickers: ['sticker_balloon'],
+    daily: {
+      date: '2026-12-09',
+      ordersCompleted: 5,
+      accurateCounts: 18,
+      wordsHeard: ['strawberry', 'bonjour'],
+      scenesPlayed: ['bbq', 'pavlova'],
+    },
+  };
+
+  const mem = new Map([[Profile.STORAGE_KEY, JSON.stringify(legacyV1)]]);
+  const storage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  // Loading v1 seamlessly migrates to v2 without losing any field
+  const store = Profile.createProfileStore({ storage, now: () => new Date('2026-12-09T15:00:00Z') });
+  const st = store.getState();
+  assert.equal(st.version, 2);
+  assert.equal(st.dollarbucks, 42);
+  assert.equal(st.totalOrdersCompleted, 19);
+  assert.equal(st.equippedHat, 'hat_french');
+  assert.equal(st.mode, 'l2');
+  assert.equal(st.daily.accurateCounts, 18);
+  assert.equal(st.activeLevelId, 1);
+  assert.equal(st.levelProgress['1'].unlocked, true);
+  assert.equal(st.levelProgress['16'].unlocked, false);
+
+  // unlockAllLevels toggle lets parents jump to L16 immediately
+  assert.equal(store.setActiveLevel(16), false);
+  store.setUnlockAllLevels(true);
+  assert.equal(store.isLevelUnlocked(16), true);
+  assert.equal(store.setActiveLevel(16), true);
+  assert.equal(store.getState().activeLevelId, 16);
+  assert.equal(store.getState().activeScene, 'fancy');
+
+  // Export v2 -> import into fresh store
+  const exportedV2 = store.exportJSON();
+  const store2 = Profile.createProfileStore({ now: () => new Date('2026-12-09T15:00:00Z') });
+  assert.equal(store2.importJSON(exportedV2).ok, true);
+  assert.equal(store2.getState().activeLevelId, 16);
+  assert.equal(store2.getState().unlockAllLevels, true);
+  assert.equal(store2.getState().dollarbucks, 42);
+
+  // Importing v1 JSON into v2 store also works losslessly
+  assert.equal(store2.importJSON(JSON.stringify(legacyV1)).ok, true);
+  assert.equal(store2.getState().version, 2);
+  assert.equal(store2.getState().dollarbucks, 42);
+
+  // Invalid v2 stars (> 3) must fail and roll back
+  const badV2 = JSON.parse(exportedV2);
+  badV2.levelProgress['1'].stars = 9;
+  assert.equal(store2.importJSON(JSON.stringify(badV2)).ok, false);
+  assert.equal(store2.getState().dollarbucks, 42);
+});
+
+// 18. M5: roundToken Stale Async Discard & Swirl Gesture 180ms Throttle + pointerId Lock
+await runTest('18. animator.js roundToken stale callback discard and swirlGuard 180ms throttle/pointerId isolation', async () => {
+  // 18a. roundToken invalidates stale chomp callbacks after level switch
+  const rt = Animator.createRoundTokenGuard();
+  const tokA = rt.current();
+  let staleCallbackApplied = false;
+
+  const fakeChomp = new Promise((resolve) => setTimeout(resolve, 15));
+  // User switches level before chomp finishes -> increments roundToken!
+  rt.next();
+  await fakeChomp.then(() => {
+    if (!rt.isValid(tokA)) return;
+    staleCallbackApplied = true;
+  });
+  assert.equal(staleCallbackApplied, false, 'Stale async callback must be discarded after roundToken increments');
+
+  // 18b. swirlGuard pointerId isolation & 180ms throttle
+  let fakeNow = 5000;
+  const swirl = Animator.createSwirlGuard({ thresholdPx: 75, throttleMs: 180, now: () => fakeNow });
+  swirl.start(101, 0, 0);
+  assert.equal(swirl.getActivePointerId(), 101);
+
+  // Different pointerId (second finger on iPad) must be ignored
+  assert.equal(swirl.move(202, 120, 0).reason, 'wrong_pointer');
+
+  // First valid swirl triggers!
+  assert.equal(swirl.move(101, 90, 0).triggered, true);
+
+  // Immediate wild swipe 40ms later must be throttled (prevents skipping all 3 steps at once!)
+  fakeNow += 40;
+  const rapid = swirl.move(101, 200, 0);
+  assert.equal(rapid.triggered, false);
+  assert.equal(rapid.reason, 'throttled');
+
+  // After 180ms cooldown, next swirl triggers cleanly
+  fakeNow += 180;
+  assert.equal(swirl.move(101, 300, 0).triggered, true);
+
+  // Ending mismatched pointerId does not clear active pointer; ending matching pointer clears it
+  assert.equal(swirl.end(202), false);
+  assert.equal(swirl.getActivePointerId(), 101);
+  assert.equal(swirl.end(101), true);
+  assert.equal(swirl.getActivePointerId(), null);
 });
 
 const failed = results.filter((r) => !r.ok);

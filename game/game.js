@@ -13,12 +13,16 @@
     const audio = root.BlueyAudio.createAudioEngine();
     const serveLock = orderMod.createServeLock();
     const pokeCtrl = animator.createPokeController();
+    const roundToken = animator.createRoundTokenGuard();
 
     let currentOrder = null;
     let cookMachine = animator.createCookStepMachine(profileStore.getState().activeScene);
     let previousSignature = '';
     let fancyTurnIndex = 0;
     let fortuneIndex = 0;
+    let currentScore = 0;
+    let levelMistakes = 0;
+    let lastOrderCooked = false;
     let plateItems = [];
     let customerMood = 'expectant';
     let chefMood = 'expectant';
@@ -49,17 +53,25 @@
       }
     }
 
-    function getActiveScene() {
+    function getActiveLevel() {
       const p = profileStore.getState();
-      return catalog.getScene(p.activeScene);
+      return catalog.getLevel(p.activeLevelId || 1);
+    }
+
+    function getActiveScene() {
+      const lv = getActiveLevel();
+      return catalog.getScene(lv.sceneId);
     }
 
     function renderAll() {
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
+      const level = catalog.getLevel(profile.activeLevelId || 1);
+      const scene = catalog.getScene(level.sceneId);
       ui.render({
         profile,
         scene,
+        level,
+        currentScore,
         order: currentOrder,
         plateItems,
         customerMood,
@@ -95,27 +107,37 @@
       });
     }
 
-    function createRoundOrder(sceneId, modeId) {
+    function createRoundOrder(sceneId, modeId, level) {
       const turnIdx = sceneId === 'fancy' ? fancyTurnIndex++ : 0;
       return orderMod.generateOrder(sceneId, modeId, {
         previousSignature,
         fancyTurnIndex: turnIdx,
+        orderProfile: level ? level.orderProfile : null,
       });
     }
 
     function startNewRound(opts) {
       const options = opts || {};
+      roundToken.next();
       clearTimers();
+      ui.cancelTransientAnimations();
       serveLock.release();
       celebrating = false;
       eating = false;
+      lastOrderCooked = false;
       plateItems = [];
       feedback = null;
       customerMood = 'expectant';
       chefMood = 'expectant';
 
+      if (options.resetLevelProgress) {
+        currentScore = 0;
+        levelMistakes = 0;
+      }
+
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
+      const level = catalog.getLevel(profile.activeLevelId || 1);
+      const scene = catalog.getScene(level.sceneId);
       cookMachine = animator.createCookStepMachine(scene.id);
 
       if (options.triggerPhoneIfFancy && scene.requiresPhoneRing && profile.mode !== 'free') {
@@ -126,7 +148,7 @@
       }
 
       waitingForPhone = false;
-      currentOrder = createRoundOrder(scene.id, profile.mode);
+      currentOrder = createRoundOrder(scene.id, profile.mode, level);
       previousSignature = currentOrder.signature;
       renderAll();
       ui.triggerCustomerEnter();
@@ -139,11 +161,13 @@
     function handleAnswerPhone() {
       unlockAudioOnce();
       if (!waitingForPhone) return;
+      const myToken = roundToken.current();
       audio.playPhoneRing();
       waitingForPhone = false;
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
-      currentOrder = createRoundOrder(scene.id, profile.mode);
+      const level = getActiveLevel();
+      const scene = catalog.getScene(level.sceneId);
+      currentOrder = createRoundOrder(scene.id, profile.mode, level);
       previousSignature = currentOrder.signature;
       feedback = {
         type: 'info',
@@ -162,7 +186,8 @@
           rate: 0.92,
         })
         .then(() => {
-          if (!celebrating && currentOrder && currentOrder.sceneId === 'fancy') {
+          if (!roundToken.isValid(myToken)) return;
+          if (!celebrating && !eating && currentOrder && currentOrder.sceneId === 'fancy') {
             feedback = null;
             renderAll();
             speakCurrentOrder();
@@ -170,12 +195,19 @@
         });
     }
 
-    function handleSwitchScene(sceneId) {
+    function handleSelectLevel(levelId) {
       unlockAudioOnce();
       audio.stopVoice();
-      profileStore.setActiveScene(sceneId);
+      if (!profileStore.setActiveLevel(levelId)) return;
       previousSignature = '';
-      startNewRound({ triggerPhoneIfFancy: true, speak: true });
+      startNewRound({ triggerPhoneIfFancy: true, speak: true, resetLevelProgress: true });
+    }
+
+    function handleSwitchScene(sceneId) {
+      const lv = catalog.LEVELS.find((l) => l.sceneId === sceneId && profileStore.isLevelUnlocked(l.id));
+      if (lv) {
+        handleSelectLevel(lv.id);
+      }
     }
 
     function handleAddIngredient(ingId) {
@@ -240,7 +272,7 @@
 
     function handleRemovePlateItem(uid) {
       unlockAudioOnce();
-      if (waitingForPhone || celebrating || serveLock.isLocked()) return;
+      if (waitingForPhone || celebrating || eating || serveLock.isLocked()) return;
       const target = plateItems.find((p) => p.uid === uid);
       if (!target) return;
 
@@ -303,6 +335,7 @@
       }
 
       // Gentle no-punishment feedback (NEVER clear plate!)
+      levelMistakes += 1;
       if (currentOrder) {
         currentOrder.wrongServeCount = result.wrongServeCount;
         currentOrder.hintIngredientIds = result.hintIngredientIds || [];
@@ -325,7 +358,12 @@
         voiceProfile: 'child',
       });
 
-      setTimeout(() => serveLock.release(), 420);
+      const myToken = roundToken.current();
+      setTimeout(() => {
+        if (roundToken.isValid(myToken)) {
+          serveLock.release();
+        }
+      }, 420);
     }
 
     function playCookingSfx(sceneId, step) {
@@ -355,6 +393,7 @@
       renderAll();
 
       if (state.completed) {
+        lastOrderCooked = true;
         finishServeTheatre(state.pendingServeResult);
       }
     }
@@ -363,6 +402,7 @@
       unlockAudioOnce();
       if (!cookMachine || !cookMachine.getState().active) return;
       const state = cookMachine.skip();
+      lastOrderCooked = false;
       audio.playBell();
       renderAll();
       finishServeTheatre(state.pendingServeResult);
@@ -373,9 +413,13 @@
         serveLock.release();
         return;
       }
+      const myToken = roundToken.current();
       const profile = profileStore.getState();
-      const scene = getActiveScene();
+      const level = getActiveLevel();
+      const scene = catalog.getScene(level.sceneId);
       const wildDarkCuisine = animator.isWildDarkCuisine(profile.mode, plateItems);
+      const orderWrongCount = (currentOrder && currentOrder.wrongServeCount) || 0;
+      const cookedBonusEarned = lastOrderCooked;
 
       eating = true;
       chefMood = 'cheering';
@@ -390,11 +434,26 @@
       // Play real Chomp-Chomp flying bites into customer's mouth!
       const eatenSnapshot = plateItems.slice();
       ui.playChompAnimation(eatenSnapshot, {
-        onBite: (idx) => audio.playChomp(idx),
-      }).then(() => {
+        onBite: (idx) => {
+          if (roundToken.isValid(myToken)) {
+            audio.playChomp(idx);
+          }
+        },
+      }).then((animRes) => {
+        if (!roundToken.isValid(myToken) || (animRes && animRes.cancelled)) {
+          return;
+        }
         eating = false;
         celebrating = true;
         plateItems = [];
+
+        const scoreBreakdown = orderMod.calculateOrderScore({
+          wrongServeCount: orderWrongCount,
+          cooked: cookedBonusEarned,
+          modeId: profile.mode,
+        });
+        currentScore += scoreBreakdown.total;
+        ui.showScorePop(`+${scoreBreakdown.total}!`);
 
         const rewardWords = (currentOrder && currentOrder.speech && currentOrder.speech.words) || [];
         profileStore.awardOrderCompletion({
@@ -417,7 +476,9 @@
           audio.playSpicySteam();
           ui.playSpicyComedyFx();
           ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: false });
-          setTimeout(() => audio.playCoin(), 350);
+          setTimeout(() => {
+            if (roundToken.isValid(myToken)) audio.playCoin();
+          }, 350);
           audio.speak({
             text: spicy.en,
             clips: spicy.voiceClips,
@@ -443,7 +504,9 @@
             ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: result.customerMood === 'love' });
           }
 
-          setTimeout(() => audio.playCoin(), 280);
+          setTimeout(() => {
+            if (roundToken.isValid(myToken)) audio.playCoin();
+          }, 280);
 
           const voiceProfile =
             scene.id === 'pavlova' || result.status === 'free_success'
@@ -459,16 +522,53 @@
           });
         }
 
+        // Check level clear condition!
+        if (currentScore >= level.targetScore) {
+          const stars = orderMod.calculateLevelStars(levelMistakes, profile.mode);
+          const clearInfo = profileStore.recordLevelCompletion(level.id, {
+            score: currentScore,
+            stars,
+            bonusDollarbucks: level.bonusReward || 4,
+          });
+          renderAll();
+
+          nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
+            audio.playFanfare();
+            if (clearInfo.isGrandFinale) {
+              ui.playCelebrationFx({ dollarbucks: level.bonusReward || 15, hearts: true });
+            }
+            audio.speak({
+              text: 'Hooray! Wackadoo!',
+              clips: ['child_hooray', 'child_wackadoo'],
+              voiceProfile: 'child',
+              rate: 0.96,
+            });
+            ui.openLevelClearModal({
+              level,
+              score: currentScore,
+              stars,
+              bonusDollarbucks: clearInfo.bonusDollarbucks,
+              unlockedNextLevelId: clearInfo.unlockedNextLevelId,
+              isGrandFinale: clearInfo.isGrandFinale,
+            });
+          }, 1500);
+          return;
+        }
+
         if (scene.hasFortuneCookieEgg && catalog.FORTUNE_COOKIES && catalog.FORTUNE_COOKIES.length > 0) {
           const cookie = catalog.FORTUNE_COOKIES[fortuneIndex % catalog.FORTUNE_COOKIES.length];
           fortuneIndex += 1;
           nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
             ui.openFortuneCookie(cookie, false);
           }, 1600);
         } else {
           nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
             ui.triggerCustomerExit();
             nextOrderTimer = setTimeout(() => {
+              if (!roundToken.isValid(myToken)) return;
               startNewRound({ triggerPhoneIfFancy: false, speak: true });
             }, 460);
           }, 2100);
@@ -589,6 +689,25 @@
       startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
+    function handleSetUnlockAllLevels(enabled) {
+      const updated = profileStore.setUnlockAllLevels(enabled);
+      ui.openParentPanel(updated);
+      renderAll();
+    }
+
+    function handleOpenLevelMap() {
+      unlockAudioOnce();
+      ui.openLevelMap(profileStore.getState());
+    }
+
+    function handleNextLevel(nextLevelId) {
+      handleSelectLevel(nextLevelId);
+    }
+
+    function handleReplayLevel(levelId) {
+      handleSelectLevel(levelId);
+    }
+
     function handleSetAudio(partial) {
       const updated = profileStore.setAudioSettings(partial);
       audio.setBgmEnabled(updated.bgmEnabled);
@@ -607,7 +726,7 @@
         audio.setBgmEnabled(updated.bgmEnabled);
         audio.setVoiceEnabled(updated.voiceEnabled);
         ui.openParentPanel(updated);
-        startNewRound({ triggerPhoneIfFancy: false, speak: false });
+        startNewRound({ triggerPhoneIfFancy: false, speak: false, resetLevelProgress: true });
       }
       return res;
     }
@@ -615,7 +734,7 @@
     function handleResetToday() {
       const updated = profileStore.resetToday();
       ui.openParentPanel(updated);
-      renderAll();
+      startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
     function handleTapSticker(stickerId) {
@@ -686,6 +805,10 @@
 
     const ui = root.BlueyUI.createUI(container, {
       onSwitchScene: handleSwitchScene,
+      onSelectLevel: handleSelectLevel,
+      onOpenLevelMap: handleOpenLevelMap,
+      onNextLevel: handleNextLevel,
+      onReplayLevel: handleReplayLevel,
       onAddIngredient: handleAddIngredient,
       onRemovePlateItem: handleRemovePlateItem,
       onServe: handleServe,
@@ -703,6 +826,7 @@
       onOpenParent: handleOpenParent,
       onSetMode: handleSetMode,
       onSetAudio: handleSetAudio,
+      onSetUnlockAllLevels: handleSetUnlockAllLevels,
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,

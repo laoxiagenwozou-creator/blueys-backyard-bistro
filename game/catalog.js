@@ -382,6 +382,197 @@
 
   const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy, SCENES.takeaway];
 
+  const CHAPTERS = [
+    { index: 1, sceneId: 'bbq', titleZh: '第 1 章 · 后院彩虹烧烤', titleEn: 'Chapter 1 · Backyard BBQ', accent: '#7BC96F' },
+    { index: 2, sceneId: 'pavlova', titleZh: '第 2 章 · 巴甫洛娃咖啡馆', titleEn: 'Chapter 2 · Pavlova Café', accent: '#F4A261' },
+    { index: 3, sceneId: 'takeaway', titleZh: '第 3 章 · 中餐外卖店', titleEn: 'Chapter 3 · Takeaway Shop', accent: '#E05A5A' },
+    { index: 4, sceneId: 'fancy', titleZh: '第 4 章 · 家里的高级餐厅', titleEn: 'Chapter 4 · Fancy Restaurant', accent: '#E86F8D' },
+  ];
+
+  const LEVELS = [
+    // Chapter 1: BBQ (L1-L4)
+    {
+      id: 1,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: "Bingo's First Salad",
+      titleZh: 'Bingo 的第一碗沙拉',
+      targetScore: 30,
+      orderProfile: { minTypes: 1, maxTypes: 1, minTotal: 1, maxTotal: 2, specialChance: 0 },
+      bonusReward: 3,
+      isChapterBoss: false,
+    },
+    {
+      id: 2,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: 'Two-Color Pepper Party',
+      titleZh: '双色甜椒派对',
+      targetScore: 40,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
+      bonusReward: 4,
+      isChapterBoss: false,
+    },
+    {
+      id: 3,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: "Dad's Big Salad",
+      titleZh: '爸爸的大号沙拉',
+      targetScore: 50,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 4,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: 'Backyard BBQ Master',
+      titleZh: '后院烧烤大主厨',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
+      bonusReward: 8,
+      isChapterBoss: true,
+    },
+    // Chapter 2: Pavlova (L5-L8)
+    {
+      id: 5,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Strawberry Cream First Try',
+      titleZh: '草莓奶油初体验',
+      targetScore: 40,
+      orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0.1 },
+      bonusReward: 4,
+      isChapterBoss: false,
+    },
+    {
+      id: 6,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Rainbow Fruit Tower',
+      titleZh: '彩虹水果塔',
+      targetScore: 50,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0.15 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 7,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: "Bluey's Edamame Surprise",
+      titleZh: 'Bluey 的毛豆彩蛋',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 6, specialChance: 0.55 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 8,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Chef Bandit Challenge',
+      titleZh: '法式大厨 Bandit 挑战',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0.25 },
+      bonusReward: 9,
+      isChapterBoss: true,
+    },
+    // Chapter 3: Takeaway (L9-L12)
+    {
+      id: 9,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Crispy Spring Rolls',
+      titleZh: '香脆小春卷',
+      targetScore: 50,
+      orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 10,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Noodles & Dumplings Combo',
+      titleZh: '面条饺子双拼',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 11,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Fortune Cookie Party',
+      titleZh: '幸运饼干派对',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0.35 },
+      bonusReward: 7,
+      isChapterBoss: false,
+    },
+    {
+      id: 12,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Gold Takeaway Champion',
+      titleZh: '外卖金牌打包王',
+      targetScore: 80,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0.3 },
+      bonusReward: 10,
+      isChapterBoss: true,
+    },
+    // Chapter 4: Fancy Restaurant (L13-L16)
+    {
+      id: 13,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: 'Ring Ring! Table for Two',
+      titleZh: '铃铃铃！电话订位',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 14,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: "Romeo's Romantic Dinner",
+      titleZh: '罗密欧的浪漫晚餐',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
+      bonusReward: 7,
+      isChapterBoss: false,
+    },
+    {
+      id: 15,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: "Chef Bingo's Special",
+      titleZh: '主厨 Bingo 今日特餐',
+      targetScore: 80,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0 },
+      bonusReward: 8,
+      isChapterBoss: false,
+    },
+    {
+      id: 16,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: 'Smoochy Kiss Grand Finale',
+      titleZh: '甜蜜亲亲终极晚宴',
+      targetScore: 100,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 5, maxTotal: 8, specialChance: 0 },
+      bonusReward: 15,
+      isChapterBoss: true,
+      isFinale: true,
+    },
+  ];
+
   const FORTUNE_COOKIES = [
     {
       id: 'fc_1',
@@ -581,6 +772,15 @@
     return SCENES[sceneId] || SCENES.bbq;
   }
 
+  function getLevel(levelId) {
+    const id = Number(levelId);
+    return LEVELS.find((lv) => lv.id === id) || LEVELS[0];
+  }
+
+  function getChapterLevels(chapterIndex) {
+    return LEVELS.filter((lv) => lv.chapterIndex === chapterIndex);
+  }
+
   function getIngredient(ingredientId) {
     return INGREDIENTS[ingredientId] || null;
   }
@@ -616,11 +816,15 @@
     INGREDIENTS,
     SCENES,
     SCENE_LIST,
+    CHAPTERS,
+    LEVELS,
     MODES,
     UNLOCKABLES,
     FREE_PLAY_REACTIONS,
     FORTUNE_COOKIES,
     getScene,
+    getLevel,
+    getChapterLevels,
     getIngredient,
     getSceneIngredients,
     getMode,

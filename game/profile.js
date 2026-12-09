@@ -2,7 +2,9 @@
   'use strict';
 
   const STORAGE_KEY = 'bluey-bistro-v1';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
+  const SUPPORTED_VERSIONS = [1, 2];
+  const TOTAL_LEVELS = 16;
 
   function getCatalog() {
     if (root.BlueyCatalog) return root.BlueyCatalog;
@@ -24,11 +26,26 @@
     return `${y}-${m}-${day}`;
   }
 
+  function createDefaultLevelProgress() {
+    const map = {};
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      map[String(id)] = {
+        unlocked: id === 1,
+        passed: false,
+        bestScore: 0,
+        stars: 0,
+      };
+    }
+    return map;
+  }
+
   function createDefaultProfile(nowDate) {
     return {
       version: SCHEMA_VERSION,
       mode: 'l1',
       activeScene: 'bbq',
+      activeLevelId: 1,
+      unlockAllLevels: false,
       bgmEnabled: true,
       voiceEnabled: true,
       dollarbucks: 0,
@@ -36,6 +53,7 @@
       unlockedIds: ['hat_classic'],
       equippedHat: 'hat_classic',
       activeStickers: [],
+      levelProgress: createDefaultLevelProgress(),
       daily: {
         date: getTodayKey(nowDate),
         ordersCompleted: 0,
@@ -54,7 +72,7 @@
     if (!isPlainObject(raw)) {
       return { ok: false, error: 'Profile must be a JSON object' };
     }
-    if (raw.version !== SCHEMA_VERSION) {
+    if (!SUPPORTED_VERSIONS.includes(raw.version)) {
       return { ok: false, error: `Unsupported profile version: ${raw.version}` };
     }
     const validModes = ['l1', 'l2', 'free'];
@@ -114,6 +132,51 @@
       return { ok: false, error: 'Invalid daily.scenesPlayed' };
     }
 
+    // v2 progression fields validation
+    if (raw.version === 2) {
+      if (
+        raw.activeLevelId !== undefined &&
+        (!Number.isInteger(raw.activeLevelId) || raw.activeLevelId < 1 || raw.activeLevelId > TOTAL_LEVELS)
+      ) {
+        return { ok: false, error: `Invalid activeLevelId: ${raw.activeLevelId}` };
+      }
+      if (raw.unlockAllLevels !== undefined && typeof raw.unlockAllLevels !== 'boolean') {
+        return { ok: false, error: 'Invalid unlockAllLevels boolean' };
+      }
+      if (raw.levelProgress !== undefined) {
+        if (!isPlainObject(raw.levelProgress)) {
+          return { ok: false, error: 'Invalid levelProgress object' };
+        }
+        for (const [k, entry] of Object.entries(raw.levelProgress)) {
+          const numId = Number(k);
+          if (!Number.isInteger(numId) || numId < 1 || numId > TOTAL_LEVELS) {
+            return { ok: false, error: `Invalid levelProgress key: ${k}` };
+          }
+          if (!isPlainObject(entry)) {
+            return { ok: false, error: `Invalid levelProgress entry for level ${k}` };
+          }
+          if (typeof entry.unlocked !== 'boolean' || typeof entry.passed !== 'boolean') {
+            return { ok: false, error: `Invalid unlocked/passed flags for level ${k}` };
+          }
+          if (
+            typeof entry.bestScore !== 'number' ||
+            !Number.isFinite(entry.bestScore) ||
+            entry.bestScore < 0
+          ) {
+            return { ok: false, error: `Invalid bestScore for level ${k}` };
+          }
+          if (
+            typeof entry.stars !== 'number' ||
+            !Number.isInteger(entry.stars) ||
+            entry.stars < 0 ||
+            entry.stars > 3
+          ) {
+            return { ok: false, error: `Invalid stars for level ${k}` };
+          }
+        }
+      }
+    }
+
     return { ok: true };
   }
 
@@ -121,11 +184,46 @@
     return JSON.parse(JSON.stringify(profile));
   }
 
+  function normalizeLevelProgress(rawMap) {
+    const base = createDefaultLevelProgress();
+    if (isPlainObject(rawMap)) {
+      for (let id = 1; id <= TOTAL_LEVELS; id++) {
+        const key = String(id);
+        const src = rawMap[key];
+        if (isPlainObject(src)) {
+          base[key] = {
+            unlocked: id === 1 ? true : Boolean(src.unlocked),
+            passed: Boolean(src.passed),
+            bestScore: Math.max(0, Math.floor(src.bestScore || 0)),
+            stars: Math.max(0, Math.min(3, Math.floor(src.stars || 0))),
+          };
+        }
+      }
+    }
+    base['1'].unlocked = true;
+    return base;
+  }
+
   function normalizeProfile(raw, nowDate) {
     const base = createDefaultProfile(nowDate);
+    const levelProgress = normalizeLevelProgress(raw.levelProgress);
+    const rawLevelId =
+      Number.isInteger(raw.activeLevelId) && raw.activeLevelId >= 1 && raw.activeLevelId <= TOTAL_LEVELS
+        ? raw.activeLevelId
+        : 1;
+
+    const catalog = getCatalog();
+    const levelInfo = catalog && typeof catalog.getLevel === 'function' ? catalog.getLevel(rawLevelId) : null;
+    const activeScene = raw.version === 2 && levelInfo ? levelInfo.sceneId : raw.activeScene || base.activeScene;
+
     const merged = {
       ...base,
       ...raw,
+      version: SCHEMA_VERSION,
+      activeLevelId: rawLevelId,
+      activeScene,
+      unlockAllLevels: Boolean(raw.unlockAllLevels),
+      levelProgress,
       bgmEnabled: raw.bgmEnabled !== undefined ? Boolean(raw.bgmEnabled) : true,
       voiceEnabled: raw.voiceEnabled !== undefined ? Boolean(raw.voiceEnabled) : true,
       dollarbucks: Math.max(0, Math.floor(raw.dollarbucks || 0)),
@@ -204,7 +302,15 @@
         if (!check.ok) {
           return createDefaultProfile(nowFn());
         }
-        return ensureToday(normalizeProfile(parsed, nowFn()));
+        const migrated = ensureToday(normalizeProfile(parsed, nowFn()));
+        if (parsed.version !== SCHEMA_VERSION) {
+          try {
+            storage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          } catch (_e) {
+            // ignore write error during migration
+          }
+        }
+        return migrated;
       } catch (_e) {
         return createDefaultProfile(nowFn());
       }
@@ -231,6 +337,86 @@
       }
       save();
       return true;
+    }
+
+    function isLevelUnlocked(levelId) {
+      const id = Number(levelId);
+      if (!Number.isInteger(id) || id < 1 || id > TOTAL_LEVELS) return false;
+      if (id === 1 || state.unlockAllLevels) return true;
+      const entry = state.levelProgress && state.levelProgress[String(id)];
+      return Boolean(entry && entry.unlocked);
+    }
+
+    function setActiveLevel(levelId) {
+      const id = Number(levelId);
+      if (!isLevelUnlocked(id)) return false;
+      const catalog = getCatalog();
+      const lv = catalog && typeof catalog.getLevel === 'function' ? catalog.getLevel(id) : null;
+      state.activeLevelId = id;
+      if (lv && lv.sceneId) {
+        state.activeScene = lv.sceneId;
+        ensureToday(state);
+        if (!state.daily.scenesPlayed.includes(lv.sceneId)) {
+          state.daily.scenesPlayed.push(lv.sceneId);
+        }
+      }
+      save();
+      return true;
+    }
+
+    function setUnlockAllLevels(enabled) {
+      state.unlockAllLevels = Boolean(enabled);
+      save();
+      return getState();
+    }
+
+    function recordLevelCompletion(levelId, details) {
+      const id = Number(levelId);
+      if (!Number.isInteger(id) || id < 1 || id > TOTAL_LEVELS) {
+        return { ok: false, reason: 'invalid_level' };
+      }
+      const info = details || {};
+      const key = String(id);
+      const score = Math.max(0, Math.floor(info.score || 0));
+      const stars = Math.max(1, Math.min(3, Math.floor(info.stars || 1)));
+      const bonus = Math.max(0, Math.floor(info.bonusDollarbucks || 0));
+
+      const entry = state.levelProgress[key] || { unlocked: true, passed: false, bestScore: 0, stars: 0 };
+      const firstPass = !entry.passed;
+      const isNewBest = score > entry.bestScore;
+      entry.unlocked = true;
+      entry.passed = true;
+      entry.bestScore = Math.max(entry.bestScore, score);
+      entry.stars = Math.max(entry.stars, stars);
+      state.levelProgress[key] = entry;
+
+      let unlockedNextLevelId = null;
+      if (id < TOTAL_LEVELS) {
+        const nextKey = String(id + 1);
+        if (!state.levelProgress[nextKey]) {
+          state.levelProgress[nextKey] = { unlocked: true, passed: false, bestScore: 0, stars: 0 };
+        } else {
+          state.levelProgress[nextKey].unlocked = true;
+        }
+        unlockedNextLevelId = id + 1;
+      }
+
+      if (bonus > 0) {
+        state.dollarbucks += bonus;
+      }
+      save();
+
+      return {
+        ok: true,
+        levelId: id,
+        firstPass,
+        isNewBest,
+        starsEarned: stars,
+        bonusDollarbucks: bonus,
+        unlockedNextLevelId,
+        totalDollarbucks: state.dollarbucks,
+        isGrandFinale: id === TOTAL_LEVELS,
+      };
     }
 
     function setAudioSettings(partial) {
@@ -409,6 +595,10 @@
       getState,
       setMode,
       setActiveScene,
+      isLevelUnlocked,
+      setActiveLevel,
+      setUnlockAllLevels,
+      recordLevelCompletion,
       setAudioSettings,
       recordWordHeard,
       recordWordsHeard,
@@ -426,7 +616,9 @@
   const api = {
     STORAGE_KEY,
     SCHEMA_VERSION,
+    TOTAL_LEVELS,
     getTodayKey,
+    createDefaultLevelProgress,
     createDefaultProfile,
     validateProfileData,
     createProfileStore,

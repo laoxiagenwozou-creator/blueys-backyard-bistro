@@ -1992,6 +1992,327 @@ body {
   100% { transform: translate(-52px, 38px) scale(0.8); opacity: 0; }
 }
 
+/* ---- M5 Level HUD, Target Score Progress Bar, 16-Level Map & Level Clear Modal ---- */
+.level-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-open-btn {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFE8B6 100%);
+  padding: 7px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.level-progress-hud {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 440px;
+  min-width: 190px;
+  background: #FFFDF7;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 5px 12px 6px;
+  box-shadow: 0 4px 0 rgba(74, 55, 40, 0.16);
+}
+
+.level-progress-hud.score-pulse {
+  animation: scoreHudPulse 0.42s ease;
+}
+
+.level-hud-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.level-badge {
+  background: var(--grass);
+  color: #FFF;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.level-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.level-score-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #B26A14;
+  white-space: nowrap;
+}
+
+.level-bar-track {
+  width: 100%;
+  height: 10px;
+  background: #F4E6CE;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.level-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.score-pop-layer {
+  position: absolute;
+  right: 10px;
+  top: -6px;
+  pointer-events: none;
+}
+
+.score-pop-toast {
+  background: var(--gold);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 15px;
+  font-weight: 900;
+  animation: toastRise 0.95s ease forwards;
+}
+
+/* 16-Level Map Modal */
+.map-card {
+  width: min(860px, 95vw);
+}
+
+.map-body {
+  padding: 14px 20px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-chapter h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  border-left: 5px solid var(--chap-accent, var(--bluey));
+  padding-left: 10px;
+}
+
+.map-level-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.map-level-card {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #FFFDF7;
+  padding: 10px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(74, 55, 40, 0.16);
+  transition: transform 0.14s ease;
+}
+
+.map-level-card:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.map-level-card.is-current {
+  background: #FFF6D6;
+  box-shadow: 0 0 0 4px var(--chap-accent, var(--gold)), 0 5px 0 rgba(74, 55, 40, 0.2);
+}
+
+.map-level-card.is-boss.is-unlocked {
+  border-color: #C76821;
+}
+
+.map-level-card.is-locked {
+  background: #F1E9DC;
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.map-lv-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.map-lv-num {
+  background: var(--chap-accent, var(--bluey));
+  color: #FFF;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.boss-crown {
+  font-size: 15px;
+}
+
+.map-lv-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.map-lv-target {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.map-lv-stars {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  font-size: 16px;
+}
+
+.m-star {
+  color: #DDD2BE;
+}
+
+.m-star.lit {
+  color: #F5B400;
+  text-shadow: 0 1px 0 var(--ink);
+}
+
+.m-lock {
+  font-size: 16px;
+}
+
+/* Level Clear Celebration Modal */
+.clear-card {
+  width: min(520px, 93vw);
+  text-align: center;
+}
+
+.clear-content {
+  padding: 24px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.clear-banner {
+  font-size: 24px;
+  font-weight: 900;
+  color: #D44765;
+}
+
+.clear-subtitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.clear-stars-row {
+  display: flex;
+  gap: 10px;
+  font-size: 46px;
+  line-height: 1;
+}
+
+.clear-star {
+  color: #E3D6C0;
+}
+
+.clear-star.lit {
+  color: #F7C948;
+  text-shadow: 0 3px 0 #8C5811;
+  animation: popInSlip 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.clear-metrics {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  width: 100%;
+}
+
+.clear-metric {
+  background: #FFFDF7;
+  border: 3px solid #E3CBA4;
+  border-radius: 18px;
+  padding: 8px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clear-metric span {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.clear-metric strong {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--bluey-dark);
+}
+
+.unlock-note,
+.finale-note {
+  background: #FFF3C4;
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.clear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.clear-big-btn {
+  padding: 10px 18px;
+  font-size: 15px;
+  border-radius: 18px;
+}
+
+@keyframes scoreHudPulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(247, 201, 72, 0.65); }
+}
+
+@media (max-width: 760px) {
+  .map-level-grid { grid-template-columns: repeat(2, 1fr); }
+  .level-name { display: none; }
+}
+
 /* iPad & Small Landscape adjustments */
 @media (max-height: 680px) {
   .top-bar { padding: 5px 12px; }
@@ -2409,6 +2730,197 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
   const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy, SCENES.takeaway];
 
+  const CHAPTERS = [
+    { index: 1, sceneId: 'bbq', titleZh: '第 1 章 · 后院彩虹烧烤', titleEn: 'Chapter 1 · Backyard BBQ', accent: '#7BC96F' },
+    { index: 2, sceneId: 'pavlova', titleZh: '第 2 章 · 巴甫洛娃咖啡馆', titleEn: 'Chapter 2 · Pavlova Café', accent: '#F4A261' },
+    { index: 3, sceneId: 'takeaway', titleZh: '第 3 章 · 中餐外卖店', titleEn: 'Chapter 3 · Takeaway Shop', accent: '#E05A5A' },
+    { index: 4, sceneId: 'fancy', titleZh: '第 4 章 · 家里的高级餐厅', titleEn: 'Chapter 4 · Fancy Restaurant', accent: '#E86F8D' },
+  ];
+
+  const LEVELS = [
+    // Chapter 1: BBQ (L1-L4)
+    {
+      id: 1,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: "Bingo's First Salad",
+      titleZh: 'Bingo 的第一碗沙拉',
+      targetScore: 30,
+      orderProfile: { minTypes: 1, maxTypes: 1, minTotal: 1, maxTotal: 2, specialChance: 0 },
+      bonusReward: 3,
+      isChapterBoss: false,
+    },
+    {
+      id: 2,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: 'Two-Color Pepper Party',
+      titleZh: '双色甜椒派对',
+      targetScore: 40,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
+      bonusReward: 4,
+      isChapterBoss: false,
+    },
+    {
+      id: 3,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: "Dad's Big Salad",
+      titleZh: '爸爸的大号沙拉',
+      targetScore: 50,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 4,
+      chapterIndex: 1,
+      sceneId: 'bbq',
+      title: 'Backyard BBQ Master',
+      titleZh: '后院烧烤大主厨',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
+      bonusReward: 8,
+      isChapterBoss: true,
+    },
+    // Chapter 2: Pavlova (L5-L8)
+    {
+      id: 5,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Strawberry Cream First Try',
+      titleZh: '草莓奶油初体验',
+      targetScore: 40,
+      orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0.1 },
+      bonusReward: 4,
+      isChapterBoss: false,
+    },
+    {
+      id: 6,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Rainbow Fruit Tower',
+      titleZh: '彩虹水果塔',
+      targetScore: 50,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0.15 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 7,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: "Bluey's Edamame Surprise",
+      titleZh: 'Bluey 的毛豆彩蛋',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 6, specialChance: 0.55 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 8,
+      chapterIndex: 2,
+      sceneId: 'pavlova',
+      title: 'Chef Bandit Challenge',
+      titleZh: '法式大厨 Bandit 挑战',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0.25 },
+      bonusReward: 9,
+      isChapterBoss: true,
+    },
+    // Chapter 3: Takeaway (L9-L12)
+    {
+      id: 9,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Crispy Spring Rolls',
+      titleZh: '香脆小春卷',
+      targetScore: 50,
+      orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
+      bonusReward: 5,
+      isChapterBoss: false,
+    },
+    {
+      id: 10,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Noodles & Dumplings Combo',
+      titleZh: '面条饺子双拼',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 11,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Fortune Cookie Party',
+      titleZh: '幸运饼干派对',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0.35 },
+      bonusReward: 7,
+      isChapterBoss: false,
+    },
+    {
+      id: 12,
+      chapterIndex: 3,
+      sceneId: 'takeaway',
+      title: 'Gold Takeaway Champion',
+      titleZh: '外卖金牌打包王',
+      targetScore: 80,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0.3 },
+      bonusReward: 10,
+      isChapterBoss: true,
+    },
+    // Chapter 4: Fancy Restaurant (L13-L16)
+    {
+      id: 13,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: 'Ring Ring! Table for Two',
+      titleZh: '铃铃铃！电话订位',
+      targetScore: 60,
+      orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
+      bonusReward: 6,
+      isChapterBoss: false,
+    },
+    {
+      id: 14,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: "Romeo's Romantic Dinner",
+      titleZh: '罗密欧的浪漫晚餐',
+      targetScore: 70,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
+      bonusReward: 7,
+      isChapterBoss: false,
+    },
+    {
+      id: 15,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: "Chef Bingo's Special",
+      titleZh: '主厨 Bingo 今日特餐',
+      targetScore: 80,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0 },
+      bonusReward: 8,
+      isChapterBoss: false,
+    },
+    {
+      id: 16,
+      chapterIndex: 4,
+      sceneId: 'fancy',
+      title: 'Smoochy Kiss Grand Finale',
+      titleZh: '甜蜜亲亲终极晚宴',
+      targetScore: 100,
+      orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 5, maxTotal: 8, specialChance: 0 },
+      bonusReward: 15,
+      isChapterBoss: true,
+      isFinale: true,
+    },
+  ];
+
   const FORTUNE_COOKIES = [
     {
       id: 'fc_1',
@@ -2608,6 +3120,15 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     return SCENES[sceneId] || SCENES.bbq;
   }
 
+  function getLevel(levelId) {
+    const id = Number(levelId);
+    return LEVELS.find((lv) => lv.id === id) || LEVELS[0];
+  }
+
+  function getChapterLevels(chapterIndex) {
+    return LEVELS.filter((lv) => lv.chapterIndex === chapterIndex);
+  }
+
   function getIngredient(ingredientId) {
     return INGREDIENTS[ingredientId] || null;
   }
@@ -2643,11 +3164,15 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     INGREDIENTS,
     SCENES,
     SCENE_LIST,
+    CHAPTERS,
+    LEVELS,
     MODES,
     UNLOCKABLES,
     FREE_PLAY_REACTIONS,
     FORTUNE_COOKIES,
     getScene,
+    getLevel,
+    getChapterLevels,
     getIngredient,
     getSceneIngredients,
     getMode,
@@ -2667,7 +3192,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
   'use strict';
 
   const STORAGE_KEY = 'bluey-bistro-v1';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
+  const SUPPORTED_VERSIONS = [1, 2];
+  const TOTAL_LEVELS = 16;
 
   function getCatalog() {
     if (root.BlueyCatalog) return root.BlueyCatalog;
@@ -2689,11 +3216,26 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     return `${y}-${m}-${day}`;
   }
 
+  function createDefaultLevelProgress() {
+    const map = {};
+    for (let id = 1; id <= TOTAL_LEVELS; id++) {
+      map[String(id)] = {
+        unlocked: id === 1,
+        passed: false,
+        bestScore: 0,
+        stars: 0,
+      };
+    }
+    return map;
+  }
+
   function createDefaultProfile(nowDate) {
     return {
       version: SCHEMA_VERSION,
       mode: 'l1',
       activeScene: 'bbq',
+      activeLevelId: 1,
+      unlockAllLevels: false,
       bgmEnabled: true,
       voiceEnabled: true,
       dollarbucks: 0,
@@ -2701,6 +3243,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       unlockedIds: ['hat_classic'],
       equippedHat: 'hat_classic',
       activeStickers: [],
+      levelProgress: createDefaultLevelProgress(),
       daily: {
         date: getTodayKey(nowDate),
         ordersCompleted: 0,
@@ -2719,7 +3262,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     if (!isPlainObject(raw)) {
       return { ok: false, error: 'Profile must be a JSON object' };
     }
-    if (raw.version !== SCHEMA_VERSION) {
+    if (!SUPPORTED_VERSIONS.includes(raw.version)) {
       return { ok: false, error: `Unsupported profile version: ${raw.version}` };
     }
     const validModes = ['l1', 'l2', 'free'];
@@ -2779,6 +3322,51 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       return { ok: false, error: 'Invalid daily.scenesPlayed' };
     }
 
+    // v2 progression fields validation
+    if (raw.version === 2) {
+      if (
+        raw.activeLevelId !== undefined &&
+        (!Number.isInteger(raw.activeLevelId) || raw.activeLevelId < 1 || raw.activeLevelId > TOTAL_LEVELS)
+      ) {
+        return { ok: false, error: `Invalid activeLevelId: ${raw.activeLevelId}` };
+      }
+      if (raw.unlockAllLevels !== undefined && typeof raw.unlockAllLevels !== 'boolean') {
+        return { ok: false, error: 'Invalid unlockAllLevels boolean' };
+      }
+      if (raw.levelProgress !== undefined) {
+        if (!isPlainObject(raw.levelProgress)) {
+          return { ok: false, error: 'Invalid levelProgress object' };
+        }
+        for (const [k, entry] of Object.entries(raw.levelProgress)) {
+          const numId = Number(k);
+          if (!Number.isInteger(numId) || numId < 1 || numId > TOTAL_LEVELS) {
+            return { ok: false, error: `Invalid levelProgress key: ${k}` };
+          }
+          if (!isPlainObject(entry)) {
+            return { ok: false, error: `Invalid levelProgress entry for level ${k}` };
+          }
+          if (typeof entry.unlocked !== 'boolean' || typeof entry.passed !== 'boolean') {
+            return { ok: false, error: `Invalid unlocked/passed flags for level ${k}` };
+          }
+          if (
+            typeof entry.bestScore !== 'number' ||
+            !Number.isFinite(entry.bestScore) ||
+            entry.bestScore < 0
+          ) {
+            return { ok: false, error: `Invalid bestScore for level ${k}` };
+          }
+          if (
+            typeof entry.stars !== 'number' ||
+            !Number.isInteger(entry.stars) ||
+            entry.stars < 0 ||
+            entry.stars > 3
+          ) {
+            return { ok: false, error: `Invalid stars for level ${k}` };
+          }
+        }
+      }
+    }
+
     return { ok: true };
   }
 
@@ -2786,11 +3374,46 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     return JSON.parse(JSON.stringify(profile));
   }
 
+  function normalizeLevelProgress(rawMap) {
+    const base = createDefaultLevelProgress();
+    if (isPlainObject(rawMap)) {
+      for (let id = 1; id <= TOTAL_LEVELS; id++) {
+        const key = String(id);
+        const src = rawMap[key];
+        if (isPlainObject(src)) {
+          base[key] = {
+            unlocked: id === 1 ? true : Boolean(src.unlocked),
+            passed: Boolean(src.passed),
+            bestScore: Math.max(0, Math.floor(src.bestScore || 0)),
+            stars: Math.max(0, Math.min(3, Math.floor(src.stars || 0))),
+          };
+        }
+      }
+    }
+    base['1'].unlocked = true;
+    return base;
+  }
+
   function normalizeProfile(raw, nowDate) {
     const base = createDefaultProfile(nowDate);
+    const levelProgress = normalizeLevelProgress(raw.levelProgress);
+    const rawLevelId =
+      Number.isInteger(raw.activeLevelId) && raw.activeLevelId >= 1 && raw.activeLevelId <= TOTAL_LEVELS
+        ? raw.activeLevelId
+        : 1;
+
+    const catalog = getCatalog();
+    const levelInfo = catalog && typeof catalog.getLevel === 'function' ? catalog.getLevel(rawLevelId) : null;
+    const activeScene = raw.version === 2 && levelInfo ? levelInfo.sceneId : raw.activeScene || base.activeScene;
+
     const merged = {
       ...base,
       ...raw,
+      version: SCHEMA_VERSION,
+      activeLevelId: rawLevelId,
+      activeScene,
+      unlockAllLevels: Boolean(raw.unlockAllLevels),
+      levelProgress,
       bgmEnabled: raw.bgmEnabled !== undefined ? Boolean(raw.bgmEnabled) : true,
       voiceEnabled: raw.voiceEnabled !== undefined ? Boolean(raw.voiceEnabled) : true,
       dollarbucks: Math.max(0, Math.floor(raw.dollarbucks || 0)),
@@ -2869,7 +3492,15 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         if (!check.ok) {
           return createDefaultProfile(nowFn());
         }
-        return ensureToday(normalizeProfile(parsed, nowFn()));
+        const migrated = ensureToday(normalizeProfile(parsed, nowFn()));
+        if (parsed.version !== SCHEMA_VERSION) {
+          try {
+            storage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          } catch (_e) {
+            // ignore write error during migration
+          }
+        }
+        return migrated;
       } catch (_e) {
         return createDefaultProfile(nowFn());
       }
@@ -2896,6 +3527,86 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
       save();
       return true;
+    }
+
+    function isLevelUnlocked(levelId) {
+      const id = Number(levelId);
+      if (!Number.isInteger(id) || id < 1 || id > TOTAL_LEVELS) return false;
+      if (id === 1 || state.unlockAllLevels) return true;
+      const entry = state.levelProgress && state.levelProgress[String(id)];
+      return Boolean(entry && entry.unlocked);
+    }
+
+    function setActiveLevel(levelId) {
+      const id = Number(levelId);
+      if (!isLevelUnlocked(id)) return false;
+      const catalog = getCatalog();
+      const lv = catalog && typeof catalog.getLevel === 'function' ? catalog.getLevel(id) : null;
+      state.activeLevelId = id;
+      if (lv && lv.sceneId) {
+        state.activeScene = lv.sceneId;
+        ensureToday(state);
+        if (!state.daily.scenesPlayed.includes(lv.sceneId)) {
+          state.daily.scenesPlayed.push(lv.sceneId);
+        }
+      }
+      save();
+      return true;
+    }
+
+    function setUnlockAllLevels(enabled) {
+      state.unlockAllLevels = Boolean(enabled);
+      save();
+      return getState();
+    }
+
+    function recordLevelCompletion(levelId, details) {
+      const id = Number(levelId);
+      if (!Number.isInteger(id) || id < 1 || id > TOTAL_LEVELS) {
+        return { ok: false, reason: 'invalid_level' };
+      }
+      const info = details || {};
+      const key = String(id);
+      const score = Math.max(0, Math.floor(info.score || 0));
+      const stars = Math.max(1, Math.min(3, Math.floor(info.stars || 1)));
+      const bonus = Math.max(0, Math.floor(info.bonusDollarbucks || 0));
+
+      const entry = state.levelProgress[key] || { unlocked: true, passed: false, bestScore: 0, stars: 0 };
+      const firstPass = !entry.passed;
+      const isNewBest = score > entry.bestScore;
+      entry.unlocked = true;
+      entry.passed = true;
+      entry.bestScore = Math.max(entry.bestScore, score);
+      entry.stars = Math.max(entry.stars, stars);
+      state.levelProgress[key] = entry;
+
+      let unlockedNextLevelId = null;
+      if (id < TOTAL_LEVELS) {
+        const nextKey = String(id + 1);
+        if (!state.levelProgress[nextKey]) {
+          state.levelProgress[nextKey] = { unlocked: true, passed: false, bestScore: 0, stars: 0 };
+        } else {
+          state.levelProgress[nextKey].unlocked = true;
+        }
+        unlockedNextLevelId = id + 1;
+      }
+
+      if (bonus > 0) {
+        state.dollarbucks += bonus;
+      }
+      save();
+
+      return {
+        ok: true,
+        levelId: id,
+        firstPass,
+        isNewBest,
+        starsEarned: stars,
+        bonusDollarbucks: bonus,
+        unlockedNextLevelId,
+        totalDollarbucks: state.dollarbucks,
+        isGrandFinale: id === TOTAL_LEVELS,
+      };
     }
 
     function setAudioSettings(partial) {
@@ -3074,6 +3785,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       getState,
       setMode,
       setActiveScene,
+      isLevelUnlocked,
+      setActiveLevel,
+      setUnlockAllLevels,
+      recordLevelCompletion,
       setAudioSettings,
       recordWordHeard,
       recordWordsHeard,
@@ -3091,7 +3806,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
   const api = {
     STORAGE_KEY,
     SCHEMA_VERSION,
+    TOTAL_LEVELS,
     getTodayKey,
+    createDefaultLevelProgress,
     createDefaultProfile,
     validateProfileData,
     createProfileStore,
@@ -3256,15 +3973,19 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       };
     }
 
-    // Pavlova Edamame Easter egg chance (approx 18% or forced in tests)
+    // Pavlova Edamame Easter egg chance (respects level orderProfile.specialChance if provided)
+    const levelProfile = opts.orderProfile || null;
     const allowEasterEgg = scene.id === 'pavlova' && scene.easterEgg;
+    const eggProb =
+      levelProfile && typeof levelProfile.specialChance === 'number' ? levelProfile.specialChance : 0.18;
     const triggerEasterEgg =
       allowEasterEgg &&
       (opts.forceEasterEgg === true ||
-        (opts.forceEasterEgg !== false && prevSignature !== 'edamame:3' && rng() < 0.18));
+        (opts.forceEasterEgg !== false && prevSignature !== 'edamame:3' && rng() < eggProb));
 
     if (triggerEasterEgg) {
-      const eggCount = mode.id === 'l1' ? Math.min(3, mode.maxTotal) : Math.min(4, mode.maxTotal);
+      const eggMaxTotal = levelProfile ? levelProfile.maxTotal : mode.maxTotal;
+      const eggCount = mode.id === 'l1' ? Math.min(3, eggMaxTotal) : Math.min(4, eggMaxTotal);
       const items = [{ ingredientId: 'edamame', count: eggCount }];
       const signature = getOrderSignature(items);
       return {
@@ -3272,6 +3993,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         sceneId: scene.id,
         modeId: mode.id,
         customer: 'bluey',
+        speakerId: 'bluey',
+        voiceProfile: 'child',
         items,
         totalCount: eggCount,
         signature,
@@ -3289,26 +4012,31 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         ? scene.regularIngredients.slice()
         : scene.ingredients.slice();
 
+    const effMinTypes = levelProfile ? levelProfile.minTypes : mode.minTypes;
+    const effMaxTypes = levelProfile ? levelProfile.maxTypes : mode.maxTypes;
+    const effMinTotal = levelProfile ? levelProfile.minTotal : mode.minTotal;
+    const effMaxTotal = levelProfile ? levelProfile.maxTotal : mode.maxTotal;
+
     let bestItems = null;
     let bestSig = '';
 
     for (let attempt = 0; attempt < 24; attempt++) {
-      const maxTypesCap = Math.min(mode.maxTypes, pool.length);
-      const minTypesCap = Math.min(mode.minTypes, maxTypesCap);
+      const maxTypesCap = Math.min(effMaxTypes, pool.length);
+      const minTypesCap = Math.min(effMinTypes, maxTypesCap);
 
       // Pavlova favors 2 ingredients in L1 so 5-within concrete addition shines (e.g. 2 + 2 = 4)
       let typeCount;
-      if (scene.id === 'pavlova' && mode.id === 'l1') {
-        typeCount = rng() < 0.72 ? 2 : 1;
+      if (scene.id === 'pavlova' && mode.id === 'l1' && minTypesCap < maxTypesCap) {
+        typeCount = rng() < 0.72 ? Math.min(2, maxTypesCap) : minTypesCap;
       } else {
         typeCount = randInt(minTypesCap, maxTypesCap, rng);
       }
 
       const chosenIds = shuffle(pool, rng).slice(0, typeCount);
 
-      // Determine total budget within [max(typeCount, mode.minTotal), mode.maxTotal]
-      const minBudget = Math.max(typeCount, mode.minTotal);
-      const maxBudget = mode.maxTotal;
+      // Determine total budget within [max(typeCount, effMinTotal), max(typeCount, effMaxTotal)]
+      const minBudget = Math.max(typeCount, effMinTotal);
+      const maxBudget = Math.max(minBudget, effMaxTotal);
       const totalTarget = randInt(minBudget, maxBudget, rng);
 
       // Distribute counts >= 1 across chosenIds
@@ -3553,6 +4281,29 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     };
   }
 
+  function calculateOrderScore(options) {
+    const opts = options || {};
+    const base = 10;
+    const isFree = opts.modeId === 'free';
+    const wrongCount = Math.max(0, Math.floor(opts.wrongServeCount || 0));
+    const accuracyBonus = isFree || wrongCount === 0 ? 5 : 0;
+    const cookBonus = opts.cooked ? 5 : 0;
+    return {
+      base,
+      accuracyBonus,
+      cookBonus,
+      total: base + accuracyBonus + cookBonus,
+    };
+  }
+
+  function calculateLevelStars(levelMistakes, modeId) {
+    if (modeId === 'free') return 3;
+    const mistakes = Math.max(0, Math.floor(levelMistakes || 0));
+    if (mistakes <= 1) return 3;
+    if (mistakes <= 3) return 2;
+    return 1;
+  }
+
   function createServeLock() {
     let locked = false;
     return {
@@ -3576,6 +4327,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     generateOrder,
     countPlateItems,
     evaluateServe,
+    calculateOrderScore,
+    calculateLevelStars,
     createServeLock,
   };
 
@@ -4517,6 +5270,81 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     };
   }
 
+  function createRoundTokenGuard() {
+    let token = 1;
+    return {
+      current() {
+        return token;
+      },
+      next() {
+        token += 1;
+        return token;
+      },
+      isValid(t) {
+        return t === token;
+      },
+    };
+  }
+
+  function createSwirlGuard(options) {
+    const opts = options || {};
+    const thresholdPx = typeof opts.thresholdPx === 'number' ? opts.thresholdPx : 75;
+    const throttleMs = typeof opts.throttleMs === 'number' ? opts.throttleMs : 180;
+    const nowFn = typeof opts.now === 'function' ? opts.now : () => Date.now();
+
+    let activePointerId = null;
+    let lastX = 0;
+    let lastY = 0;
+    let accumDist = 0;
+    let lastTriggerTime = -Infinity;
+
+    return {
+      start(pointerId, x, y) {
+        activePointerId = pointerId;
+        lastX = x;
+        lastY = y;
+        accumDist = 0;
+      },
+      move(pointerId, x, y) {
+        if (activePointerId === null || pointerId !== activePointerId) {
+          return { triggered: false, reason: 'wrong_pointer' };
+        }
+        const dx = x - lastX;
+        const dy = y - lastY;
+        lastX = x;
+        lastY = y;
+        accumDist += Math.hypot(dx, dy);
+        if (accumDist < thresholdPx) {
+          return { triggered: false, reason: 'below_threshold' };
+        }
+        const now = nowFn();
+        if (now - lastTriggerTime < throttleMs) {
+          accumDist = 0;
+          return { triggered: false, reason: 'throttled' };
+        }
+        accumDist = 0;
+        lastTriggerTime = now;
+        return { triggered: true };
+      },
+      end(pointerId) {
+        if (pointerId === undefined || pointerId === activePointerId) {
+          activePointerId = null;
+          accumDist = 0;
+          return true;
+        }
+        return false;
+      },
+      reset() {
+        activePointerId = null;
+        accumDist = 0;
+        lastTriggerTime = -Infinity;
+      },
+      getActivePointerId() {
+        return activePointerId;
+      },
+    };
+  }
+
   const api = {
     POKE_COOLDOWN_MS,
     POKE_ANIMS,
@@ -4526,6 +5354,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     createPokeController,
     isWildDarkCuisine,
     buildDarkCuisineReaction,
+    createRoundTokenGuard,
+    createSwirlGuard,
   };
 
   if (typeof module === 'object' && module.exports) {
@@ -5470,6 +6300,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
   function createUI(container, handlers) {
     const catalog = root.BlueyCatalog;
     const scenes = root.BlueyScenes;
+    const animator = root.BlueyAnimator;
     const cb = handlers || {};
 
     let parentHoldTimer = null;
@@ -5478,14 +6309,81 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     const PARENT_HOLD_MS = 1200;
 
     let dragState = null;
+    const managedTimers = new Map();
+    const chompTimers = new Set();
+    let activeChompResolve = null;
+
+    function scheduleManagedTimer(key, fn, delayMs) {
+      if (managedTimers.has(key)) {
+        clearTimeout(managedTimers.get(key));
+        managedTimers.delete(key);
+      }
+      const id = setTimeout(() => {
+        managedTimers.delete(key);
+        fn();
+      }, delayMs);
+      managedTimers.set(key, id);
+      return id;
+    }
+
+    function cancelTransientAnimations() {
+      for (const id of managedTimers.values()) {
+        clearTimeout(id);
+      }
+      managedTimers.clear();
+      for (const id of chompTimers) {
+        clearTimeout(id);
+      }
+      chompTimers.clear();
+      if (activeChompResolve) {
+        const res = activeChompResolve;
+        activeChompResolve = null;
+        res({ cancelled: true });
+      }
+      const vessel = container.querySelector('#vesselZone');
+      if (vessel) vessel.classList.remove('plate-slide-serve');
+      const customerSlot = container.querySelector('#customerSlot');
+      if (customerSlot) {
+        customerSlot.classList.remove(
+          'char-chomp-bounce',
+          'spicy-blush-shake',
+          'poke-jump',
+          'poke-spin',
+          'poke-wiggle-tongue',
+          'walk-bounce-out'
+        );
+      }
+      const chefSlot = container.querySelector('#chefSlot');
+      if (chefSlot) {
+        chefSlot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue', 'chef-lean-cheer');
+      }
+      const fxLayer = container.querySelector('#fxLayer');
+      if (fxLayer) {
+        fxLayer.querySelectorAll('.flying-bite, .fx-crumb').forEach((n) => n.remove());
+      }
+    }
 
     function buildShell() {
       container.innerHTML = `
         <div class="bistro-app" id="bistroApp">
           <!-- Top Bar -->
           <header class="top-bar">
-            <div class="brand-and-scenes">
-              <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="Kitchen Scenes"></div>
+            <div class="brand-and-scenes level-hud-row">
+              <button class="pill-btn map-open-btn" id="levelMapBtn" type="button" aria-label="Open 16-Level Map">
+                <span class="map-ico">🗺️</span>
+                <span>闯关地图</span>
+              </button>
+              <div class="level-progress-hud" id="levelProgressHud">
+                <div class="level-hud-top">
+                  <span class="level-badge" id="levelBadgeText">L1</span>
+                  <span class="level-name" id="levelNameText">Bingo 的第一碗沙拉</span>
+                  <span class="level-score-text" id="levelScoreText">0 / 30 ⭐</span>
+                </div>
+                <div class="level-bar-track">
+                  <div class="level-bar-fill" id="levelBarFill" style="width:0%"></div>
+                </div>
+                <div class="score-pop-layer" id="scorePopLayer"></div>
+              </div>
             </div>
             <div class="top-actions">
               <button class="pill-btn mode-pill" id="modeBadgeBtn" type="button" title="当前学习档位（长按家长按钮切换）"></button>
@@ -5606,6 +6504,27 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             </div>
           </div>
 
+          <!-- 16-Level Adventure Map Modal -->
+          <div class="modal-backdrop" id="levelMapModal" hidden>
+            <div class="modal-card map-card" role="dialog" aria-modal="true" aria-label="16-Level Adventure Map">
+              <div class="modal-header">
+                <div class="modal-title-group">
+                  <h2>布鲁伊 16 关美食大冒险</h2>
+                  <span class="modal-sub" id="mapSummarySub">4 大主题厨房 · 集满星星解锁新关卡！</span>
+                </div>
+                <button class="close-btn" id="closeMapBtn" type="button" aria-label="Close">✕</button>
+              </div>
+              <div class="map-body" id="levelMapBody"></div>
+            </div>
+          </div>
+
+          <!-- Level Clear / Grand Finale Celebration Modal -->
+          <div class="modal-backdrop" id="levelClearModal" hidden>
+            <div class="modal-card clear-card" role="dialog" aria-modal="true" aria-label="Level Complete">
+              <div class="clear-content" id="levelClearContent"></div>
+            </div>
+          </div>
+
           <!-- Parent Panel Modal -->
           <div class="modal-backdrop" id="parentModal" hidden>
             <div class="modal-card parent-card" role="dialog" aria-modal="true" aria-label="Parent Panel">
@@ -5624,7 +6543,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
                 </section>
 
                 <section class="parent-section">
-                  <h3>2. 声音设置</h3>
+                  <h3>2. 声音与关卡解锁</h3>
                   <div class="audio-toggles">
                     <label class="toggle-chip">
                       <input type="checkbox" id="parentBgmToggle"/>
@@ -5633,6 +6552,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
                     <label class="toggle-chip">
                       <input type="checkbox" id="parentVoiceToggle"/>
                       <span>英语语音播报</span>
+                    </label>
+                    <label class="toggle-chip">
+                      <input type="checkbox" id="parentUnlockAllToggle"/>
+                      <span>一键解锁全部 16 关</span>
                     </label>
                   </div>
                 </section>
@@ -5668,9 +6591,11 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     function bindStaticEvents() {
       const bgmBtn = container.querySelector('#bgmBtn');
       const bookBtn = container.querySelector('#pictureBookBtn');
+      const levelMapBtn = container.querySelector('#levelMapBtn');
       const coinJarBtn = container.querySelector('#coinJarBtn');
       const closeShopBtn = container.querySelector('#closeShopBtn');
       const closeBookBtn = container.querySelector('#closeBookBtn');
+      const closeMapBtn = container.querySelector('#closeMapBtn');
       const closeParentBtn = container.querySelector('#closeParentBtn');
       const serveBellBtn = container.querySelector('#serveBellBtn');
       const toyPhoneBtn = container.querySelector('#toyPhoneBtn');
@@ -5682,30 +6607,45 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const sceneBgLayer = container.querySelector('#sceneBgLayer');
 
       waterTapBtn.addEventListener('click', () => cb.onTapWaterTap && cb.onTapWaterTap());
+      levelMapBtn.addEventListener('click', () => cb.onOpenLevelMap && cb.onOpenLevelMap());
+      closeMapBtn.addEventListener('click', () => hideModal('#levelMapModal'));
+      container.querySelector('#levelMapModal').addEventListener('click', (e) => {
+        if (e.target.id === 'levelMapModal') hideModal('#levelMapModal');
+      });
 
-      // Swirl gesture on vesselZone for BBQ salad tossing
-      let swirlTracker = null;
+      // Swirl gesture on vesselZone for BBQ salad tossing (pointerId-locked + 180ms throttle + window fallback)
+      const swirlGuard = animator.createSwirlGuard({ thresholdPx: 75, throttleMs: 180 });
       vesselZone.addEventListener('pointerdown', (e) => {
         if (!vesselZone.classList.contains('swirl-active')) return;
-        swirlTracker = { x: e.clientX, y: e.clientY, dist: 0 };
+        swirlGuard.start(e.pointerId, e.clientX, e.clientY);
+        try {
+          if (typeof vesselZone.setPointerCapture === 'function') {
+            vesselZone.setPointerCapture(e.pointerId);
+          }
+        } catch (_err) {
+          // ignore if capture rejected on synthetic events
+        }
       });
       vesselZone.addEventListener('pointermove', (e) => {
-        if (!swirlTracker) return;
-        const dx = e.clientX - swirlTracker.x;
-        const dy = e.clientY - swirlTracker.y;
-        swirlTracker.dist += Math.hypot(dx, dy);
-        swirlTracker.x = e.clientX;
-        swirlTracker.y = e.clientY;
-        if (swirlTracker.dist >= 75) {
-          swirlTracker.dist = 0;
+        if (!vesselZone.classList.contains('swirl-active')) return;
+        const stepRes = swirlGuard.move(e.pointerId, e.clientX, e.clientY);
+        if (stepRes.triggered) {
           cb.onCookStep && cb.onCookStep();
         }
       });
-      const endSwirl = () => {
-        swirlTracker = null;
+      const endSwirl = (e) => {
+        if (!e) {
+          swirlGuard.reset();
+          return;
+        }
+        swirlGuard.end(e.pointerId);
       };
       vesselZone.addEventListener('pointerup', endSwirl);
       vesselZone.addEventListener('pointercancel', endSwirl);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('pointerup', endSwirl);
+        window.addEventListener('pointercancel', endSwirl);
+      }
 
       bgmBtn.addEventListener('click', () => cb.onToggleBgm && cb.onToggleBgm());
       bookBtn.addEventListener('click', () => cb.onOpenPictureBook && cb.onOpenPictureBook());
@@ -5800,6 +6740,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       container.querySelector('#parentVoiceToggle').addEventListener('change', (e) => {
         cb.onSetAudio && cb.onSetAudio({ voiceEnabled: e.target.checked });
       });
+      container.querySelector('#parentUnlockAllToggle').addEventListener('change', (e) => {
+        cb.onSetUnlockAllLevels && cb.onSetUnlockAllLevels(e.target.checked);
+      });
       container.querySelector('#exportJsonBtn').addEventListener('click', () => {
         if (!cb.onExportProfile) return;
         const json = cb.onExportProfile();
@@ -5845,6 +6788,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const {
         profile,
         scene,
+        level,
+        currentScore,
         order,
         plateItems,
         customerMood,
@@ -5856,19 +6801,24 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         eating,
       } = viewState;
 
-      // 1. Scene Tabs
-      const tabsEl = container.querySelector('#sceneTabs');
-      tabsEl.innerHTML = catalog.SCENE_LIST.map((sc) => {
-        const active = sc.id === scene.id ? 'active' : '';
-        return `
-          <button class="scene-tab ${active}" data-scene="${sc.id}" type="button" role="tab" aria-selected="${sc.id === scene.id}" style="--tab-accent: ${sc.accent}">
-            <span class="tab-title">${sc.titleZh}</span>
-            <span class="tab-ep">${sc.episode}</span>
-          </button>`;
-      }).join('');
-      tabsEl.querySelectorAll('.scene-tab').forEach((btn) => {
-        btn.addEventListener('click', () => cb.onSwitchScene && cb.onSwitchScene(btn.dataset.scene));
-      });
+      // 1. Level HUD & Target Score Progress Bar
+      const activeLevel = level || catalog.getLevel(profile.activeLevelId || 1);
+      const scoreVal = Math.max(0, Math.floor(currentScore || 0));
+      const pct = Math.min(100, Math.round((scoreVal / Math.max(1, activeLevel.targetScore)) * 100));
+      const badgeEl = container.querySelector('#levelBadgeText');
+      if (badgeEl) {
+        badgeEl.textContent = `L${activeLevel.id}${activeLevel.isChapterBoss ? ' 👑' : ''}`;
+        badgeEl.style.background = scene.accent;
+      }
+      const nameEl = container.querySelector('#levelNameText');
+      if (nameEl) nameEl.textContent = activeLevel.titleZh;
+      const scoreEl = container.querySelector('#levelScoreText');
+      if (scoreEl) scoreEl.textContent = `${scoreVal} / ${activeLevel.targetScore} ⭐`;
+      const fillEl = container.querySelector('#levelBarFill');
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+        fillEl.style.background = scene.accent;
+      }
 
       // 2. Mode pill, Dollarbucks, BGM button
       const modeInfo = catalog.getMode(profile.mode);
@@ -6444,6 +7394,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
       container.querySelector('#parentBgmToggle').checked = Boolean(profile.bgmEnabled);
       container.querySelector('#parentVoiceToggle').checked = Boolean(profile.voiceEnabled);
+      const unlockAllToggle = container.querySelector('#parentUnlockAllToggle');
+      if (unlockAllToggle) {
+        unlockAllToggle.checked = Boolean(profile.unlockAllLevels);
+      }
 
       container.querySelector('#reportDate').textContent = profile.daily.date;
       container.querySelector('#todayStatsRow').innerHTML = `
@@ -6597,12 +7551,140 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       showModal('#fortuneModal');
     }
 
+    function showScorePop(text) {
+      const layer = container.querySelector('#scorePopLayer');
+      const hud = container.querySelector('#levelProgressHud');
+      if (hud) {
+        hud.classList.remove('score-pulse');
+        void hud.offsetWidth;
+        hud.classList.add('score-pulse');
+      }
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'score-pop-toast';
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function openLevelMap(profile) {
+      const body = container.querySelector('#levelMapBody');
+      if (!body) return;
+      const lp = profile.levelProgress || {};
+      const passedCount = Object.values(lp).filter((x) => x && x.passed).length;
+      const totalStars = Object.values(lp).reduce((s, x) => s + ((x && x.stars) || 0), 0);
+      const sub = container.querySelector('#mapSummarySub');
+      if (sub) {
+        sub.textContent = `已通关 ${passedCount} / 16 关 · 累计 ${totalStars} / 48 ⭐`;
+      }
+
+      body.innerHTML = catalog.CHAPTERS.map((ch) => {
+        const levels = catalog.getChapterLevels(ch.index);
+        return `
+          <div class="map-chapter">
+            <h3 style="--chap-accent:${ch.accent}">${ch.titleZh}</h3>
+            <div class="map-level-grid">
+              ${levels
+                .map((lv) => {
+                  const prog = lp[String(lv.id)] || { unlocked: lv.id === 1, passed: false, bestScore: 0, stars: 0 };
+                  const unlocked = Boolean(profile.unlockAllLevels || prog.unlocked || lv.id === 1);
+                  const isCurrent = profile.activeLevelId === lv.id;
+                  const starsStr = unlocked
+                    ? [1, 2, 3].map((n) => `<span class="m-star ${n <= prog.stars ? 'lit' : ''}">★</span>`).join('')
+                    : `<span class="m-lock">🔒</span>`;
+                  return `
+                    <button
+                      class="map-level-card ${unlocked ? 'is-unlocked' : 'is-locked'} ${isCurrent ? 'is-current' : ''} ${lv.isChapterBoss ? 'is-boss' : ''}"
+                      data-level-id="${lv.id}"
+                      type="button"
+                      ${unlocked ? '' : 'disabled'}
+                      style="--chap-accent:${ch.accent}"
+                    >
+                      <div class="map-lv-top">
+                        <span class="map-lv-num">L${lv.id}</span>
+                        ${lv.isChapterBoss ? `<span class="boss-crown">${lv.isFinale ? '🏆' : '👑'}</span>` : ''}
+                      </div>
+                      <div class="map-lv-title">${lv.titleZh}</div>
+                      <div class="map-lv-target">目标 ${lv.targetScore} 分</div>
+                      <div class="map-lv-stars">${starsStr}</div>
+                    </button>`;
+                })
+                .join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      body.querySelectorAll('.map-level-card[data-level-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.levelId);
+          hideModal('#levelMapModal');
+          cb.onSelectLevel && cb.onSelectLevel(id);
+        });
+      });
+
+      showModal('#levelMapModal');
+    }
+
+    function openLevelClearModal(info) {
+      const box = container.querySelector('#levelClearContent');
+      if (!box || !info) return;
+      const { level, score, stars, bonusDollarbucks, unlockedNextLevelId, isGrandFinale } = info;
+      const starsHtml = [1, 2, 3]
+        .map((n) => `<span class="clear-star ${n <= stars ? 'lit' : ''}">★</span>`)
+        .join('');
+
+      const nextBtnHtml = unlockedNextLevelId
+        ? `<button class="action-btn primary clear-big-btn" id="nextLevelBtn" type="button">下一关 L${unlockedNextLevelId} →</button>`
+        : '';
+
+      box.innerHTML = `
+        <div class="clear-banner">${isGrandFinale ? '🏆🎆 全家 16 关大通关！🎆🏆' : `🎉 第 ${level.id} 关过关啦！`}</div>
+        <div class="clear-subtitle">${level.titleZh}</div>
+        <div class="clear-stars-row">${starsHtml}</div>
+        <div class="clear-metrics">
+          <div class="clear-metric"><span>得分</span><strong>${score} / ${level.targetScore}</strong></div>
+          <div class="clear-metric"><span>通关奖励</span><strong>+${bonusDollarbucks} $</strong></div>
+        </div>
+        ${
+          isGrandFinale
+            ? `<div class="finale-note">Wackadoo! 你已经是布鲁伊魔法餐厅的终极五星大主厨啦！</div>`
+            : unlockedNextLevelId
+              ? `<div class="unlock-note">✨ 已解锁第 ${unlockedNextLevelId} 关！</div>`
+              : ''
+        }
+        <div class="clear-actions">
+          ${nextBtnHtml}
+          <button class="action-btn secondary clear-big-btn" id="replayLevelBtn" type="button">再玩一次</button>
+          <button class="action-btn secondary clear-big-btn" id="openMapFromClearBtn" type="button">🗺️ 闯关地图</button>
+        </div>
+      `;
+
+      const nextBtn = box.querySelector('#nextLevelBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          hideModal('#levelClearModal');
+          cb.onNextLevel && cb.onNextLevel(unlockedNextLevelId);
+        });
+      }
+      box.querySelector('#replayLevelBtn').addEventListener('click', () => {
+        hideModal('#levelClearModal');
+        cb.onReplayLevel && cb.onReplayLevel(level.id);
+      });
+      box.querySelector('#openMapFromClearBtn').addEventListener('click', () => {
+        hideModal('#levelClearModal');
+        cb.onOpenLevelMap && cb.onOpenLevelMap();
+      });
+
+      showModal('#levelClearModal');
+    }
+
     function triggerCustomerEnter() {
       const slot = container.querySelector('#customerSlot');
       if (!slot) return;
       slot.classList.remove('walk-bounce-in', 'walk-bounce-out', 'spicy-blush-shake');
       void slot.offsetWidth;
       slot.classList.add('walk-bounce-in');
+      scheduleManagedTimer('customerEnter', () => slot.classList.remove('walk-bounce-in'), 900);
     }
 
     function triggerCustomerExit() {
@@ -6611,6 +7693,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       slot.classList.remove('walk-bounce-in', 'walk-bounce-out');
       void slot.offsetWidth;
       slot.classList.add('walk-bounce-out');
+      scheduleManagedTimer('customerExit', () => slot.classList.remove('walk-bounce-out'), 520);
     }
 
     function triggerChefReact() {
@@ -6619,6 +7702,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       slot.classList.remove('chef-lean-cheer');
       void slot.offsetWidth;
       slot.classList.add('chef-lean-cheer');
+      scheduleManagedTimer('chefReact', () => slot.classList.remove('chef-lean-cheer'), 480);
     }
 
     function triggerPokeAnim(roleKey, animClass) {
@@ -6628,7 +7712,11 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         slot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue');
         void slot.offsetWidth;
         slot.classList.add(animClass || 'poke-jump');
-        setTimeout(() => slot.classList.remove(animClass || 'poke-jump'), 720);
+        scheduleManagedTimer(
+          `poke_${roleKey}`,
+          () => slot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue'),
+          720
+        );
       }
       if (slot && fxLayer) {
         const sRect = slot.getBoundingClientRect();
@@ -6657,7 +7745,11 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         plateLayer.classList.remove('salad-spinning', 'wok-flip-items', 'plate-joy-bounce');
         void plateLayer.offsetWidth;
         plateLayer.classList.add(cls);
-        setTimeout(() => plateLayer.classList.remove(cls), 560);
+        scheduleManagedTimer(
+          'cookPlateFx',
+          () => plateLayer.classList.remove('salad-spinning', 'wok-flip-items', 'plate-joy-bounce'),
+          560
+        );
       }
       if (fxLayer && vessel) {
         const vRect = vessel.getBoundingClientRect();
@@ -6692,8 +7784,19 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const customerSlot = container.querySelector('#customerSlot');
       const bites = (plateItems || []).slice(0, 5);
 
+      // Clear any previous in-flight chomp timers cleanly
+      for (const id of chompTimers) {
+        clearTimeout(id);
+      }
+      chompTimers.clear();
+      if (activeChompResolve) {
+        const prev = activeChompResolve;
+        activeChompResolve = null;
+        prev({ cancelled: true });
+      }
+
       if (!fxLayer || !vessel || !customerSlot || bites.length === 0) {
-        return Promise.resolve();
+        return Promise.resolve({ cancelled: false });
       }
 
       vessel.classList.add('plate-slide-serve');
@@ -6705,10 +7808,20 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const ex = cRect.left + cRect.width * 0.48 - fRect.left;
       const ey = cRect.top + cRect.height * 0.42 - fRect.top;
 
+      const scheduleChomp = (fn, ms) => {
+        const id = setTimeout(() => {
+          chompTimers.delete(id);
+          fn();
+        }, ms);
+        chompTimers.add(id);
+        return id;
+      };
+
       return new Promise((resolve) => {
+        activeChompResolve = resolve;
         bites.forEach((item, idx) => {
           const delay = idx * 175;
-          setTimeout(() => {
+          scheduleChomp(() => {
             const biteEl = document.createElement('div');
             biteEl.className = 'flying-bite';
             biteEl.innerHTML = scenes.renderIngredientSvg(item.ingredientId, 'bite-ing');
@@ -6718,13 +7831,12 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             biteEl.style.setProperty('--ey', `${ey}px`);
             fxLayer.appendChild(biteEl);
 
-            setTimeout(() => {
+            scheduleChomp(() => {
               biteEl.remove();
               customerSlot.classList.remove('char-chomp-bounce');
               void customerSlot.offsetWidth;
               customerSlot.classList.add('char-chomp-bounce');
               opts.onBite && opts.onBite(idx);
-              // Crunchy crumb burst
               ['✨', '🍪', '💫'].forEach((c, ci) => {
                 const crumb = document.createElement('div');
                 crumb.className = 'fx-crumb';
@@ -6732,17 +7844,21 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
                 crumb.style.left = `${ex + (ci - 1) * 20}px`;
                 crumb.style.top = `${ey + (ci === 1 ? -14 : 6)}px`;
                 fxLayer.appendChild(crumb);
-                setTimeout(() => crumb.remove(), 650);
+                scheduleChomp(() => crumb.remove(), 650);
               });
             }, 340);
           }, delay);
         });
 
-        const totalMs = bites.length * 175 + 480;
-        setTimeout(() => {
+        // Wait until the last bite lands + its 650ms crumb burst finishes completely
+        const totalMs = Math.max(0, (bites.length - 1) * 175) + 340 + 650;
+        scheduleChomp(() => {
           vessel.classList.remove('plate-slide-serve');
           customerSlot.classList.remove('char-chomp-bounce');
-          resolve();
+          if (activeChompResolve === resolve) {
+            activeChompResolve = null;
+          }
+          resolve({ cancelled: false });
         }, totalMs);
       });
     }
@@ -6752,7 +7868,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const fxLayer = container.querySelector('#fxLayer');
       if (customerSlot) {
         customerSlot.classList.add('spicy-blush-shake');
-        setTimeout(() => customerSlot.classList.remove('spicy-blush-shake'), 2200);
+        scheduleManagedTimer('spicy', () => customerSlot.classList.remove('spicy-blush-shake'), 2200);
       }
       if (customerSlot && fxLayer) {
         const cRect = customerSlot.getBoundingClientRect();
@@ -6779,7 +7895,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         tapBtn.classList.remove('tap-jiggle');
         void tapBtn.offsetWidth;
         tapBtn.classList.add('tap-jiggle');
-        setTimeout(() => tapBtn.classList.remove('tap-jiggle'), 500);
+        scheduleManagedTimer('waterTap', () => tapBtn.classList.remove('tap-jiggle'), 500);
       }
       if (tapBtn && fxLayer) {
         const tRect = tapBtn.getBoundingClientRect();
@@ -6804,7 +7920,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     return {
       render,
       showCountToast,
+      showScorePop,
       playCelebrationFx,
+      cancelTransientAnimations,
       triggerCustomerEnter,
       triggerCustomerExit,
       triggerChefReact,
@@ -6816,10 +7934,14 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       openShop,
       openPictureBook,
       openFortuneCookie,
+      openLevelMap,
+      openLevelClearModal,
       openParentPanel,
       hideShop: () => hideModal('#shopModal'),
       hidePictureBook: () => hideModal('#pictureBookModal'),
       hideFortune: () => hideModal('#fortuneModal'),
+      hideLevelMap: () => hideModal('#levelMapModal'),
+      hideLevelClear: () => hideModal('#levelClearModal'),
       hideParent: () => hideModal('#parentModal'),
     };
   }
@@ -6851,12 +7973,16 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     const audio = root.BlueyAudio.createAudioEngine();
     const serveLock = orderMod.createServeLock();
     const pokeCtrl = animator.createPokeController();
+    const roundToken = animator.createRoundTokenGuard();
 
     let currentOrder = null;
     let cookMachine = animator.createCookStepMachine(profileStore.getState().activeScene);
     let previousSignature = '';
     let fancyTurnIndex = 0;
     let fortuneIndex = 0;
+    let currentScore = 0;
+    let levelMistakes = 0;
+    let lastOrderCooked = false;
     let plateItems = [];
     let customerMood = 'expectant';
     let chefMood = 'expectant';
@@ -6887,17 +8013,25 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
     }
 
-    function getActiveScene() {
+    function getActiveLevel() {
       const p = profileStore.getState();
-      return catalog.getScene(p.activeScene);
+      return catalog.getLevel(p.activeLevelId || 1);
+    }
+
+    function getActiveScene() {
+      const lv = getActiveLevel();
+      return catalog.getScene(lv.sceneId);
     }
 
     function renderAll() {
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
+      const level = catalog.getLevel(profile.activeLevelId || 1);
+      const scene = catalog.getScene(level.sceneId);
       ui.render({
         profile,
         scene,
+        level,
+        currentScore,
         order: currentOrder,
         plateItems,
         customerMood,
@@ -6933,27 +8067,37 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       });
     }
 
-    function createRoundOrder(sceneId, modeId) {
+    function createRoundOrder(sceneId, modeId, level) {
       const turnIdx = sceneId === 'fancy' ? fancyTurnIndex++ : 0;
       return orderMod.generateOrder(sceneId, modeId, {
         previousSignature,
         fancyTurnIndex: turnIdx,
+        orderProfile: level ? level.orderProfile : null,
       });
     }
 
     function startNewRound(opts) {
       const options = opts || {};
+      roundToken.next();
       clearTimers();
+      ui.cancelTransientAnimations();
       serveLock.release();
       celebrating = false;
       eating = false;
+      lastOrderCooked = false;
       plateItems = [];
       feedback = null;
       customerMood = 'expectant';
       chefMood = 'expectant';
 
+      if (options.resetLevelProgress) {
+        currentScore = 0;
+        levelMistakes = 0;
+      }
+
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
+      const level = catalog.getLevel(profile.activeLevelId || 1);
+      const scene = catalog.getScene(level.sceneId);
       cookMachine = animator.createCookStepMachine(scene.id);
 
       if (options.triggerPhoneIfFancy && scene.requiresPhoneRing && profile.mode !== 'free') {
@@ -6964,7 +8108,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
 
       waitingForPhone = false;
-      currentOrder = createRoundOrder(scene.id, profile.mode);
+      currentOrder = createRoundOrder(scene.id, profile.mode, level);
       previousSignature = currentOrder.signature;
       renderAll();
       ui.triggerCustomerEnter();
@@ -6977,11 +8121,13 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     function handleAnswerPhone() {
       unlockAudioOnce();
       if (!waitingForPhone) return;
+      const myToken = roundToken.current();
       audio.playPhoneRing();
       waitingForPhone = false;
       const profile = profileStore.getState();
-      const scene = catalog.getScene(profile.activeScene);
-      currentOrder = createRoundOrder(scene.id, profile.mode);
+      const level = getActiveLevel();
+      const scene = catalog.getScene(level.sceneId);
+      currentOrder = createRoundOrder(scene.id, profile.mode, level);
       previousSignature = currentOrder.signature;
       feedback = {
         type: 'info',
@@ -7000,7 +8146,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           rate: 0.92,
         })
         .then(() => {
-          if (!celebrating && currentOrder && currentOrder.sceneId === 'fancy') {
+          if (!roundToken.isValid(myToken)) return;
+          if (!celebrating && !eating && currentOrder && currentOrder.sceneId === 'fancy') {
             feedback = null;
             renderAll();
             speakCurrentOrder();
@@ -7008,12 +8155,19 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         });
     }
 
-    function handleSwitchScene(sceneId) {
+    function handleSelectLevel(levelId) {
       unlockAudioOnce();
       audio.stopVoice();
-      profileStore.setActiveScene(sceneId);
+      if (!profileStore.setActiveLevel(levelId)) return;
       previousSignature = '';
-      startNewRound({ triggerPhoneIfFancy: true, speak: true });
+      startNewRound({ triggerPhoneIfFancy: true, speak: true, resetLevelProgress: true });
+    }
+
+    function handleSwitchScene(sceneId) {
+      const lv = catalog.LEVELS.find((l) => l.sceneId === sceneId && profileStore.isLevelUnlocked(l.id));
+      if (lv) {
+        handleSelectLevel(lv.id);
+      }
     }
 
     function handleAddIngredient(ingId) {
@@ -7078,7 +8232,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
     function handleRemovePlateItem(uid) {
       unlockAudioOnce();
-      if (waitingForPhone || celebrating || serveLock.isLocked()) return;
+      if (waitingForPhone || celebrating || eating || serveLock.isLocked()) return;
       const target = plateItems.find((p) => p.uid === uid);
       if (!target) return;
 
@@ -7141,6 +8295,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
 
       // Gentle no-punishment feedback (NEVER clear plate!)
+      levelMistakes += 1;
       if (currentOrder) {
         currentOrder.wrongServeCount = result.wrongServeCount;
         currentOrder.hintIngredientIds = result.hintIngredientIds || [];
@@ -7163,7 +8318,12 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         voiceProfile: 'child',
       });
 
-      setTimeout(() => serveLock.release(), 420);
+      const myToken = roundToken.current();
+      setTimeout(() => {
+        if (roundToken.isValid(myToken)) {
+          serveLock.release();
+        }
+      }, 420);
     }
 
     function playCookingSfx(sceneId, step) {
@@ -7193,6 +8353,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       renderAll();
 
       if (state.completed) {
+        lastOrderCooked = true;
         finishServeTheatre(state.pendingServeResult);
       }
     }
@@ -7201,6 +8362,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       unlockAudioOnce();
       if (!cookMachine || !cookMachine.getState().active) return;
       const state = cookMachine.skip();
+      lastOrderCooked = false;
       audio.playBell();
       renderAll();
       finishServeTheatre(state.pendingServeResult);
@@ -7211,9 +8373,13 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         serveLock.release();
         return;
       }
+      const myToken = roundToken.current();
       const profile = profileStore.getState();
-      const scene = getActiveScene();
+      const level = getActiveLevel();
+      const scene = catalog.getScene(level.sceneId);
       const wildDarkCuisine = animator.isWildDarkCuisine(profile.mode, plateItems);
+      const orderWrongCount = (currentOrder && currentOrder.wrongServeCount) || 0;
+      const cookedBonusEarned = lastOrderCooked;
 
       eating = true;
       chefMood = 'cheering';
@@ -7228,11 +8394,26 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       // Play real Chomp-Chomp flying bites into customer's mouth!
       const eatenSnapshot = plateItems.slice();
       ui.playChompAnimation(eatenSnapshot, {
-        onBite: (idx) => audio.playChomp(idx),
-      }).then(() => {
+        onBite: (idx) => {
+          if (roundToken.isValid(myToken)) {
+            audio.playChomp(idx);
+          }
+        },
+      }).then((animRes) => {
+        if (!roundToken.isValid(myToken) || (animRes && animRes.cancelled)) {
+          return;
+        }
         eating = false;
         celebrating = true;
         plateItems = [];
+
+        const scoreBreakdown = orderMod.calculateOrderScore({
+          wrongServeCount: orderWrongCount,
+          cooked: cookedBonusEarned,
+          modeId: profile.mode,
+        });
+        currentScore += scoreBreakdown.total;
+        ui.showScorePop(`+${scoreBreakdown.total}!`);
 
         const rewardWords = (currentOrder && currentOrder.speech && currentOrder.speech.words) || [];
         profileStore.awardOrderCompletion({
@@ -7255,7 +8436,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           audio.playSpicySteam();
           ui.playSpicyComedyFx();
           ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: false });
-          setTimeout(() => audio.playCoin(), 350);
+          setTimeout(() => {
+            if (roundToken.isValid(myToken)) audio.playCoin();
+          }, 350);
           audio.speak({
             text: spicy.en,
             clips: spicy.voiceClips,
@@ -7281,7 +8464,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: result.customerMood === 'love' });
           }
 
-          setTimeout(() => audio.playCoin(), 280);
+          setTimeout(() => {
+            if (roundToken.isValid(myToken)) audio.playCoin();
+          }, 280);
 
           const voiceProfile =
             scene.id === 'pavlova' || result.status === 'free_success'
@@ -7297,16 +8482,53 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           });
         }
 
+        // Check level clear condition!
+        if (currentScore >= level.targetScore) {
+          const stars = orderMod.calculateLevelStars(levelMistakes, profile.mode);
+          const clearInfo = profileStore.recordLevelCompletion(level.id, {
+            score: currentScore,
+            stars,
+            bonusDollarbucks: level.bonusReward || 4,
+          });
+          renderAll();
+
+          nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
+            audio.playFanfare();
+            if (clearInfo.isGrandFinale) {
+              ui.playCelebrationFx({ dollarbucks: level.bonusReward || 15, hearts: true });
+            }
+            audio.speak({
+              text: 'Hooray! Wackadoo!',
+              clips: ['child_hooray', 'child_wackadoo'],
+              voiceProfile: 'child',
+              rate: 0.96,
+            });
+            ui.openLevelClearModal({
+              level,
+              score: currentScore,
+              stars,
+              bonusDollarbucks: clearInfo.bonusDollarbucks,
+              unlockedNextLevelId: clearInfo.unlockedNextLevelId,
+              isGrandFinale: clearInfo.isGrandFinale,
+            });
+          }, 1500);
+          return;
+        }
+
         if (scene.hasFortuneCookieEgg && catalog.FORTUNE_COOKIES && catalog.FORTUNE_COOKIES.length > 0) {
           const cookie = catalog.FORTUNE_COOKIES[fortuneIndex % catalog.FORTUNE_COOKIES.length];
           fortuneIndex += 1;
           nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
             ui.openFortuneCookie(cookie, false);
           }, 1600);
         } else {
           nextOrderTimer = setTimeout(() => {
+            if (!roundToken.isValid(myToken)) return;
             ui.triggerCustomerExit();
             nextOrderTimer = setTimeout(() => {
+              if (!roundToken.isValid(myToken)) return;
               startNewRound({ triggerPhoneIfFancy: false, speak: true });
             }, 460);
           }, 2100);
@@ -7427,6 +8649,25 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
+    function handleSetUnlockAllLevels(enabled) {
+      const updated = profileStore.setUnlockAllLevels(enabled);
+      ui.openParentPanel(updated);
+      renderAll();
+    }
+
+    function handleOpenLevelMap() {
+      unlockAudioOnce();
+      ui.openLevelMap(profileStore.getState());
+    }
+
+    function handleNextLevel(nextLevelId) {
+      handleSelectLevel(nextLevelId);
+    }
+
+    function handleReplayLevel(levelId) {
+      handleSelectLevel(levelId);
+    }
+
     function handleSetAudio(partial) {
       const updated = profileStore.setAudioSettings(partial);
       audio.setBgmEnabled(updated.bgmEnabled);
@@ -7445,7 +8686,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         audio.setBgmEnabled(updated.bgmEnabled);
         audio.setVoiceEnabled(updated.voiceEnabled);
         ui.openParentPanel(updated);
-        startNewRound({ triggerPhoneIfFancy: false, speak: false });
+        startNewRound({ triggerPhoneIfFancy: false, speak: false, resetLevelProgress: true });
       }
       return res;
     }
@@ -7453,7 +8694,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     function handleResetToday() {
       const updated = profileStore.resetToday();
       ui.openParentPanel(updated);
-      renderAll();
+      startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
     function handleTapSticker(stickerId) {
@@ -7524,6 +8765,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
     const ui = root.BlueyUI.createUI(container, {
       onSwitchScene: handleSwitchScene,
+      onSelectLevel: handleSelectLevel,
+      onOpenLevelMap: handleOpenLevelMap,
+      onNextLevel: handleNextLevel,
+      onReplayLevel: handleReplayLevel,
       onAddIngredient: handleAddIngredient,
       onRemovePlateItem: handleRemovePlateItem,
       onServe: handleServe,
@@ -7541,6 +8786,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       onOpenParent: handleOpenParent,
       onSetMode: handleSetMode,
       onSetAudio: handleSetAudio,
+      onSetUnlockAllLevels: handleSetUnlockAllLevels,
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,

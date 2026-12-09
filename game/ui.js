@@ -4,6 +4,7 @@
   function createUI(container, handlers) {
     const catalog = root.BlueyCatalog;
     const scenes = root.BlueyScenes;
+    const animator = root.BlueyAnimator;
     const cb = handlers || {};
 
     let parentHoldTimer = null;
@@ -12,14 +13,81 @@
     const PARENT_HOLD_MS = 1200;
 
     let dragState = null;
+    const managedTimers = new Map();
+    const chompTimers = new Set();
+    let activeChompResolve = null;
+
+    function scheduleManagedTimer(key, fn, delayMs) {
+      if (managedTimers.has(key)) {
+        clearTimeout(managedTimers.get(key));
+        managedTimers.delete(key);
+      }
+      const id = setTimeout(() => {
+        managedTimers.delete(key);
+        fn();
+      }, delayMs);
+      managedTimers.set(key, id);
+      return id;
+    }
+
+    function cancelTransientAnimations() {
+      for (const id of managedTimers.values()) {
+        clearTimeout(id);
+      }
+      managedTimers.clear();
+      for (const id of chompTimers) {
+        clearTimeout(id);
+      }
+      chompTimers.clear();
+      if (activeChompResolve) {
+        const res = activeChompResolve;
+        activeChompResolve = null;
+        res({ cancelled: true });
+      }
+      const vessel = container.querySelector('#vesselZone');
+      if (vessel) vessel.classList.remove('plate-slide-serve');
+      const customerSlot = container.querySelector('#customerSlot');
+      if (customerSlot) {
+        customerSlot.classList.remove(
+          'char-chomp-bounce',
+          'spicy-blush-shake',
+          'poke-jump',
+          'poke-spin',
+          'poke-wiggle-tongue',
+          'walk-bounce-out'
+        );
+      }
+      const chefSlot = container.querySelector('#chefSlot');
+      if (chefSlot) {
+        chefSlot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue', 'chef-lean-cheer');
+      }
+      const fxLayer = container.querySelector('#fxLayer');
+      if (fxLayer) {
+        fxLayer.querySelectorAll('.flying-bite, .fx-crumb').forEach((n) => n.remove());
+      }
+    }
 
     function buildShell() {
       container.innerHTML = `
         <div class="bistro-app" id="bistroApp">
           <!-- Top Bar -->
           <header class="top-bar">
-            <div class="brand-and-scenes">
-              <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="Kitchen Scenes"></div>
+            <div class="brand-and-scenes level-hud-row">
+              <button class="pill-btn map-open-btn" id="levelMapBtn" type="button" aria-label="Open 16-Level Map">
+                <span class="map-ico">🗺️</span>
+                <span>闯关地图</span>
+              </button>
+              <div class="level-progress-hud" id="levelProgressHud">
+                <div class="level-hud-top">
+                  <span class="level-badge" id="levelBadgeText">L1</span>
+                  <span class="level-name" id="levelNameText">Bingo 的第一碗沙拉</span>
+                  <span class="level-score-text" id="levelScoreText">0 / 30 ⭐</span>
+                </div>
+                <div class="level-bar-track">
+                  <div class="level-bar-fill" id="levelBarFill" style="width:0%"></div>
+                </div>
+                <div class="score-pop-layer" id="scorePopLayer"></div>
+              </div>
             </div>
             <div class="top-actions">
               <button class="pill-btn mode-pill" id="modeBadgeBtn" type="button" title="当前学习档位（长按家长按钮切换）"></button>
@@ -140,6 +208,27 @@
             </div>
           </div>
 
+          <!-- 16-Level Adventure Map Modal -->
+          <div class="modal-backdrop" id="levelMapModal" hidden>
+            <div class="modal-card map-card" role="dialog" aria-modal="true" aria-label="16-Level Adventure Map">
+              <div class="modal-header">
+                <div class="modal-title-group">
+                  <h2>布鲁伊 16 关美食大冒险</h2>
+                  <span class="modal-sub" id="mapSummarySub">4 大主题厨房 · 集满星星解锁新关卡！</span>
+                </div>
+                <button class="close-btn" id="closeMapBtn" type="button" aria-label="Close">✕</button>
+              </div>
+              <div class="map-body" id="levelMapBody"></div>
+            </div>
+          </div>
+
+          <!-- Level Clear / Grand Finale Celebration Modal -->
+          <div class="modal-backdrop" id="levelClearModal" hidden>
+            <div class="modal-card clear-card" role="dialog" aria-modal="true" aria-label="Level Complete">
+              <div class="clear-content" id="levelClearContent"></div>
+            </div>
+          </div>
+
           <!-- Parent Panel Modal -->
           <div class="modal-backdrop" id="parentModal" hidden>
             <div class="modal-card parent-card" role="dialog" aria-modal="true" aria-label="Parent Panel">
@@ -158,7 +247,7 @@
                 </section>
 
                 <section class="parent-section">
-                  <h3>2. 声音设置</h3>
+                  <h3>2. 声音与关卡解锁</h3>
                   <div class="audio-toggles">
                     <label class="toggle-chip">
                       <input type="checkbox" id="parentBgmToggle"/>
@@ -167,6 +256,10 @@
                     <label class="toggle-chip">
                       <input type="checkbox" id="parentVoiceToggle"/>
                       <span>英语语音播报</span>
+                    </label>
+                    <label class="toggle-chip">
+                      <input type="checkbox" id="parentUnlockAllToggle"/>
+                      <span>一键解锁全部 16 关</span>
                     </label>
                   </div>
                 </section>
@@ -202,9 +295,11 @@
     function bindStaticEvents() {
       const bgmBtn = container.querySelector('#bgmBtn');
       const bookBtn = container.querySelector('#pictureBookBtn');
+      const levelMapBtn = container.querySelector('#levelMapBtn');
       const coinJarBtn = container.querySelector('#coinJarBtn');
       const closeShopBtn = container.querySelector('#closeShopBtn');
       const closeBookBtn = container.querySelector('#closeBookBtn');
+      const closeMapBtn = container.querySelector('#closeMapBtn');
       const closeParentBtn = container.querySelector('#closeParentBtn');
       const serveBellBtn = container.querySelector('#serveBellBtn');
       const toyPhoneBtn = container.querySelector('#toyPhoneBtn');
@@ -216,30 +311,45 @@
       const sceneBgLayer = container.querySelector('#sceneBgLayer');
 
       waterTapBtn.addEventListener('click', () => cb.onTapWaterTap && cb.onTapWaterTap());
+      levelMapBtn.addEventListener('click', () => cb.onOpenLevelMap && cb.onOpenLevelMap());
+      closeMapBtn.addEventListener('click', () => hideModal('#levelMapModal'));
+      container.querySelector('#levelMapModal').addEventListener('click', (e) => {
+        if (e.target.id === 'levelMapModal') hideModal('#levelMapModal');
+      });
 
-      // Swirl gesture on vesselZone for BBQ salad tossing
-      let swirlTracker = null;
+      // Swirl gesture on vesselZone for BBQ salad tossing (pointerId-locked + 180ms throttle + window fallback)
+      const swirlGuard = animator.createSwirlGuard({ thresholdPx: 75, throttleMs: 180 });
       vesselZone.addEventListener('pointerdown', (e) => {
         if (!vesselZone.classList.contains('swirl-active')) return;
-        swirlTracker = { x: e.clientX, y: e.clientY, dist: 0 };
+        swirlGuard.start(e.pointerId, e.clientX, e.clientY);
+        try {
+          if (typeof vesselZone.setPointerCapture === 'function') {
+            vesselZone.setPointerCapture(e.pointerId);
+          }
+        } catch (_err) {
+          // ignore if capture rejected on synthetic events
+        }
       });
       vesselZone.addEventListener('pointermove', (e) => {
-        if (!swirlTracker) return;
-        const dx = e.clientX - swirlTracker.x;
-        const dy = e.clientY - swirlTracker.y;
-        swirlTracker.dist += Math.hypot(dx, dy);
-        swirlTracker.x = e.clientX;
-        swirlTracker.y = e.clientY;
-        if (swirlTracker.dist >= 75) {
-          swirlTracker.dist = 0;
+        if (!vesselZone.classList.contains('swirl-active')) return;
+        const stepRes = swirlGuard.move(e.pointerId, e.clientX, e.clientY);
+        if (stepRes.triggered) {
           cb.onCookStep && cb.onCookStep();
         }
       });
-      const endSwirl = () => {
-        swirlTracker = null;
+      const endSwirl = (e) => {
+        if (!e) {
+          swirlGuard.reset();
+          return;
+        }
+        swirlGuard.end(e.pointerId);
       };
       vesselZone.addEventListener('pointerup', endSwirl);
       vesselZone.addEventListener('pointercancel', endSwirl);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('pointerup', endSwirl);
+        window.addEventListener('pointercancel', endSwirl);
+      }
 
       bgmBtn.addEventListener('click', () => cb.onToggleBgm && cb.onToggleBgm());
       bookBtn.addEventListener('click', () => cb.onOpenPictureBook && cb.onOpenPictureBook());
@@ -334,6 +444,9 @@
       container.querySelector('#parentVoiceToggle').addEventListener('change', (e) => {
         cb.onSetAudio && cb.onSetAudio({ voiceEnabled: e.target.checked });
       });
+      container.querySelector('#parentUnlockAllToggle').addEventListener('change', (e) => {
+        cb.onSetUnlockAllLevels && cb.onSetUnlockAllLevels(e.target.checked);
+      });
       container.querySelector('#exportJsonBtn').addEventListener('click', () => {
         if (!cb.onExportProfile) return;
         const json = cb.onExportProfile();
@@ -379,6 +492,8 @@
       const {
         profile,
         scene,
+        level,
+        currentScore,
         order,
         plateItems,
         customerMood,
@@ -390,19 +505,24 @@
         eating,
       } = viewState;
 
-      // 1. Scene Tabs
-      const tabsEl = container.querySelector('#sceneTabs');
-      tabsEl.innerHTML = catalog.SCENE_LIST.map((sc) => {
-        const active = sc.id === scene.id ? 'active' : '';
-        return `
-          <button class="scene-tab ${active}" data-scene="${sc.id}" type="button" role="tab" aria-selected="${sc.id === scene.id}" style="--tab-accent: ${sc.accent}">
-            <span class="tab-title">${sc.titleZh}</span>
-            <span class="tab-ep">${sc.episode}</span>
-          </button>`;
-      }).join('');
-      tabsEl.querySelectorAll('.scene-tab').forEach((btn) => {
-        btn.addEventListener('click', () => cb.onSwitchScene && cb.onSwitchScene(btn.dataset.scene));
-      });
+      // 1. Level HUD & Target Score Progress Bar
+      const activeLevel = level || catalog.getLevel(profile.activeLevelId || 1);
+      const scoreVal = Math.max(0, Math.floor(currentScore || 0));
+      const pct = Math.min(100, Math.round((scoreVal / Math.max(1, activeLevel.targetScore)) * 100));
+      const badgeEl = container.querySelector('#levelBadgeText');
+      if (badgeEl) {
+        badgeEl.textContent = `L${activeLevel.id}${activeLevel.isChapterBoss ? ' 👑' : ''}`;
+        badgeEl.style.background = scene.accent;
+      }
+      const nameEl = container.querySelector('#levelNameText');
+      if (nameEl) nameEl.textContent = activeLevel.titleZh;
+      const scoreEl = container.querySelector('#levelScoreText');
+      if (scoreEl) scoreEl.textContent = `${scoreVal} / ${activeLevel.targetScore} ⭐`;
+      const fillEl = container.querySelector('#levelBarFill');
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+        fillEl.style.background = scene.accent;
+      }
 
       // 2. Mode pill, Dollarbucks, BGM button
       const modeInfo = catalog.getMode(profile.mode);
@@ -978,6 +1098,10 @@
 
       container.querySelector('#parentBgmToggle').checked = Boolean(profile.bgmEnabled);
       container.querySelector('#parentVoiceToggle').checked = Boolean(profile.voiceEnabled);
+      const unlockAllToggle = container.querySelector('#parentUnlockAllToggle');
+      if (unlockAllToggle) {
+        unlockAllToggle.checked = Boolean(profile.unlockAllLevels);
+      }
 
       container.querySelector('#reportDate').textContent = profile.daily.date;
       container.querySelector('#todayStatsRow').innerHTML = `
@@ -1131,12 +1255,140 @@
       showModal('#fortuneModal');
     }
 
+    function showScorePop(text) {
+      const layer = container.querySelector('#scorePopLayer');
+      const hud = container.querySelector('#levelProgressHud');
+      if (hud) {
+        hud.classList.remove('score-pulse');
+        void hud.offsetWidth;
+        hud.classList.add('score-pulse');
+      }
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'score-pop-toast';
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+
+    function openLevelMap(profile) {
+      const body = container.querySelector('#levelMapBody');
+      if (!body) return;
+      const lp = profile.levelProgress || {};
+      const passedCount = Object.values(lp).filter((x) => x && x.passed).length;
+      const totalStars = Object.values(lp).reduce((s, x) => s + ((x && x.stars) || 0), 0);
+      const sub = container.querySelector('#mapSummarySub');
+      if (sub) {
+        sub.textContent = `已通关 ${passedCount} / 16 关 · 累计 ${totalStars} / 48 ⭐`;
+      }
+
+      body.innerHTML = catalog.CHAPTERS.map((ch) => {
+        const levels = catalog.getChapterLevels(ch.index);
+        return `
+          <div class="map-chapter">
+            <h3 style="--chap-accent:${ch.accent}">${ch.titleZh}</h3>
+            <div class="map-level-grid">
+              ${levels
+                .map((lv) => {
+                  const prog = lp[String(lv.id)] || { unlocked: lv.id === 1, passed: false, bestScore: 0, stars: 0 };
+                  const unlocked = Boolean(profile.unlockAllLevels || prog.unlocked || lv.id === 1);
+                  const isCurrent = profile.activeLevelId === lv.id;
+                  const starsStr = unlocked
+                    ? [1, 2, 3].map((n) => `<span class="m-star ${n <= prog.stars ? 'lit' : ''}">★</span>`).join('')
+                    : `<span class="m-lock">🔒</span>`;
+                  return `
+                    <button
+                      class="map-level-card ${unlocked ? 'is-unlocked' : 'is-locked'} ${isCurrent ? 'is-current' : ''} ${lv.isChapterBoss ? 'is-boss' : ''}"
+                      data-level-id="${lv.id}"
+                      type="button"
+                      ${unlocked ? '' : 'disabled'}
+                      style="--chap-accent:${ch.accent}"
+                    >
+                      <div class="map-lv-top">
+                        <span class="map-lv-num">L${lv.id}</span>
+                        ${lv.isChapterBoss ? `<span class="boss-crown">${lv.isFinale ? '🏆' : '👑'}</span>` : ''}
+                      </div>
+                      <div class="map-lv-title">${lv.titleZh}</div>
+                      <div class="map-lv-target">目标 ${lv.targetScore} 分</div>
+                      <div class="map-lv-stars">${starsStr}</div>
+                    </button>`;
+                })
+                .join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      body.querySelectorAll('.map-level-card[data-level-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.levelId);
+          hideModal('#levelMapModal');
+          cb.onSelectLevel && cb.onSelectLevel(id);
+        });
+      });
+
+      showModal('#levelMapModal');
+    }
+
+    function openLevelClearModal(info) {
+      const box = container.querySelector('#levelClearContent');
+      if (!box || !info) return;
+      const { level, score, stars, bonusDollarbucks, unlockedNextLevelId, isGrandFinale } = info;
+      const starsHtml = [1, 2, 3]
+        .map((n) => `<span class="clear-star ${n <= stars ? 'lit' : ''}">★</span>`)
+        .join('');
+
+      const nextBtnHtml = unlockedNextLevelId
+        ? `<button class="action-btn primary clear-big-btn" id="nextLevelBtn" type="button">下一关 L${unlockedNextLevelId} →</button>`
+        : '';
+
+      box.innerHTML = `
+        <div class="clear-banner">${isGrandFinale ? '🏆🎆 全家 16 关大通关！🎆🏆' : `🎉 第 ${level.id} 关过关啦！`}</div>
+        <div class="clear-subtitle">${level.titleZh}</div>
+        <div class="clear-stars-row">${starsHtml}</div>
+        <div class="clear-metrics">
+          <div class="clear-metric"><span>得分</span><strong>${score} / ${level.targetScore}</strong></div>
+          <div class="clear-metric"><span>通关奖励</span><strong>+${bonusDollarbucks} $</strong></div>
+        </div>
+        ${
+          isGrandFinale
+            ? `<div class="finale-note">Wackadoo! 你已经是布鲁伊魔法餐厅的终极五星大主厨啦！</div>`
+            : unlockedNextLevelId
+              ? `<div class="unlock-note">✨ 已解锁第 ${unlockedNextLevelId} 关！</div>`
+              : ''
+        }
+        <div class="clear-actions">
+          ${nextBtnHtml}
+          <button class="action-btn secondary clear-big-btn" id="replayLevelBtn" type="button">再玩一次</button>
+          <button class="action-btn secondary clear-big-btn" id="openMapFromClearBtn" type="button">🗺️ 闯关地图</button>
+        </div>
+      `;
+
+      const nextBtn = box.querySelector('#nextLevelBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          hideModal('#levelClearModal');
+          cb.onNextLevel && cb.onNextLevel(unlockedNextLevelId);
+        });
+      }
+      box.querySelector('#replayLevelBtn').addEventListener('click', () => {
+        hideModal('#levelClearModal');
+        cb.onReplayLevel && cb.onReplayLevel(level.id);
+      });
+      box.querySelector('#openMapFromClearBtn').addEventListener('click', () => {
+        hideModal('#levelClearModal');
+        cb.onOpenLevelMap && cb.onOpenLevelMap();
+      });
+
+      showModal('#levelClearModal');
+    }
+
     function triggerCustomerEnter() {
       const slot = container.querySelector('#customerSlot');
       if (!slot) return;
       slot.classList.remove('walk-bounce-in', 'walk-bounce-out', 'spicy-blush-shake');
       void slot.offsetWidth;
       slot.classList.add('walk-bounce-in');
+      scheduleManagedTimer('customerEnter', () => slot.classList.remove('walk-bounce-in'), 900);
     }
 
     function triggerCustomerExit() {
@@ -1145,6 +1397,7 @@
       slot.classList.remove('walk-bounce-in', 'walk-bounce-out');
       void slot.offsetWidth;
       slot.classList.add('walk-bounce-out');
+      scheduleManagedTimer('customerExit', () => slot.classList.remove('walk-bounce-out'), 520);
     }
 
     function triggerChefReact() {
@@ -1153,6 +1406,7 @@
       slot.classList.remove('chef-lean-cheer');
       void slot.offsetWidth;
       slot.classList.add('chef-lean-cheer');
+      scheduleManagedTimer('chefReact', () => slot.classList.remove('chef-lean-cheer'), 480);
     }
 
     function triggerPokeAnim(roleKey, animClass) {
@@ -1162,7 +1416,11 @@
         slot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue');
         void slot.offsetWidth;
         slot.classList.add(animClass || 'poke-jump');
-        setTimeout(() => slot.classList.remove(animClass || 'poke-jump'), 720);
+        scheduleManagedTimer(
+          `poke_${roleKey}`,
+          () => slot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue'),
+          720
+        );
       }
       if (slot && fxLayer) {
         const sRect = slot.getBoundingClientRect();
@@ -1191,7 +1449,11 @@
         plateLayer.classList.remove('salad-spinning', 'wok-flip-items', 'plate-joy-bounce');
         void plateLayer.offsetWidth;
         plateLayer.classList.add(cls);
-        setTimeout(() => plateLayer.classList.remove(cls), 560);
+        scheduleManagedTimer(
+          'cookPlateFx',
+          () => plateLayer.classList.remove('salad-spinning', 'wok-flip-items', 'plate-joy-bounce'),
+          560
+        );
       }
       if (fxLayer && vessel) {
         const vRect = vessel.getBoundingClientRect();
@@ -1226,8 +1488,19 @@
       const customerSlot = container.querySelector('#customerSlot');
       const bites = (plateItems || []).slice(0, 5);
 
+      // Clear any previous in-flight chomp timers cleanly
+      for (const id of chompTimers) {
+        clearTimeout(id);
+      }
+      chompTimers.clear();
+      if (activeChompResolve) {
+        const prev = activeChompResolve;
+        activeChompResolve = null;
+        prev({ cancelled: true });
+      }
+
       if (!fxLayer || !vessel || !customerSlot || bites.length === 0) {
-        return Promise.resolve();
+        return Promise.resolve({ cancelled: false });
       }
 
       vessel.classList.add('plate-slide-serve');
@@ -1239,10 +1512,20 @@
       const ex = cRect.left + cRect.width * 0.48 - fRect.left;
       const ey = cRect.top + cRect.height * 0.42 - fRect.top;
 
+      const scheduleChomp = (fn, ms) => {
+        const id = setTimeout(() => {
+          chompTimers.delete(id);
+          fn();
+        }, ms);
+        chompTimers.add(id);
+        return id;
+      };
+
       return new Promise((resolve) => {
+        activeChompResolve = resolve;
         bites.forEach((item, idx) => {
           const delay = idx * 175;
-          setTimeout(() => {
+          scheduleChomp(() => {
             const biteEl = document.createElement('div');
             biteEl.className = 'flying-bite';
             biteEl.innerHTML = scenes.renderIngredientSvg(item.ingredientId, 'bite-ing');
@@ -1252,13 +1535,12 @@
             biteEl.style.setProperty('--ey', `${ey}px`);
             fxLayer.appendChild(biteEl);
 
-            setTimeout(() => {
+            scheduleChomp(() => {
               biteEl.remove();
               customerSlot.classList.remove('char-chomp-bounce');
               void customerSlot.offsetWidth;
               customerSlot.classList.add('char-chomp-bounce');
               opts.onBite && opts.onBite(idx);
-              // Crunchy crumb burst
               ['✨', '🍪', '💫'].forEach((c, ci) => {
                 const crumb = document.createElement('div');
                 crumb.className = 'fx-crumb';
@@ -1266,17 +1548,21 @@
                 crumb.style.left = `${ex + (ci - 1) * 20}px`;
                 crumb.style.top = `${ey + (ci === 1 ? -14 : 6)}px`;
                 fxLayer.appendChild(crumb);
-                setTimeout(() => crumb.remove(), 650);
+                scheduleChomp(() => crumb.remove(), 650);
               });
             }, 340);
           }, delay);
         });
 
-        const totalMs = bites.length * 175 + 480;
-        setTimeout(() => {
+        // Wait until the last bite lands + its 650ms crumb burst finishes completely
+        const totalMs = Math.max(0, (bites.length - 1) * 175) + 340 + 650;
+        scheduleChomp(() => {
           vessel.classList.remove('plate-slide-serve');
           customerSlot.classList.remove('char-chomp-bounce');
-          resolve();
+          if (activeChompResolve === resolve) {
+            activeChompResolve = null;
+          }
+          resolve({ cancelled: false });
         }, totalMs);
       });
     }
@@ -1286,7 +1572,7 @@
       const fxLayer = container.querySelector('#fxLayer');
       if (customerSlot) {
         customerSlot.classList.add('spicy-blush-shake');
-        setTimeout(() => customerSlot.classList.remove('spicy-blush-shake'), 2200);
+        scheduleManagedTimer('spicy', () => customerSlot.classList.remove('spicy-blush-shake'), 2200);
       }
       if (customerSlot && fxLayer) {
         const cRect = customerSlot.getBoundingClientRect();
@@ -1313,7 +1599,7 @@
         tapBtn.classList.remove('tap-jiggle');
         void tapBtn.offsetWidth;
         tapBtn.classList.add('tap-jiggle');
-        setTimeout(() => tapBtn.classList.remove('tap-jiggle'), 500);
+        scheduleManagedTimer('waterTap', () => tapBtn.classList.remove('tap-jiggle'), 500);
       }
       if (tapBtn && fxLayer) {
         const tRect = tapBtn.getBoundingClientRect();
@@ -1338,7 +1624,9 @@
     return {
       render,
       showCountToast,
+      showScorePop,
       playCelebrationFx,
+      cancelTransientAnimations,
       triggerCustomerEnter,
       triggerCustomerExit,
       triggerChefReact,
@@ -1350,10 +1638,14 @@
       openShop,
       openPictureBook,
       openFortuneCookie,
+      openLevelMap,
+      openLevelClearModal,
       openParentPanel,
       hideShop: () => hideModal('#shopModal'),
       hidePictureBook: () => hideModal('#pictureBookModal'),
       hideFortune: () => hideModal('#fortuneModal'),
+      hideLevelMap: () => hideModal('#levelMapModal'),
+      hideLevelClear: () => hideModal('#levelClearModal'),
       hideParent: () => hideModal('#parentModal'),
     };
   }
