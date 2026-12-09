@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Generate compact offline English MP3 voice clips for Bluey's Backyard Bistro.
+
+Uses Microsoft Edge TTS (`edge_tts`) with:
+  - Child voice: en-US-AnaNeural (Bluey / Bingo, counting, ingredients, polite cues)
+  - Australian Dad voice: en-AU-WilliamMultilingualNeural (Bandit's iconic phrases)
+
+Optional lightweight 32kbps mono MP3 compression via `ffmpeg` if installed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+CHILD_VOICE = "en-US-AnaNeural"
+DAD_VOICE = "en-AU-WilliamMultilingualNeural"
+
+CLIPS = [
+    # Numbers 0-10 (child voice)
+    ("num_0", CHILD_VOICE, "Zero!", "-5%"),
+    ("num_1", CHILD_VOICE, "One!", "-5%"),
+    ("num_2", CHILD_VOICE, "Two!", "-5%"),
+    ("num_3", CHILD_VOICE, "Three!", "-5%"),
+    ("num_4", CHILD_VOICE, "Four!", "-5%"),
+    ("num_5", CHILD_VOICE, "Five!", "-5%"),
+    ("num_6", CHILD_VOICE, "Six!", "-5%"),
+    ("num_7", CHILD_VOICE, "Seven!", "-5%"),
+    ("num_8", CHILD_VOICE, "Eight!", "-5%"),
+    ("num_9", CHILD_VOICE, "Nine!", "-5%"),
+    ("num_10", CHILD_VOICE, "Ten!", "-5%"),
+    # Connectors & polite words
+    ("word_and", CHILD_VOICE, "and", "-5%"),
+    ("word_more", CHILD_VOICE, "more", "-5%"),
+    ("word_no", CHILD_VOICE, "no", "-5%"),
+    ("polite_please", CHILD_VOICE, "please!", "-5%"),
+    ("polite_may_i_have", CHILD_VOICE, "May I have", "-6%"),
+    ("polite_here_you_go", CHILD_VOICE, "Here you go!", "-4%"),
+    ("polite_thank_you", CHILD_VOICE, "Thank you!", "-4%"),
+    # Ingredients (singular & plural)
+    ("ing_red_pepper", CHILD_VOICE, "red pepper", "-6%"),
+    ("ing_red_peppers", CHILD_VOICE, "red peppers", "-6%"),
+    ("ing_yellow_pepper", CHILD_VOICE, "yellow pepper", "-6%"),
+    ("ing_yellow_peppers", CHILD_VOICE, "yellow peppers", "-6%"),
+    ("ing_green_pepper", CHILD_VOICE, "green pepper", "-6%"),
+    ("ing_green_peppers", CHILD_VOICE, "green peppers", "-6%"),
+    ("ing_tomato", CHILD_VOICE, "tomato", "-6%"),
+    ("ing_tomatoes", CHILD_VOICE, "tomatoes", "-6%"),
+    ("ing_lettuce", CHILD_VOICE, "lettuce", "-6%"),
+    ("ing_lettuce_leaves", CHILD_VOICE, "lettuce leaves", "-6%"),
+    ("ing_strawberry", CHILD_VOICE, "strawberry", "-6%"),
+    ("ing_strawberries", CHILD_VOICE, "strawberries", "-6%"),
+    ("ing_banana", CHILD_VOICE, "banana", "-6%"),
+    ("ing_bananas", CHILD_VOICE, "bananas", "-6%"),
+    ("ing_kiwi", CHILD_VOICE, "kiwi", "-6%"),
+    ("ing_kiwis", CHILD_VOICE, "kiwis", "-6%"),
+    ("ing_blueberry", CHILD_VOICE, "blueberry", "-6%"),
+    ("ing_blueberries", CHILD_VOICE, "blueberries", "-6%"),
+    ("ing_cream", CHILD_VOICE, "cream", "-6%"),
+    ("ing_creams", CHILD_VOICE, "creams", "-6%"),
+    ("ing_edamame", CHILD_VOICE, "edamame bean", "-6%"),
+    ("ing_edamame_beans", CHILD_VOICE, "edamame beans", "-6%"),
+    ("ing_bread", CHILD_VOICE, "bread", "-6%"),
+    ("ing_bread_slices", CHILD_VOICE, "bread slices", "-6%"),
+    ("ing_cheese", CHILD_VOICE, "cheese", "-6%"),
+    ("ing_cheese_slices", CHILD_VOICE, "cheese slices", "-6%"),
+    ("ing_bacon", CHILD_VOICE, "bacon", "-6%"),
+    ("ing_bacon_strips", CHILD_VOICE, "bacon strips", "-6%"),
+    ("ing_baked_beans", CHILD_VOICE, "baked beans", "-6%"),
+    # Child gameplay phrases
+    ("child_pavlova_with", CHILD_VOICE, "Pavlova with", "-6%"),
+    ("child_edamame_order", CHILD_VOICE, "Ooh! Edamame beans, please!", "-5%"),
+    ("child_make_anything", CHILD_VOICE, "Make anything yummy you like!", "-5%"),
+    ("child_put_food_first", CHILD_VOICE, "Put some yummy food on the plate first!", "-5%"),
+    ("child_yummy", CHILD_VOICE, "Yummy!", "+0%"),
+    ("child_wackadoo", CHILD_VOICE, "Wackadoo!", "+4%"),
+    ("child_hooray", CHILD_VOICE, "Hooray!", "+4%"),
+    ("hint_almost", CHILD_VOICE, "Almost!", "-4%"),
+    ("hint_oops", CHILD_VOICE, "Oops!", "-4%"),
+    ("hint_oops_too_many", CHILD_VOICE, "Oops, too many", "-5%"),
+    # Dad Bandit (Australian English) iconic lines
+    ("dad_bonjour", DAD_VOICE, "Bonjour!", "+0%"),
+    ("dad_wackadoo", DAD_VOICE, "Wackadoo!", "+4%"),
+    ("dad_yummy", DAD_VOICE, "Yummy!", "+0%"),
+    ("dad_smoochy_kiss", DAD_VOICE, "Smoochy kiss!", "+0%"),
+    ("dad_ooh_la_la", DAD_VOICE, "Ooh la la!", "+0%"),
+    ("dad_biscuits", DAD_VOICE, "Oh, biscuits! That is wacky!", "+0%"),
+    ("dad_table_for_two", DAD_VOICE, "Ring ring! Table for two, please!", "-4%"),
+]
+
+
+async def synth_one(edge_tts_mod, out_dir: Path, ffmpeg_bin: str | None, key: str, voice: str, text: str, rate: str, force: bool):
+    target = out_dir / f"{key}.mp3"
+    if target.exists() and target.stat().st_size > 128 and not force:
+        return "skipped", target.stat().st_size
+
+    raw_path = out_dir / f"{key}.raw.mp3"
+    communicate = edge_tts_mod.Communicate(text=text, voice=voice, rate=rate)
+    await communicate.save(str(raw_path))
+
+    if ffmpeg_bin:
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(raw_path),
+            "-ac",
+            "1",
+            "-ar",
+            "24000",
+            "-b:a",
+            "32k",
+            str(target),
+        ]
+        subprocess.run(cmd, check=True)
+        raw_path.unlink(missing_ok=True)
+    else:
+        raw_path.replace(target)
+
+    return "generated", target.stat().st_size
+
+
+async def main_async(args):
+    try:
+        import edge_tts  # type: ignore
+    except ImportError:
+        print(
+            "[record_voices] edge_tts is not installed. Install with: pip install edge-tts",
+            file=sys.stderr,
+        )
+        return 1
+
+    out_dir = Path(args.output).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ffmpeg_bin = None if args.no_ffmpeg else shutil.which("ffmpeg")
+
+    print(f"[record_voices] Output dir: {out_dir}")
+    print(f"[record_voices] ffmpeg compression: {'enabled (32kbps mono)' if ffmpeg_bin else 'not found (raw edge-tts mp3)'}")
+
+    total_bytes = 0
+    generated = 0
+    skipped = 0
+
+    for key, voice, text, rate in CLIPS:
+        status, size = await synth_one(edge_tts, out_dir, ffmpeg_bin, key, voice, text, rate, args.force)
+        total_bytes += size
+        if status == "generated":
+            generated += 1
+        else:
+            skipped += 1
+        print(f"  - {key:24s} [{status:9s}] {size:6d} B  ({voice})")
+
+    print(f"[record_voices] Done: {generated} generated, {skipped} skipped, total {total_bytes / 1024:.1f} KB")
+    return 0
+
+
+def main():
+    default_out = Path(__file__).resolve().parent / "audio"
+    parser = argparse.ArgumentParser(description="Generate Edge TTS clips for Bluey's Backyard Bistro")
+    parser.add_argument("--output", default=str(default_out), help="Target directory for .mp3 files")
+    parser.add_argument("--force", action="store_true", help="Regenerate existing .mp3 files")
+    parser.add_argument("--no-ffmpeg", action="store_true", help="Skip ffmpeg 32kbps compression")
+    args = parser.parse_args()
+    raise SystemExit(asyncio.run(main_async(args)))
+
+
+if __name__ == "__main__":
+    main()

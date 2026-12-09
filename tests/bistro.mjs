@@ -1,0 +1,460 @@
+#!/usr/bin/env node
+/**
+ * Automated verification suite for Bluey's Backyard Bistro (M1)
+ * Runs in pure Node.js with zero npm dependencies.
+ */
+
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+const GAME_DIR = path.join(ROOT, 'game');
+
+const require = createRequire(import.meta.url);
+const Catalog = require(path.join(GAME_DIR, 'catalog.js'));
+const Profile = require(path.join(GAME_DIR, 'profile.js'));
+const Order = require(path.join(GAME_DIR, 'order.js'));
+const AudioMod = require(path.join(GAME_DIR, 'audio.js'));
+const Scenes = require(path.join(GAME_DIR, 'scenes.js'));
+
+const results = [];
+
+async function runTest(name, fn) {
+  try {
+    await fn();
+    results.push({ name, ok: true });
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    results.push({ name, ok: false, err });
+    console.error(`  FAIL  ${name}`);
+    console.error(`        ${err && err.stack ? err.stack : err}`);
+  }
+}
+
+function makeSeededRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+
+console.log("Running Bluey's Backyard Bistro M1 Test Suite...\n");
+
+// 1. 3 Scenes & Catalog Integrity
+await runTest('1. 3 scenes & complete ingredient/character/unlockable catalog', () => {
+  assert.equal(Catalog.SCENE_LIST.length, 3, 'Must have exactly 3 scenes');
+  assert.deepEqual(
+    Catalog.SCENE_LIST.map((s) => s.id),
+    ['bbq', 'pavlova', 'fancy']
+  );
+
+  const expectedIngredients = {
+    bbq: ['red_pepper', 'yellow_pepper', 'green_pepper', 'tomato', 'lettuce'],
+    pavlova: ['strawberry', 'banana', 'kiwi', 'blueberry', 'cream', 'edamame'],
+    fancy: ['bread', 'cheese', 'tomato', 'lettuce', 'bacon', 'strawberry', 'baked_beans'],
+  };
+
+  for (const [sceneId, reqIds] of Object.entries(expectedIngredients)) {
+    const scene = Catalog.getScene(sceneId);
+    assert.ok(scene, `Scene ${sceneId} exists`);
+    for (const ingId of reqIds) {
+      assert.ok(scene.ingredients.includes(ingId), `${sceneId} includes ${ingId}`);
+      const ing = Catalog.getIngredient(ingId);
+      assert.ok(ing && ing.name && ing.plural && ing.labelZh && ing.voiceKey && ing.voicePluralKey);
+      const svg = Scenes.renderIngredientSvg(ingId);
+      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `SVG exists for ${ingId}`);
+    }
+  }
+
+  // All 4 iconic characters and 5 expression states render valid SVG
+  for (const charId of ['bluey', 'bingo', 'bandit', 'chilli']) {
+    assert.ok(Catalog.CHARACTERS[charId], `Character ${charId} in catalog`);
+    for (const mood of ['expectant', 'puzzled', 'happy', 'love', 'silly']) {
+      const svg = Scenes.renderCharacterSvg(charId, { mood, withApron: true, hatId: 'hat_french' });
+      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `${charId}:${mood} SVG valid`);
+    }
+  }
+
+  // Fancy scene requires toy phone opening Easter egg
+  assert.equal(Catalog.SCENES.fancy.requiresPhoneRing, true);
+  assert.ok(Catalog.SCENES.pavlova.easterEgg && Catalog.SCENES.pavlova.easterEgg.ingredient === 'edamame');
+});
+
+// 2. L1 & L2 Order Generation Bounds & No Consecutive Duplicates
+await runTest('2. L1/L2 order generation bounds, non-duplication, and Pavlova Edamame Easter egg', () => {
+  const rng = makeSeededRng(20261209);
+
+  for (const sceneId of ['bbq', 'pavlova', 'fancy']) {
+    // L1: 1-2 types, total 1-5
+    let prevSig = '';
+    for (let i = 0; i < 40; i++) {
+      const ord = Order.generateOrder(sceneId, 'l1', { previousSignature: prevSig, rng, forceEasterEgg: false });
+      assert.ok(ord.items.length >= 1 && ord.items.length <= 2, `L1 ${sceneId} types in [1,2], got ${ord.items.length}`);
+      assert.ok(ord.totalCount >= 1 && ord.totalCount <= 5, `L1 ${sceneId} total in [1,5], got ${ord.totalCount}`);
+      assert.notEqual(ord.signature, prevSig, `L1 ${sceneId} should not repeat consecutive signature`);
+      assert.ok(ord.speech.text.length > 0 && ord.speech.voiceClips.length > 0);
+      prevSig = ord.signature;
+    }
+
+    // L2: 2-3 types, total 3-8
+    prevSig = '';
+    for (let i = 0; i < 40; i++) {
+      const ord = Order.generateOrder(sceneId, 'l2', { previousSignature: prevSig, rng, forceEasterEgg: false });
+      assert.ok(ord.items.length >= 2 && ord.items.length <= 3, `L2 ${sceneId} types in [2,3], got ${ord.items.length}`);
+      assert.ok(ord.totalCount >= 3 && ord.totalCount <= 8, `L2 ${sceneId} total in [3,8], got ${ord.totalCount}`);
+      assert.notEqual(ord.signature, prevSig, `L2 ${sceneId} should not repeat consecutive signature`);
+      prevSig = ord.signature;
+    }
+  }
+
+  // Pavlova Edamame Easter Egg
+  const eggOrder = Order.generateOrder('pavlova', 'l1', { forceEasterEgg: true, rng });
+  assert.equal(eggOrder.isEdamameEasterEgg, true);
+  assert.equal(eggOrder.customer, 'bluey');
+  assert.equal(eggOrder.items[0].ingredientId, 'edamame');
+  assert.ok(eggOrder.speech.text.toLowerCase().includes('edamame'));
+});
+
+// 3. Serve Evaluation: Exact, Missing, Extra, Never-Clear-Plate, Anti-Frustration on 2nd Wrong Serve
+await runTest('3. Serve evaluation: exact match, missing/extra hints, and anti-frustration glow after 2 wrong serves', () => {
+  const order = {
+    id: 'ord_test_1',
+    sceneId: 'bbq',
+    modeId: 'l1',
+    customer: 'bluey',
+    items: [
+      { ingredientId: 'red_pepper', count: 2 },
+      { ingredientId: 'green_pepper', count: 1 },
+    ],
+    totalCount: 3,
+    signature: 'green_pepper:1|red_pepper:2',
+    wrongServeCount: 0,
+    hintIngredientIds: [],
+    hintRemoveIds: [],
+  };
+
+  // Attempt 1: Missing 1 red pepper -> gentle hint, never clears plate, no golden hint yet
+  const plateMissing = [{ ingredientId: 'red_pepper' }, { ingredientId: 'green_pepper' }];
+  const res1 = Order.evaluateServe(order, plateMissing);
+  assert.equal(res1.status, 'missing');
+  assert.equal(res1.matched, false);
+  assert.equal(res1.clearPlate, false);
+  assert.equal(res1.wrongServeCount, 1);
+  assert.equal(res1.showFrustrationHint, false);
+  assert.equal(res1.hintIngredientIds.length, 0);
+  assert.match(res1.messageEn, /Almost! One more red pepper, please!/i);
+
+  // Attempt 2: Still missing -> wrongServeCount === 2 -> triggers anti-frustration golden highlight!
+  order.wrongServeCount = res1.wrongServeCount;
+  const res2 = Order.evaluateServe(order, plateMissing);
+  assert.equal(res2.status, 'missing');
+  assert.equal(res2.clearPlate, false);
+  assert.equal(res2.wrongServeCount, 2);
+  assert.equal(res2.showFrustrationHint, true);
+  assert.deepEqual(res2.hintIngredientIds, ['red_pepper']);
+
+  // Extra item check (too many red peppers)
+  const plateExtra = [
+    { ingredientId: 'red_pepper' },
+    { ingredientId: 'red_pepper' },
+    { ingredientId: 'red_pepper' },
+    { ingredientId: 'green_pepper' },
+  ];
+  order.wrongServeCount = 1;
+  const resExtra = Order.evaluateServe(order, plateExtra);
+  assert.equal(resExtra.status, 'extra');
+  assert.equal(resExtra.matched, false);
+  assert.equal(resExtra.clearPlate, false);
+  assert.equal(resExtra.showFrustrationHint, true);
+  assert.deepEqual(resExtra.hintRemoveIds, ['red_pepper']);
+  assert.match(resExtra.messageEn, /too many red peppers/i);
+
+  // Exact match
+  const plateExact = [
+    { ingredientId: 'red_pepper' },
+    { ingredientId: 'red_pepper' },
+    { ingredientId: 'green_pepper' },
+  ];
+  const resOk = Order.evaluateServe(order, plateExact);
+  assert.equal(resOk.status, 'exact');
+  assert.equal(resOk.matched, true);
+  assert.equal(resOk.clearPlate, true);
+  assert.equal(resOk.additionEquation, '2 + 1 = 3');
+  assert.ok(resOk.dollarbucks >= 3);
+});
+
+// 4. Free Play Mode Unlimited Mix
+await runTest('4. Free play mode allows arbitrary dark-cuisine combos without restriction', () => {
+  const freeOrder = Order.generateOrder('fancy', 'free');
+  assert.equal(freeOrder.modeId, 'free');
+  assert.equal(freeOrder.items.length, 0);
+
+  // Empty plate gently asks to put food first
+  const emptyRes = Order.evaluateServe(freeOrder, []);
+  assert.equal(emptyRes.status, 'empty_free');
+  assert.equal(emptyRes.matched, false);
+
+  // Wild Fancy Restaurant dark cuisine combo succeeds!
+  const wildPlate = [
+    { ingredientId: 'baked_beans' },
+    { ingredientId: 'strawberry' },
+    { ingredientId: 'cheese' },
+    { ingredientId: 'bacon' },
+    { ingredientId: 'lettuce' },
+  ];
+  const freeRes = Order.evaluateServe(freeOrder, wildPlate, { reactionIndex: 0 });
+  assert.equal(freeRes.status, 'free_success');
+  assert.equal(freeRes.matched, true);
+  assert.equal(freeRes.customerMood, 'silly');
+  assert.ok(freeRes.dollarbucks >= 1);
+});
+
+// 5. Dollarbucks Settlement & Anti-Double-Click Serve Lock
+await runTest('5. Dollarbucks settlement, unlockables purchase, and anti-double-click serve lock', () => {
+  const store = Profile.createProfileStore({ now: () => new Date('2026-12-09T10:00:00Z') });
+  const lock = Order.createServeLock();
+
+  assert.equal(lock.isLocked(), false);
+  assert.equal(lock.acquire(), true);
+  assert.equal(lock.isLocked(), true);
+  // Rapid second click must be blocked!
+  assert.equal(lock.acquire(), false);
+
+  // Award only once while locked
+  const award = store.awardOrderCompletion({
+    dollarbucks: 6,
+    sceneId: 'fancy',
+    words: ['cheese', 'bread', 'thank you'],
+  });
+  assert.equal(award.totalDollarbucks, 6);
+  assert.equal(award.ordersCompletedToday, 1);
+
+  // Release after celebration
+  lock.release();
+  assert.equal(lock.isLocked(), false);
+
+  // Unlock French chef hat costing 6 Dollarbucks
+  const unlockOk = store.unlockItem('hat_french');
+  assert.equal(unlockOk.ok, true);
+  assert.equal(store.getState().dollarbucks, 0);
+  assert.equal(store.getState().equippedHat, 'hat_french');
+
+  // Cannot unlock expensive crown when broke
+  const unlockFail = store.unlockItem('hat_crown');
+  assert.equal(unlockFail.ok, false);
+  assert.equal(unlockFail.reason, 'insufficient_dollarbucks');
+});
+
+// 6. Profile Persistence (`bluey-bistro-v1`), Export/Import Validation & Failure Rollback
+await runTest('6. profile.js bluey-bistro-v1 storage, JSON export/import validation, and rollback on failure', () => {
+  assert.equal(Profile.STORAGE_KEY, 'bluey-bistro-v1');
+  const map = new Map();
+  const fakeStorage = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+
+  const store = Profile.createProfileStore({
+    storage: fakeStorage,
+    now: () => new Date('2026-12-09T12:00:00Z'),
+  });
+  store.setMode('l2');
+  store.setActiveScene('pavlova');
+  store.recordAccurateCount(7);
+  store.awardOrderCompletion({ dollarbucks: 15, sceneId: 'pavlova', words: ['strawberry', 'bonjour'] });
+
+  assert.ok(map.has('bluey-bistro-v1'), 'Saved under bluey-bistro-v1 key');
+  const exported = store.exportJSON();
+
+  // Invalid JSON syntax must fail AND preserve existing state
+  const badSyntax = store.importJSON('{ broken json');
+  assert.equal(badSyntax.ok, false);
+  assert.equal(store.getState().dollarbucks, 15);
+  assert.equal(store.getState().mode, 'l2');
+
+  // Schema violation (negative dollarbucks / invalid mode) must fail AND roll back
+  const badSchema = store.importJSON(
+    JSON.stringify({
+      version: 1,
+      mode: 'hacked_mode',
+      activeScene: 'bbq',
+      dollarbucks: -99,
+      totalOrdersCompleted: 0,
+      unlockedIds: ['hat_classic'],
+      equippedHat: 'hat_classic',
+      activeStickers: [],
+      daily: { date: '2026-12-09', ordersCompleted: 0, accurateCounts: 0, wordsHeard: [] },
+    })
+  );
+  assert.equal(badSchema.ok, false);
+  assert.equal(store.getState().dollarbucks, 15);
+  assert.equal(store.getState().activeScene, 'pavlova');
+
+  // Valid import into a fresh store restores exact progress
+  const store2 = Profile.createProfileStore({
+    storage: {
+      data: new Map(),
+      getItem(k) {
+        return this.data.has(k) ? this.data.get(k) : null;
+      },
+      setItem(k, v) {
+        this.data.set(k, String(v));
+      },
+    },
+    now: () => new Date('2026-12-09T12:00:00Z'),
+  });
+  const imported = store2.importJSON(exported);
+  assert.equal(imported.ok, true);
+  assert.equal(store2.getState().dollarbucks, 15);
+  assert.equal(store2.getState().daily.accurateCounts, 7);
+  assert.ok(store2.getState().daily.wordsHeard.includes('bonjour'));
+});
+
+// 7. Audio Engine: BGM Ducking, voiceToken Cancellation, SOUND_DATA Sequential Playback & speechSynthesis Safety Timeout
+await runTest('7. audio.js BGM ducking, voiceToken anti-overlap, SOUND_DATA sequence, and speechSynthesis fallback/timeout', async () => {
+  // 7a. Fallback to speechSynthesis + BGM ducking + safety timeout when onend never fires
+  let spokenUtterances = [];
+  let cancelCount = 0;
+  const fakeSpeech = {
+    getVoices: () => [{ name: 'Ana', lang: 'en-US' }],
+    cancel: () => {
+      cancelCount += 1;
+    },
+    speak: (utt) => {
+      spokenUtterances.push(utt);
+      // Intentionally do NOT call utt.onend to verify safetyTimeoutMs restores BGM!
+    },
+  };
+  class FakeUtterance {
+    constructor(text) {
+      this.text = text;
+    }
+  }
+
+  const audio = AudioMod.createAudioEngine({
+    soundData: {},
+    speechSynthesis: fakeSpeech,
+    UtteranceCtor: FakeUtterance,
+  });
+
+  const speakPromise = audio.speak({
+    text: 'Two red peppers, please!',
+    clips: ['num_2', 'ing_red_peppers'],
+    safetyTimeoutMs: 45,
+  });
+
+  // Immediately ducked while speaking
+  assert.equal(audio.getDebugState().isDucked, true);
+  assert.equal(spokenUtterances.length, 1);
+  assert.equal(spokenUtterances[0].text, 'Two red peppers, please!');
+
+  const res = await speakPromise;
+  assert.equal(res.source, 'speechSynthesis');
+  assert.equal(res.reason, 'safety_timeout');
+  assert.equal(audio.getDebugState().isDucked, false, 'BGM must unduck after safety timeout');
+  assert.ok(cancelCount >= 1);
+
+  // 7b. voiceToken cancellation when a second speak interrupts the first
+  const p1 = audio.speak({ text: 'First line', safetyTimeoutMs: 250 });
+  const tok1 = audio.getDebugState().voiceToken;
+  const p2 = audio.speak({ text: 'Second line', safetyTimeoutMs: 35 });
+  const tok2 = audio.getDebugState().voiceToken;
+  assert.ok(tok2 > tok1, 'voiceToken increments on new utterance');
+  const r2 = await p2;
+  assert.equal(r2.cancelled, false);
+  assert.equal(audio.getDebugState().isDucked, false);
+  const r1 = await p1;
+  assert.equal(r1.cancelled, true, 'Interrupted utterance resolves cleanly with cancelled=true');
+  audio.destroy();
+
+  // 7c. SOUND_DATA sequential multi-clip playback with mock AudioContext
+  const playedBuffers = [];
+  const fakeCtx = {
+    state: 'running',
+    currentTime: 0,
+    destination: {},
+    createGain: () => ({ gain: { value: 1, setTargetAtTime: () => {} }, connect: () => {} }),
+    decodeAudioData: (ab, onOk) => {
+      const buf = { duration: 0.02, byteLength: ab.byteLength };
+      onOk(buf);
+      return Promise.resolve(buf);
+    },
+    createBufferSource: () => ({
+      buffer: null,
+      connect: () => {},
+      start() {
+        playedBuffers.push(this.buffer);
+        setTimeout(() => this.onended && this.onended(), 10);
+      },
+      stop() {},
+    }),
+  };
+
+  const audioClips = AudioMod.createAudioEngine({
+    soundData: {
+      num_2: 'data:audio/mpeg;base64,SUQz',
+      ing_red_peppers: 'data:audio/mpeg;base64,SUQz',
+    },
+    audioContextFactory: () => fakeCtx,
+    speechSynthesis: fakeSpeech,
+    UtteranceCtor: FakeUtterance,
+  });
+
+  const clipRes = await audioClips.speak({
+    text: 'Two red peppers',
+    clips: ['num_2', 'ing_red_peppers'],
+  });
+  assert.equal(clipRes.source, 'sound_data');
+  assert.equal(clipRes.playedCount, 2);
+  assert.equal(playedBuffers.length, 2);
+  assert.equal(audioClips.getDebugState().isDucked, false);
+  audioClips.destroy();
+});
+
+// 8. pack.py Single-File Bundling Integrity & `</script` Escape Protection
+await runTest('8. pack.py builds complete offline single-file HTML with </script escape & valid JS syntax', () => {
+  execFileSync('python3', [path.join(GAME_DIR, 'pack.py')], { stdio: 'pipe' });
+  const packedPath = path.join(GAME_DIR, 'preview', 'index.html');
+  assert.ok(fs.existsSync(packedPath), 'game/preview/index.html must exist');
+
+  const html = fs.readFileSync(packedPath, 'utf-8');
+  assert.ok(html.length > 20000, 'Packed HTML should contain full CSS, SVG scenes, and JS modules');
+  assert.ok(!html.includes('href="style.css"'), 'No external stylesheet link left');
+  assert.ok(!html.includes('src="catalog.js"'), 'No external script tags left');
+  assert.ok(!html.includes('<!-- PACK:'), 'All PACK markers must be replaced');
+  assert.ok(html.includes('window.SOUND_DATA ='), 'Contains inline SOUND_DATA block');
+  assert.ok(html.includes('bluey-bistro-v1'), 'Contains profile storage key');
+
+  // Verify every inline <script> block parses cleanly as valid JavaScript (and no unescaped </script broke it)
+  const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scriptMatches.length >= 2, 'Expected SOUND_DATA + bundled JS script tags');
+  for (let i = 0; i < scriptMatches.length; i++) {
+    const code = scriptMatches[i][1];
+    assert.doesNotThrow(() => {
+      new vm.Script(code, { filename: `packed-script-${i}.js` });
+    }, `Inline script #${i} must have valid JS syntax`);
+  }
+
+  // Test pack.py escape_inline_script helper directly against malicious </script> payload
+  const escaped = execFileSync(
+    'python3',
+    ['-c', 'import sys; sys.path.insert(0, "game"); import pack; print(pack.escape_inline_script("a</SCRIPT>b</script>c"))'],
+    { cwd: ROOT, encoding: 'utf-8' }
+  ).trim();
+  assert.equal(escaped, 'a<\\/script>b<\\/script>c');
+});
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\nSummary: ${results.length - failed.length}/${results.length} tests passed.`);
+if (failed.length > 0) {
+  process.exit(1);
+}
