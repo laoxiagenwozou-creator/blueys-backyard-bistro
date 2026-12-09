@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import shutil
 import subprocess
 import sys
@@ -123,14 +124,30 @@ CLIPS = [
 ]
 
 
-async def synth_one(edge_tts_mod, out_dir: Path, ffmpeg_bin: str | None, key: str, voice: str, text: str, rate: str, force: bool):
+async def synth_one(edge_tts_mod, out_dir: Path, ffmpeg_bin: str | None, key: str, voice: str, text: str, rate: str, force: bool, proxy: str | None):
     target = out_dir / f"{key}.mp3"
     if target.exists() and target.stat().st_size > 128 and not force:
-        return "skipped", target.stat().st_size
+        return key, voice, "skipped", target.stat().st_size
 
     raw_path = out_dir / f"{key}.raw.mp3"
-    communicate = edge_tts_mod.Communicate(text=text, voice=voice, rate=rate)
-    await communicate.save(str(raw_path))
+    kwargs = {"text": text, "voice": voice, "rate": rate}
+    if proxy:
+        kwargs["proxy"] = proxy
+
+    last_err = None
+    for attempt in range(4):
+        try:
+            raw_path.unlink(missing_ok=True)
+            communicate = edge_tts_mod.Communicate(**kwargs)
+            await communicate.save(str(raw_path))
+            if raw_path.exists() and raw_path.stat().st_size > 128:
+                break
+        except Exception as err:  # noqa: BLE001
+            last_err = err
+            await asyncio.sleep(0.8 * (attempt + 1))
+    else:
+        raw_path.unlink(missing_ok=True)
+        raise RuntimeError(f"Failed to synthesize {key} ({voice}): {last_err}")
 
     if ffmpeg_bin:
         cmd = [
@@ -153,7 +170,7 @@ async def synth_one(edge_tts_mod, out_dir: Path, ffmpeg_bin: str | None, key: st
     else:
         raw_path.replace(target)
 
-    return "generated", target.stat().st_size
+    return key, voice, "generated", target.stat().st_size
 
 
 async def main_async(args):
@@ -168,17 +185,26 @@ async def main_async(args):
 
     out_dir = Path(args.output).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    for stale in out_dir.glob("*.raw.mp3"):
+        stale.unlink(missing_ok=True)
     ffmpeg_bin = None if args.no_ffmpeg else shutil.which("ffmpeg")
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
 
     print(f"[record_voices] Output dir: {out_dir}")
     print(f"[record_voices] ffmpeg compression: {'enabled (32kbps mono)' if ffmpeg_bin else 'not found (raw edge-tts mp3)'}")
 
+    sem = asyncio.Semaphore(2)
+
+    async def run_item(key: str, voice: str, text: str, rate: str):
+        async with sem:
+            return await synth_one(edge_tts, out_dir, ffmpeg_bin, key, voice, text, rate, args.force, proxy)
+
+    results = await asyncio.gather(*(run_item(k, v, t, r) for k, v, t, r in CLIPS))
+
     total_bytes = 0
     generated = 0
     skipped = 0
-
-    for key, voice, text, rate in CLIPS:
-        status, size = await synth_one(edge_tts, out_dir, ffmpeg_bin, key, voice, text, rate, args.force)
+    for key, voice, status, size in results:
         total_bytes += size
         if status == "generated":
             generated += 1

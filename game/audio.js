@@ -103,7 +103,7 @@
       sfxGain.connect(ctx.destination);
 
       voiceGain = ctx.createGain();
-      voiceGain.gain.value = 1.0;
+      voiceGain.gain.value = 1.15;
       voiceGain.connect(ctx.destination);
 
       if (bgmEnabled && !bgmTimer) {
@@ -270,6 +270,26 @@
       });
     }
 
+    function computeTrimmedSpan(buffer) {
+      const total = buffer && typeof buffer.duration === 'number' ? buffer.duration : 1.0;
+      if (!buffer || typeof buffer.getChannelData !== 'function' || !buffer.sampleRate) {
+        return { offset: 0, duration: total };
+      }
+      const data = buffer.getChannelData(0);
+      const len = data.length;
+      if (!len) return { offset: 0, duration: total };
+      const thresh = 0.01;
+      let first = 0;
+      while (first < len && Math.abs(data[first]) < thresh) first += 16;
+      let last = len - 1;
+      while (last > first && Math.abs(data[last]) < thresh) last -= 16;
+      const sr = buffer.sampleRate;
+      const offset = Math.max(0, first / sr - 0.03);
+      const end = Math.min(total, last / sr + 0.06);
+      const duration = Math.max(0.08, end - offset);
+      return { offset, duration };
+    }
+
     function playSingleClip(key, dataUri, token) {
       return new Promise((resolve) => {
         if (token !== voiceToken) {
@@ -292,13 +312,14 @@
               source.buffer = buffer;
               source.connect(voiceGain || audioCtx.destination);
               activeSources.push(source);
+              const span = computeTrimmedSpan(buffer);
               let settled = false;
               const finish = (ok) => {
                 if (settled) return;
                 settled = true;
                 resolve(ok);
               };
-              const durMs = Math.max(400, Math.ceil((buffer.duration || 1.2) * 1000) + 450);
+              const durMs = Math.max(300, Math.ceil(span.duration * 1000) + 380);
               const t = setTimer(() => finish(true), durMs);
               activeCancelCallbacks.push(() => {
                 clearTimer(t);
@@ -308,7 +329,11 @@
                 clearTimer(t);
                 finish(true);
               };
-              source.start(0);
+              if (span.offset > 0 || span.duration < (buffer.duration || 0)) {
+                source.start(0, span.offset, span.duration);
+              } else {
+                source.start(0);
+              }
             } catch (_e) {
               resolve(false);
             }
