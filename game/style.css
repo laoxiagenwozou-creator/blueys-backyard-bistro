@@ -241,6 +241,102 @@ body {
   display: block;
 }
 
+/* ---- Hybrid Storybook Bitmap Art (ART_DATA) ---- */
+.bistro-art {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.scene-bg-art-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene-stickers-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bistro-char-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bistro-char-wrap.is-flipped .bluey-char-img {
+  transform: scaleX(-1);
+}
+
+.bistro-char-wrap.mood-puzzled .bluey-char-img {
+  transform: rotate(-7deg);
+}
+
+.bistro-char-wrap.mood-puzzled.is-flipped .bluey-char-img {
+  transform: scaleX(-1) rotate(-7deg);
+}
+
+.bluey-char-img {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  filter: drop-shadow(0 6px 6px rgba(74, 55, 40, 0.24));
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.bistro-hat-overlay {
+  position: absolute;
+  top: -16%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.char-mood-fx {
+  position: absolute;
+  top: -8%;
+  right: 2%;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--bingo-dark);
+  text-shadow: 0 2px 0 #FFF8EA;
+  animation: charBreath 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.vessel-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(74, 55, 40, 0.22));
+}
+
+.ing-art-img {
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(74, 55, 40, 0.2));
+}
+
+.prop-art-img {
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(74, 55, 40, 0.22));
+}
+
 /* Speech Bubble */
 .speech-area {
   position: absolute;

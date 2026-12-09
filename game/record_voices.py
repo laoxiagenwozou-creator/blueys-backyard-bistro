@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate compact offline English MP3 voice clips for Bluey's Backyard Bistro.
 
-Uses Microsoft Edge TTS (`edge_tts`) with:
+Uses Microsoft Edge TTS (`edge_tts`) with a complete Heeler family 3-voice cast:
   - Child voice: en-US-AnaNeural (Bluey / Bingo, counting, ingredients, polite cues)
   - Australian Dad voice: en-AU-WilliamMultilingualNeural (Bandit's iconic phrases)
+  - Australian Mum voice: en-AU-NatashaNeural (Chilli's warm Australian dining lines)
 
 Optional lightweight 32kbps mono MP3 compression via `ffmpeg` if installed.
 """
@@ -19,6 +20,7 @@ from pathlib import Path
 
 CHILD_VOICE = "en-US-AnaNeural"
 DAD_VOICE = "en-AU-WilliamMultilingualNeural"
+MUM_VOICE = "en-AU-NatashaNeural"
 
 CLIPS = [
     # Numbers 0-10 (child voice)
@@ -90,6 +92,13 @@ CLIPS = [
     ("dad_ooh_la_la", DAD_VOICE, "Ooh la la!", "+0%"),
     ("dad_biscuits", DAD_VOICE, "Oh, biscuits! That is wacky!", "+0%"),
     ("dad_table_for_two", DAD_VOICE, "Ring ring! Table for two, please!", "-4%"),
+    # Mum Chilli (Australian English) warm lines
+    ("mum_lovely", MUM_VOICE, "Oh, lovely! Thank you, sweetie!", "-3%"),
+    ("mum_may_i_have", MUM_VOICE, "May I have the special, please?", "-4%"),
+    ("mum_thank_you", MUM_VOICE, "Thank you so much!", "-3%"),
+    ("mum_yummy", MUM_VOICE, "Mmm, delicious!", "-2%"),
+    ("mum_smoochy_kiss", MUM_VOICE, "Aw, smoochy kiss!", "-2%"),
+    ("mum_almost", MUM_VOICE, "Almost there, darling!", "-4%"),
 ]
 
 

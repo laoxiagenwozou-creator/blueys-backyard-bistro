@@ -35,6 +35,11 @@
       .join('|');
   }
 
+  function cleanVoiceClips(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter((clip) => typeof clip === 'string' && clip.trim().length > 0);
+  }
+
   function buildOrderSpeech(sceneId, items, options) {
     const catalog = getCatalog();
     const opts = options || {};
@@ -79,8 +84,9 @@
           voiceClips.push('word_and');
         }
         voiceClips.push(`num_${it.count}`);
-        if (ing) {
-          voiceClips.push(it.count === 1 ? ing.voiceKey : ing.voicePluralKey);
+        const ingKey = ing ? (it.count === 1 ? ing.voiceKey : ing.voicePluralKey) : null;
+        if (ingKey) {
+          voiceClips.push(ingKey);
         }
       });
       voiceClips.push('polite_please');
@@ -103,7 +109,7 @@
       words.push('pavlova', 'bonjour');
     }
 
-    return { text, voiceClips, words: Array.from(new Set(words)) };
+    return { text, voiceClips: cleanVoiceClips(voiceClips), words: Array.from(new Set(words)) };
   }
 
   function capitalize(str) {
@@ -379,11 +385,13 @@
       if (firstExtra.need === 0) {
         messageEn = `Oops! No ${ingName} this time! Tap it to take it out.`;
         messageZh = `哎呀，这次不需要${ing ? ing.labelZh : ingName}，点一下就能拿出来哦！`;
-        voiceClips = ['hint_oops', 'word_no', ing ? ing.voiceKey : ''];
+        voiceClips = ['hint_oops', 'word_no'];
+        if (ing && ing.voiceKey) voiceClips.push(ing.voiceKey);
       } else {
         messageEn = `Oops, too many ${ingPlural}!`;
         messageZh = `哎呀，${ing ? ing.labelZh : ingName}多放了 ${firstExtra.diff} 个，点一下拿出来吧！`;
-        voiceClips = ['hint_oops_too_many', ing ? ing.voicePluralKey : ''];
+        voiceClips = ['hint_oops_too_many'];
+        if (ing && ing.voicePluralKey) voiceClips.push(ing.voicePluralKey);
       }
     } else {
       status = 'missing';
@@ -393,13 +401,10 @@
       const ingWord = ing ? (firstMissing.diff === 1 ? ing.name : ing.plural) : firstMissing.ingredientId;
       messageEn = `Almost! ${countWord} more ${ingWord}, please!`;
       messageZh = `快做好啦！还差 ${firstMissing.diff} 个${ing ? ing.labelZh : firstMissing.ingredientId}哦！`;
-      voiceClips = [
-        'hint_almost',
-        `num_${firstMissing.diff}`,
-        'word_more',
-        ing ? (firstMissing.diff === 1 ? ing.voiceKey : ing.voicePluralKey) : '',
-        'polite_please',
-      ];
+      voiceClips = ['hint_almost', `num_${firstMissing.diff}`, 'word_more'];
+      const ingKey = ing ? (firstMissing.diff === 1 ? ing.voiceKey : ing.voicePluralKey) : null;
+      if (ingKey) voiceClips.push(ingKey);
+      voiceClips.push('polite_please');
     }
 
     return {
@@ -409,7 +414,7 @@
       customerMood: 'puzzled',
       messageEn,
       messageZh,
-      voiceClips: voiceClips.filter(Boolean),
+      voiceClips: cleanVoiceClips(voiceClips),
       missing,
       extra,
       dollarbucks: 0,

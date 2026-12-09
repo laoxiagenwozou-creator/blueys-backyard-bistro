@@ -1,6 +1,20 @@
 (function (root) {
   'use strict';
 
+  let svgUidCounter = 0;
+
+  function nextSvgUid(prefix) {
+    svgUidCounter += 1;
+    return `${prefix}_${svgUidCounter}`;
+  }
+
+  function getArtDataUri(key) {
+    const map = root.ART_DATA;
+    if (!map || typeof map !== 'object') return null;
+    const uri = map[key];
+    return typeof uri === 'string' && uri.length > 0 ? uri : null;
+  }
+
   function renderHatSvg(hatId) {
     switch (hatId) {
       case 'hat_french':
@@ -43,6 +57,38 @@
     const withApron = Boolean(opts.withApron);
     const hatId = opts.hatId || '';
     const flip = Boolean(opts.flip);
+
+    const bounceClass =
+      mood === 'happy' || mood === 'love'
+        ? 'char-celebrate'
+        : mood === 'silly'
+          ? 'char-wiggle'
+          : 'char-idle';
+
+    // Hybrid bitmap storybook art lookup (silly falls back to happy if not separately generated)
+    const artUri =
+      getArtDataUri(`char_${charId}_${mood}`) ||
+      (mood === 'silly' ? getArtDataUri(`char_${charId}_happy`) : null) ||
+      getArtDataUri(`char_${charId}_happy`);
+
+    if (artUri) {
+      const showSpecialHat = hatId && (hatId === 'hat_crown' || hatId === 'hat_rainbow');
+      const hatBadge = showSpecialHat
+        ? `<svg viewBox="-36 -44 72 56" class="bistro-hat-overlay" aria-hidden="true">${renderHatSvg(hatId)}</svg>`
+        : '';
+      const moodBadge =
+        mood === 'love'
+          ? `<span class="char-mood-fx" aria-hidden="true">💗</span>`
+          : mood === 'puzzled'
+            ? `<span class="char-mood-fx puzzled" aria-hidden="true">?</span>`
+            : '';
+      return `
+        <div class="bistro-char-wrap mood-${mood} ${bounceClass} ${flip ? 'is-flipped' : ''}">
+          ${hatBadge}
+          <img class="bistro-art bluey-char-img" src="${artUri}" alt="${charId} ${mood}" draggable="false" />
+          ${moodBadge}
+        </div>`;
+    }
 
     const configs = {
       bluey: {
@@ -100,12 +146,6 @@
     const c = configs[charId] || configs.bluey;
     const tiltDeg = mood === 'puzzled' ? -7 : mood === 'happy' ? 3 : 0;
     const wagClass = mood === 'happy' || mood === 'love' ? 'tail-wag-fast' : 'tail-wag-idle';
-    const bounceClass =
-      mood === 'happy' || mood === 'love'
-        ? 'char-celebrate'
-        : mood === 'silly'
-          ? 'char-wiggle'
-          : 'char-idle';
 
     // Eyes by mood
     let eyesSvg = '';
@@ -126,7 +166,6 @@
         <circle cx="77" cy="57" r="4.5" fill="#2D2118"/>
         <circle cx="78" cy="55" r="1.6" fill="#FFFFFF"/>`;
     } else {
-      // expectant or puzzled
       eyesSvg = `
         <ellipse cx="53" cy="54" rx="8.5" ry="10.5" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.2"/>
         <ellipse cx="79" cy="54" rx="8.5" ry="10.5" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.2"/>
@@ -136,7 +175,6 @@
         <circle cx="78.5" cy="52.5" r="1.8" fill="#FFFFFF"/>`;
     }
 
-    // Eyebrows
     const browsSvg =
       mood === 'puzzled'
         ? `<path d="M44,41 Q53,36 60,40" fill="none" stroke="${c.muzzle}" stroke-width="4.5" stroke-linecap="round"/>
@@ -144,7 +182,6 @@
         : `<ellipse cx="53" cy="39" rx="7.5" ry="3.4" fill="${c.muzzle}" stroke="#4A3728" stroke-width="1.3"/>
            <ellipse cx="79" cy="39" rx="7.5" ry="3.4" fill="${c.muzzle}" stroke="#4A3728" stroke-width="1.3"/>`;
 
-    // Mouth by mood
     let mouthSvg = '';
     if (mood === 'happy' || mood === 'love') {
       mouthSvg = `
@@ -192,66 +229,47 @@
     return `
       <svg viewBox="0 0 132 172" class="bluey-char ${bounceClass}" aria-label="${charId}">
         <g transform="${flipTransform}">
-          <!-- Wagging Tail -->
           <g class="${wagClass}" style="transform-origin: 96px 128px;">
             <path d="M96,126 C114,122 122,108 118,98 C113,92 104,102 95,116 Z" fill="${c.body}" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M111,105 C115,101 118,98 118,98 C120,104 117,111 112,115 Z" fill="${c.muzzle}"/>
           </g>
-
-          <!-- Feet -->
           <rect x="44" y="146" width="16" height="18" rx="7" fill="${c.muzzle}" stroke="#4A3728" stroke-width="2.6"/>
           <rect x="72" y="146" width="16" height="18" rx="7" fill="${c.muzzle}" stroke="#4A3728" stroke-width="2.6"/>
-
-          <!-- Arms -->
           <path d="M36,104 C22,110 20,126 30,130 C35,132 40,124 41,116" fill="${c.body}" stroke="#4A3728" stroke-width="2.6" stroke-linecap="round"/>
           <path d="M96,104 C110,110 112,126 102,130 C97,132 92,124 91,116" fill="${c.body}" stroke="#4A3728" stroke-width="2.6" stroke-linecap="round"/>
-
-          <!-- Iconic Heeler Pill Body + Head Group -->
           <g transform="rotate(${tiltDeg}, 66, 92)">
-            <!-- Left & Right Ears -->
             <path d="M36,42 L30,10 Q32,4 39,9 L55,30 Z" fill="${c.patch}" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M37,35 L35,16 L48,30 Z" fill="${c.earInner}"/>
             <path d="M96,42 L102,10 Q100,4 93,9 L77,30 Z" fill="${c.patch}" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M95,35 L97,16 L84,30 Z" fill="${c.earInner}"/>
-
-            <!-- Main Rounded Body -->
             <rect x="33" y="28" width="66" height="122" rx="28" fill="${c.body}" stroke="#4A3728" stroke-width="2.8"/>
-
-            <!-- Eye Patches -->
             <path d="M35,44 C35,34 45,30 56,31 C61,32 63,40 62,56 C61,66 47,68 35,64 Z" fill="${c.patch}"/>
             <path d="M97,44 C97,34 87,30 76,31 C71,32 69,40 70,56 C71,66 85,68 97,64 Z" fill="${c.patch}"/>
-
-            <!-- Forehead stripe -->
             <rect x="61" y="29" width="10" height="22" rx="4" fill="${c.belly}" opacity="0.85"/>
-
-            <!-- Belly Patch -->
             <ellipse cx="66" cy="122" rx="21" ry="23" fill="${c.belly}"/>
-
-            <!-- Muzzle -->
             <ellipse cx="66" cy="75" rx="26" ry="18" fill="${c.muzzle}" stroke="#4A3728" stroke-width="2"/>
             ${c.stubble ? `<ellipse cx="66" cy="83" rx="18" ry="8" fill="#E3BC8B" opacity="0.55"/>` : ''}
-
-            <!-- Eyes, Brows, Nose, Mouth -->
             ${browsSvg}
             ${eyesSvg}
             ${cheeksSvg}
             <ellipse cx="66" cy="68" rx="8.5" ry="6" fill="${c.nose}"/>
             <ellipse cx="64" cy="66.5" rx="2.8" ry="1.6" fill="#FFFFFF" opacity="0.45"/>
             ${mouthSvg}
-
-            <!-- Optional Chef Apron -->
             ${apronSvg}
-
-            <!-- Optional Hat -->
             ${hatId ? `<g transform="translate(66, 26)">${renderHatSvg(hatId)}</g>` : ''}
           </g>
-
           ${extrasSvg}
         </g>
       </svg>`;
   }
 
   function renderIngredientSvg(id, sizeClass) {
+    const artUri = getArtDataUri(`ing_${id}`);
+    if (artUri) {
+      const cls = sizeClass ? `bistro-art ing-svg ing-art-img ${sizeClass}` : 'bistro-art ing-svg ing-art-img';
+      return `<img class="${cls}" src="${artUri}" alt="${id}" draggable="false" />`;
+    }
+
     const cls = sizeClass ? `ing-svg ${sizeClass}` : 'ing-svg';
     const art = {
       red_pepper: `
@@ -383,6 +401,10 @@
   }
 
   function renderDollarbuckSvg() {
+    const artUri = getArtDataUri('prop_dollarbuck');
+    if (artUri) {
+      return `<img class="bistro-art dollarbuck-svg prop-art-img" src="${artUri}" alt="Dollarbuck" draggable="false" />`;
+    }
     return `
       <svg viewBox="0 0 40 40" class="dollarbuck-svg" aria-hidden="true">
         <circle cx="20" cy="20" r="17" fill="#F7C948" stroke="#4A3728" stroke-width="2.6"/>
@@ -391,7 +413,7 @@
       </svg>`;
   }
 
-  function renderSceneBackgroundSvg(sceneId, activeStickers) {
+  function renderStickersOverlayGroup(activeStickers) {
     const stickers = Array.isArray(activeStickers) ? activeStickers : [];
     const garlandHtml = stickers.includes('sticker_garland')
       ? `<g transform="translate(270, 6) scale(2.1)">
@@ -427,35 +449,47 @@
            <path d="M17,34 L32,6 L47,34 Z" fill="#E85A5A" stroke="#4A3728" stroke-width="2.4"/>
          </g>`
       : '';
+    return `${flamingoHtml}${gnomeHtml}${balloonHtml}${garlandHtml}`;
+  }
+
+  function renderSceneBackgroundSvg(sceneId, activeStickers) {
+    const stickerInner = renderStickersOverlayGroup(activeStickers);
+    const artUri = getArtDataUri(`bg_${sceneId}`);
+    if (artUri) {
+      const overlaySvg = stickerInner
+        ? `<svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-stickers-overlay" aria-hidden="true">${stickerInner}</svg>`
+        : '';
+      return `
+        <div class="scene-bg-art-wrap">
+          <img class="bistro-art scene-bg-img" src="${artUri}" alt="${sceneId} kitchen scene" draggable="false" />
+          ${overlaySvg}
+        </div>`;
+    }
 
     if (sceneId === 'pavlova') {
+      const wallId = nextSvgUid('pavWall');
+      const skyId = nextSvgUid('pavSky');
       return `
         <svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-bg-svg">
           <defs>
-            <linearGradient id="pavWall" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${wallId}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FFF9EE"/>
               <stop offset="100%" stop-color="#FDEFD6"/>
             </linearGradient>
-            <linearGradient id="pavSky" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${skyId}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#B9E3FA"/>
               <stop offset="100%" stop-color="#E7F7FF"/>
             </linearGradient>
           </defs>
-          <!-- Living room cream wall -->
-          <rect width="960" height="440" fill="url(#pavWall)"/>
-          <!-- Giant sunny French window -->
-          <rect x="250" y="28" width="460" height="236" rx="14" fill="url(#pavSky)" stroke="#D9A066" stroke-width="10"/>
-          <!-- Garden outside window -->
+          <rect width="960" height="440" fill="url(#${wallId})"/>
+          <rect x="250" y="28" width="460" height="236" rx="14" fill="url(#${skyId})" stroke="#D9A066" stroke-width="10"/>
           <ellipse cx="360" cy="245" rx="110" ry="52" fill="#7BC96F"/>
           <ellipse cx="610" cy="248" rx="120" ry="58" fill="#8CD47E"/>
           <circle cx="645" cy="78" r="28" fill="#FFE07D"/>
-          <!-- Window panes -->
           <line x1="480" y1="28" x2="480" y2="264" stroke="#FFF8EA" stroke-width="8"/>
           <line x1="250" y1="146" x2="710" y2="146" stroke="#FFF8EA" stroke-width="8"/>
-          <!-- Soft pastel curtains -->
           <path d="M238,24 L290,24 L274,268 L238,268 Z" fill="#9BC8EC" stroke="#4A3728" stroke-width="2.5"/>
           <path d="M670,24 L722,24 L722,268 L686,268 Z" fill="#9BC8EC" stroke="#4A3728" stroke-width="2.5"/>
-          <!-- Cardboard handwritten menu board -->
           <g transform="translate(56, 76) rotate(-3)">
             <rect x="0" y="0" width="142" height="114" rx="12" fill="#E3B37A" stroke="#4A3728" stroke-width="3"/>
             <rect x="10" y="10" width="122" height="94" rx="8" fill="#FFF8EA"/>
@@ -463,40 +497,35 @@
             <text x="71" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#4A3728">PAVLOVA</text>
             <text x="71" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#5B9BD5">Bonjour!</text>
           </g>
-          <!-- Little edamame bowl prop on shelf -->
           <g transform="translate(762, 186)">
             <path d="M10,36 C12,56 64,56 66,36 Z" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.6"/>
             <ellipse cx="38" cy="36" rx="28" ry="8" fill="#7BC96F" stroke="#4A3728" stroke-width="2"/>
             <circle cx="28" cy="34" r="5" fill="#9CE08E"/><circle cx="42" cy="33" r="5" fill="#9CE08E"/><circle cx="52" cy="36" r="4" fill="#9CE08E"/>
             <text x="38" y="69" text-anchor="middle" font-size="12" font-weight="800" fill="#4A3728">Edamame</text>
           </g>
-          <!-- Café counter table -->
           <rect x="0" y="276" width="960" height="164" fill="#F2C894" stroke="#4A3728" stroke-width="3"/>
           <rect x="0" y="276" width="960" height="22" fill="#FCE5C4"/>
-          ${flamingoHtml}
-          ${gnomeHtml}
-          ${balloonHtml}
-          ${garlandHtml}
+          ${stickerInner}
         </svg>`;
     }
 
     if (sceneId === 'fancy') {
+      const wallId = nextSvgUid('fancyWall');
+      const clothId = nextSvgUid('checkerCloth');
       return `
         <svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-bg-svg">
           <defs>
-            <linearGradient id="fancyWall" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${wallId}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#FCE4EC"/>
               <stop offset="100%" stop-color="#FFF3E0"/>
             </linearGradient>
-            <pattern id="checkerCloth" width="44" height="44" patternUnits="userSpaceOnUse">
+            <pattern id="${clothId}" width="44" height="44" patternUnits="userSpaceOnUse">
               <rect width="44" height="44" fill="#FFFDF9"/>
               <rect width="22" height="22" fill="#F08A9B" opacity="0.52"/>
               <rect x="22" y="22" width="22" height="22" fill="#F08A9B" opacity="0.52"/>
             </pattern>
           </defs>
-          <!-- Warm cozy living room -->
-          <rect width="960" height="440" fill="url(#fancyWall)"/>
-          <!-- Soft string fairy lights -->
+          <rect width="960" height="440" fill="url(#${wallId})"/>
           <path d="M0,44 Q240,94 480,48 T960,44" fill="none" stroke="#8C6A50" stroke-width="2.4"/>
           <g class="fairy-lights">
             <circle cx="110" cy="64" r="7" fill="#FFE07D"/><circle cx="230" cy="70" r="7" fill="#FFAB91"/>
@@ -504,16 +533,13 @@
             <circle cx="610" cy="60" r="7" fill="#FFE07D"/><circle cx="730" cy="68" r="7" fill="#FFAB91"/>
             <circle cx="850" cy="56" r="7" fill="#FFE07D"/>
           </g>
-          <!-- Framed Fancy Menu Sign -->
           <g transform="translate(382, 24)">
             <rect x="0" y="0" width="196" height="62" rx="14" fill="#FFF8EA" stroke="#D9A066" stroke-width="4"/>
             <text x="98" y="28" text-anchor="middle" font-size="16" font-weight="900" fill="#E86F8D">FANCY RESTAURANT</text>
             <text x="98" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#4A3728">Tonight: The Special!</text>
           </g>
-          <!-- Checkered tablecloth -->
-          <rect x="0" y="268" width="960" height="172" fill="url(#checkerCloth)" stroke="#4A3728" stroke-width="3"/>
+          <rect x="0" y="268" width="960" height="172" fill="url(#${clothId})" stroke="#4A3728" stroke-width="3"/>
           <path d="M0,268 L960,268" stroke="#E86F8D" stroke-width="5"/>
-          <!-- Toy plastic flower vase -->
           <g transform="translate(76, 174)">
             <path d="M22,56 C14,68 18,96 24,102 L48,102 C54,96 58,68 50,56 Z" fill="#81C4E8" stroke="#4A3728" stroke-width="2.6"/>
             <line x1="36" y1="56" x2="26" y2="24" stroke="#57B85E" stroke-width="3.5" stroke-linecap="round"/>
@@ -523,7 +549,6 @@
             <circle cx="46" cy="20" r="10" fill="#F48FB1" stroke="#4A3728" stroke-width="2"/>
             <circle cx="46" cy="20" r="4" fill="#FFE07D"/>
           </g>
-          <!-- Glowing LED candles -->
           <g transform="translate(806, 206)" class="led-candle">
             <rect x="10" y="28" width="22" height="44" rx="5" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.4"/>
             <ellipse cx="21" cy="18" rx="7" ry="11" fill="#F7C948" class="candle-flame"/>
@@ -531,36 +556,28 @@
             <rect x="46" y="40" width="20" height="32" rx="5" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.4"/>
             <ellipse cx="56" cy="30" rx="6" ry="9.5" fill="#F7C948" class="candle-flame"/>
           </g>
-          ${flamingoHtml}
-          ${gnomeHtml}
-          ${balloonHtml}
-          ${garlandHtml}
+          ${stickerInner}
         </svg>`;
     }
 
-    // Default: Scene 1 BBQ Back Deck
+    const qldSkyId = nextSvgUid('qldSky');
     return `
       <svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-bg-svg">
         <defs>
-          <linearGradient id="qldSky" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="${qldSkyId}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#8FD3F4"/>
             <stop offset="100%" stop-color="#E6F7FF"/>
           </linearGradient>
         </defs>
-        <!-- Queensland bright sky -->
-        <rect width="960" height="250" fill="url(#qldSky)"/>
-        <!-- Fluffy clouds -->
+        <rect width="960" height="250" fill="url(#${qldSkyId})"/>
         <g fill="#FFFFFF" opacity="0.92">
           <ellipse cx="165" cy="64" rx="46" ry="20"/><ellipse cx="195" cy="54" rx="34" ry="20"/>
           <ellipse cx="760" cy="58" rx="54" ry="22"/><ellipse cx="798" cy="48" rx="36" ry="20"/>
         </g>
-        <!-- Warm sun -->
         <circle cx="885" cy="62" r="34" fill="#FFE07D"/>
-        <!-- Lush Queensland lawn & trees -->
         <ellipse cx="140" cy="210" rx="160" ry="72" fill="#6BBF5E"/>
         <ellipse cx="830" cy="205" rx="175" ry="76" fill="#6BBF5E"/>
         <rect x="0" y="210" width="960" height="90" fill="#7BC96F"/>
-        <!-- Iconic Heeler Wooden Back Deck Railing -->
         <g stroke="#8C5B32" stroke-width="3">
           <rect x="0" y="182" width="960" height="16" fill="#D9A066"/>
           <rect x="0" y="242" width="960" height="14" fill="#C98D52"/>
@@ -571,7 +588,6 @@
           <rect x="735" y="182" width="16" height="74" fill="#D9A066"/>
           <rect x="885" y="182" width="16" height="74" fill="#D9A066"/>
         </g>
-        <!-- Cute Red Backyard BBQ Grill with gentle smoke -->
         <g transform="translate(762, 134)">
           <g class="bbq-smoke" fill="#FFFFFF" opacity="0.78">
             <circle cx="42" cy="-10" r="10"/>
@@ -585,34 +601,36 @@
           <path d="M10,44 C10,16 76,16 76,44 Z" fill="#F06868" stroke="#4A3728" stroke-width="3"/>
           <rect x="35" y="12" width="16" height="6" rx="3" fill="#4A3728"/>
         </g>
-        <!-- Garden Potted Plant -->
         <g transform="translate(56, 174)">
           <path d="M16,44 L22,82 L54,82 L60,44 Z" fill="#D97B48" stroke="#4A3728" stroke-width="2.6"/>
           <ellipse cx="38" cy="34" rx="22" ry="18" fill="#57B85E" stroke="#4A3728" stroke-width="2.4"/>
           <circle cx="28" cy="28" r="6" fill="#F7C948"/>
           <circle cx="48" cy="26" r="5" fill="#E86F8D"/>
         </g>
-        <!-- Warm Wooden Deck Table -->
         <rect x="0" y="274" width="960" height="166" fill="#D9A066" stroke="#4A3728" stroke-width="3"/>
         <line x1="0" y1="316" x2="960" y2="316" stroke="#BA8148" stroke-width="2.5" opacity="0.65"/>
         <line x1="0" y1="364" x2="960" y2="364" stroke="#BA8148" stroke-width="2.5" opacity="0.65"/>
-        ${flamingoHtml}
-        ${gnomeHtml}
-        ${balloonHtml}
-        ${garlandHtml}
+        ${stickerInner}
       </svg>`;
   }
 
   function renderVesselSvg(vesselType) {
+    const vesselKeyMap = {
+      bowl: 'prop_bowl',
+      cake_stand: 'prop_pavlova',
+      fancy_plate: 'prop_fancy_plate',
+    };
+    const artUri = getArtDataUri(vesselKeyMap[vesselType] || 'prop_bowl');
+    if (artUri) {
+      return `<img class="bistro-art vessel-svg vessel-art-img" src="${artUri}" alt="${vesselType}" draggable="false" />`;
+    }
+
     if (vesselType === 'cake_stand') {
       return `
         <svg viewBox="0 0 260 156" class="vessel-svg" aria-hidden="true">
-          <!-- Porcelain pedestal -->
           <path d="M98,128 L162,128 L152,146 L108,146 Z" fill="#E8F2FC" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/>
           <ellipse cx="130" cy="146" rx="46" ry="9" fill="#D2E6FA" stroke="#4A3728" stroke-width="3"/>
-          <!-- Plate rim -->
           <ellipse cx="130" cy="116" rx="112" ry="26" fill="#FFFFFF" stroke="#4A3728" stroke-width="3.2"/>
-          <!-- Fluffy Pavlova meringue base -->
           <path d="M44,108 C38,76 58,56 84,60 C96,46 120,44 134,54 C150,44 176,48 184,62 C208,60 222,78 216,108 C206,124 54,124 44,108 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/>
           <ellipse cx="130" cy="84" rx="76" ry="22" fill="#FFF5DF"/>
         </svg>`;
@@ -620,19 +638,16 @@
     if (vesselType === 'fancy_plate') {
       return `
         <svg viewBox="0 0 280 156" class="vessel-svg" aria-hidden="true">
-          <!-- Silver fork & knife -->
           <g stroke="#4A3728" stroke-width="2.4" fill="#E0E7EF">
             <rect x="16" y="64" width="8" height="62" rx="4"/>
             <path d="M12,38 L12,64 C12,70 28,70 28,64 L28,38 L24,38 L24,56 L21,56 L21,38 L18,38 L18,56 L15,56 L15,38 Z"/>
             <rect x="256" y="64" width="8" height="62" rx="4"/>
             <path d="M256,36 C266,36 268,54 264,70 L256,70 Z"/>
           </g>
-          <!-- Fancy gold-rimmed plate -->
           <ellipse cx="140" cy="96" rx="104" ry="44" fill="#FFFFFF" stroke="#4A3728" stroke-width="3.2"/>
           <ellipse cx="140" cy="96" rx="84" ry="33" fill="#FFFDF7" stroke="#F7C948" stroke-width="3.2" stroke-dasharray="6 4"/>
         </svg>`;
     }
-    // Default: big salad bowl for BBQ
     return `
       <svg viewBox="0 0 260 156" class="vessel-svg" aria-hidden="true">
         <ellipse cx="130" cy="64" rx="108" ry="32" fill="#E9C393" stroke="#4A3728" stroke-width="3.2"/>
@@ -643,6 +658,10 @@
   }
 
   function renderToyPhoneSvg() {
+    const artUri = getArtDataUri('prop_phone');
+    if (artUri) {
+      return `<img class="bistro-art toy-phone-svg prop-art-img" src="${artUri}" alt="Toy Telephone" draggable="false" />`;
+    }
     return `
       <svg viewBox="0 0 96 86" class="toy-phone-svg" aria-hidden="true">
         <rect x="18" y="34" width="60" height="40" rx="14" fill="#E85A6B" stroke="#4A3728" stroke-width="3"/>
@@ -654,6 +673,10 @@
   }
 
   function renderServeBellSvg() {
+    const artUri = getArtDataUri('prop_bell');
+    if (artUri) {
+      return `<img class="bistro-art serve-bell-svg prop-art-img" src="${artUri}" alt="Serve Bell" draggable="false" />`;
+    }
     return `
       <svg viewBox="0 0 88 76" class="serve-bell-svg" aria-hidden="true">
         <rect x="10" y="54" width="68" height="14" rx="7" fill="#5B9BD5" stroke="#4A3728" stroke-width="3"/>

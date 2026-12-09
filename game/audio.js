@@ -204,35 +204,38 @@
 
     function stopVoice() {
       voiceToken += 1;
-      if (activeFallbackTimer) {
-        clearTimer(activeFallbackTimer);
-        activeFallbackTimer = null;
-      }
-      while (activeSources.length > 0) {
-        const src = activeSources.pop();
-        try {
-          if (typeof src.stop === 'function') src.stop();
-          if (typeof src.pause === 'function') src.pause();
-        } catch (_e) {
-          // ignore
+      try {
+        if (activeFallbackTimer) {
+          clearTimer(activeFallbackTimer);
+          activeFallbackTimer = null;
         }
-      }
-      if (speechApi && typeof speechApi.cancel === 'function') {
-        try {
-          speechApi.cancel();
-        } catch (_e) {
-          // ignore
+        while (activeSources.length > 0) {
+          const src = activeSources.pop();
+          try {
+            if (typeof src.stop === 'function') src.stop();
+            if (typeof src.pause === 'function') src.pause();
+          } catch (_e) {
+            // ignore
+          }
         }
-      }
-      while (activeCancelCallbacks.length > 0) {
-        const fn = activeCancelCallbacks.pop();
-        try {
-          fn();
-        } catch (_e) {
-          // ignore
+        if (speechApi && typeof speechApi.cancel === 'function') {
+          try {
+            speechApi.cancel();
+          } catch (_e) {
+            // ignore
+          }
         }
+        while (activeCancelCallbacks.length > 0) {
+          const fn = activeCancelCallbacks.pop();
+          try {
+            fn();
+          } catch (_e) {
+            // ignore
+          }
+        }
+      } finally {
+        unduckBgm();
       }
-      unduckBgm();
     }
 
     function decodeClip(key, dataUri) {
@@ -361,6 +364,14 @@
           null
         );
       }
+      if (voiceProfile === 'mum') {
+        return (
+          voices.find((v) => /en-AU/i.test(v.lang) && /natasha|karen|catherine|hayley|female/i.test(v.name)) ||
+          voices.find((v) => /en-AU/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null
+        );
+      }
       return (
         voices.find((v) => /en-(AU|US|GB)/i.test(v.lang) && /ana|samantha|karen|victoria|female/i.test(v.name)) ||
         voices.find((v) => /en-AU/i.test(v.lang)) ||
@@ -380,9 +391,9 @@
             speechApi.cancel();
           }
           const utt = new UtteranceCtor(text);
-          utt.lang = options.voiceProfile === 'dad' ? 'en-AU' : 'en-US';
+          utt.lang = options.voiceProfile === 'dad' || options.voiceProfile === 'mum' ? 'en-AU' : 'en-US';
           utt.rate = typeof options.rate === 'number' ? options.rate : 0.9;
-          utt.pitch = options.voiceProfile === 'dad' ? 0.92 : 1.12;
+          utt.pitch = options.voiceProfile === 'dad' ? 0.92 : options.voiceProfile === 'mum' ? 1.04 : 1.12;
           const voice = pickSpeechVoice(options.voiceProfile);
           if (voice) utt.voice = voice;
 

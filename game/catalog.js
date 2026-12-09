@@ -55,7 +55,7 @@
       id: 'chilli',
       name: 'Chilli',
       nameZh: '妈妈 Chilli',
-      voiceProfile: 'child',
+      voiceProfile: 'mum',
       primaryColor: '#E38B4F',
       secondaryColor: '#B85C28',
     },
@@ -290,7 +290,7 @@
       rewardBase: 5,
       requiresPhoneRing: true,
       celebrationPhrase: 'Smoochy Kiss! Wackadoo!',
-      celebrationVoiceKeys: ['dad_smoochy_kiss', 'child_wackadoo'],
+      celebrationVoiceKeys: ['dad_smoochy_kiss', 'mum_lovely', 'child_wackadoo'],
     },
   };
 

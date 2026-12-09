@@ -46,15 +46,21 @@ function makeSeededRng(seed) {
   };
 }
 
-console.log("Running Bluey's Backyard Bistro M1 Test Suite...\n");
+console.log("Running Bluey's Backyard Bistro M2 Test Suite...\n");
 
-// 1. 3 Scenes & Catalog Integrity
-await runTest('1. 3 scenes & complete ingredient/character/unlockable catalog', () => {
+// 1. 3 Scenes & Catalog Integrity (including M2 3-voice family cast)
+await runTest('1. 3 scenes, 3-voice family cast (Ana/William/Natasha), and complete catalog', () => {
   assert.equal(Catalog.SCENE_LIST.length, 3, 'Must have exactly 3 scenes');
   assert.deepEqual(
     Catalog.SCENE_LIST.map((s) => s.id),
     ['bbq', 'pavlova', 'fancy']
   );
+  assert.equal(Catalog.CHARACTERS.chilli.voiceProfile, 'mum', 'Chilli must use mum voiceProfile');
+  assert.equal(Catalog.CHARACTERS.bandit.voiceProfile, 'dad', 'Bandit must use dad voiceProfile');
+  const recSrc = fs.readFileSync(path.join(GAME_DIR, 'record_voices.py'), 'utf-8');
+  assert.ok(recSrc.includes('MUM_VOICE = "en-AU-NatashaNeural"'), 'record_voices.py must define MUM_VOICE');
+  assert.ok(recSrc.includes('DAD_VOICE = "en-AU-WilliamMultilingualNeural"'), 'record_voices.py must define DAD_VOICE');
+  assert.ok(recSrc.includes('CHILD_VOICE = "en-US-AnaNeural"'), 'record_voices.py must define CHILD_VOICE');
 
   const expectedIngredients = {
     bbq: ['red_pepper', 'yellow_pepper', 'green_pepper', 'tomato', 'lettuce'],
@@ -189,6 +195,26 @@ await runTest('3. Serve evaluation: exact match, missing/extra hints, and anti-f
   assert.equal(resOk.clearPlate, true);
   assert.equal(resOk.additionEquation, '2 + 1 = 3');
   assert.ok(resOk.dollarbucks >= 3);
+
+  // M2 check: voiceClips must NEVER contain empty strings or falsy items even with unknown ingredients
+  for (const r of [res1, res2, resExtra, resOk]) {
+    assert.ok(Array.isArray(r.voiceClips));
+    assert.ok(
+      r.voiceClips.every((c) => typeof c === 'string' && c.trim().length > 0),
+      `voiceClips must not contain empty strings: ${JSON.stringify(r.voiceClips)}`
+    );
+  }
+  const unknownOrder = {
+    ...order,
+    items: [{ ingredientId: 'mystery_fruit', count: 1 }],
+    wrongServeCount: 0,
+  };
+  const unknownMissing = Order.evaluateServe(unknownOrder, []);
+  const unknownExtra = Order.evaluateServe(order, [{ ingredientId: 'mystery_fruit' }]);
+  const unknownSpeech = Order.buildOrderSpeech('bbq', [{ ingredientId: 'mystery_fruit', count: 2 }]);
+  for (const clips of [unknownMissing.voiceClips, unknownExtra.voiceClips, unknownSpeech.voiceClips]) {
+    assert.ok(clips.every((c) => typeof c === 'string' && c.trim().length > 0));
+  }
 });
 
 // 4. Free Play Mode Unlimited Mix
@@ -374,6 +400,16 @@ await runTest('7. audio.js BGM ducking, voiceToken anti-overlap, SOUND_DATA sequ
   assert.equal(audio.getDebugState().isDucked, false);
   const r1 = await p1;
   assert.equal(r1.cancelled, true, 'Interrupted utterance resolves cleanly with cancelled=true');
+
+  // 7b-2 (M2): External stopVoice() during active speech MUST restore BGM volume via unduckBgm()
+  const pExt = audio.speak({ text: 'External interrupt test', safetyTimeoutMs: 5000 });
+  assert.equal(audio.getDebugState().isDucked, true, 'BGM should be ducked while speaking');
+  audio.stopVoice();
+  assert.equal(audio.getDebugState().isDucked, false, 'stopVoice() must immediately unduck BGM');
+  assert.ok(audio.getDebugState().bgmGainLevel > 0.1, 'BGM gain must be restored to normal level');
+  const rExt = await pExt;
+  assert.equal(rExt.cancelled, true);
+
   audio.destroy();
 
   // 7c. SOUND_DATA sequential multi-clip playback with mock AudioContext
@@ -420,37 +456,106 @@ await runTest('7. audio.js BGM ducking, voiceToken anti-overlap, SOUND_DATA sequ
   audioClips.destroy();
 });
 
-// 8. pack.py Single-File Bundling Integrity & `</script` Escape Protection
-await runTest('8. pack.py builds complete offline single-file HTML with </script escape & valid JS syntax', () => {
+// 8. pack.py Single-File Bundling Integrity, ART_DATA, `</script` & `</style` Escape Protection
+await runTest('8. pack.py builds complete offline HTML with ART_DATA, </script & </style escape, and < 5MB size', () => {
   execFileSync('python3', [path.join(GAME_DIR, 'pack.py')], { stdio: 'pipe' });
   const packedPath = path.join(GAME_DIR, 'preview', 'index.html');
   assert.ok(fs.existsSync(packedPath), 'game/preview/index.html must exist');
 
   const html = fs.readFileSync(packedPath, 'utf-8');
-  assert.ok(html.length > 20000, 'Packed HTML should contain full CSS, SVG scenes, and JS modules');
+  const sizeBytes = Buffer.byteLength(html, 'utf-8');
+  assert.ok(sizeBytes > 20000, 'Packed HTML should contain full CSS, SVG scenes, and JS modules');
+  assert.ok(sizeBytes < 5 * 1024 * 1024, `Packed HTML must stay under 5MB (got ${(sizeBytes / 1048576).toFixed(2)}MB)`);
   assert.ok(!html.includes('href="style.css"'), 'No external stylesheet link left');
   assert.ok(!html.includes('src="catalog.js"'), 'No external script tags left');
   assert.ok(!html.includes('<!-- PACK:'), 'All PACK markers must be replaced');
   assert.ok(html.includes('window.SOUND_DATA ='), 'Contains inline SOUND_DATA block');
+  assert.ok(html.includes('window.ART_DATA ='), 'Contains inline ART_DATA block');
   assert.ok(html.includes('bluey-bistro-v1'), 'Contains profile storage key');
 
   // Verify every inline <script> block parses cleanly as valid JavaScript (and no unescaped </script broke it)
   const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scriptMatches.length >= 2, 'Expected SOUND_DATA + bundled JS script tags');
+  assert.ok(scriptMatches.length >= 3, 'Expected SOUND_DATA + ART_DATA + bundled JS script tags');
+  const sandbox = { window: {} };
   for (let i = 0; i < scriptMatches.length; i++) {
     const code = scriptMatches[i][1];
     assert.doesNotThrow(() => {
       new vm.Script(code, { filename: `packed-script-${i}.js` });
     }, `Inline script #${i} must have valid JS syntax`);
+    if (code.includes('window.ART_DATA =')) {
+      vm.runInNewContext(code, sandbox);
+    }
   }
 
-  // Test pack.py escape_inline_script helper directly against malicious </script> payload
-  const escaped = execFileSync(
+  // Verify ART_DATA packed real assets from game/art/
+  const artKeys = Object.keys(sandbox.window.ART_DATA || {});
+  assert.ok(artKeys.includes('bg_bbq'), 'ART_DATA includes bg_bbq');
+  assert.ok(artKeys.includes('bg_pavlova'), 'ART_DATA includes bg_pavlova');
+  assert.ok(artKeys.includes('bg_fancy'), 'ART_DATA includes bg_fancy');
+  assert.ok(artKeys.includes('char_bluey_happy'), 'ART_DATA includes char_bluey_happy');
+
+  // Test pack.py escape_inline_script & escape_inline_style helpers directly
+  const escapedJs = execFileSync(
     'python3',
     ['-c', 'import sys; sys.path.insert(0, "game"); import pack; print(pack.escape_inline_script("a</SCRIPT>b</script>c"))'],
     { cwd: ROOT, encoding: 'utf-8' }
   ).trim();
-  assert.equal(escaped, 'a<\\/script>b<\\/script>c');
+  assert.equal(escapedJs, 'a<\\/script>b<\\/script>c');
+
+  const escapedCss = execFileSync(
+    'python3',
+    ['-c', 'import sys; sys.path.insert(0, "game"); import pack; print(pack.escape_inline_style("x</STYLE>y</style>z"))'],
+    { cwd: ROOT, encoding: 'utf-8' }
+  ).trim();
+  assert.equal(escapedCss, 'x<\\/style>y<\\/style>z');
+});
+
+// 9. scenes.js Hybrid ART_DATA <img> Rendering + Unique SVG <defs> IDs on Fallback
+await runTest('9. scenes.js renders <img> when ART_DATA hits and safely falls back to unique-ID <svg> when absent', () => {
+  const prevArt = globalThis.ART_DATA;
+  try {
+    // 9a. Empty ART_DATA -> falls back to SVG with unique <defs> IDs across repeated renders
+    globalThis.ART_DATA = {};
+    const bbq1 = Scenes.renderSceneBackgroundSvg('bbq', []);
+    const bbq2 = Scenes.renderSceneBackgroundSvg('bbq', []);
+    assert.ok(bbq1.includes('<svg') && bbq2.includes('<svg'));
+    const id1 = bbq1.match(/id="(qldSky_\d+)"/);
+    const id2 = bbq2.match(/id="(qldSky_\d+)"/);
+    assert.ok(id1 && id2, 'BBQ fallback SVG must have unique prefixed gradient ID');
+    assert.notEqual(id1[1], id2[1], 'Two consecutive renders must never share the same <defs> gradient ID');
+
+    const pav1 = Scenes.renderSceneBackgroundSvg('pavlova', []);
+    const pav2 = Scenes.renderSceneBackgroundSvg('pavlova', []);
+    assert.notEqual(pav1.match(/id="(pavWall_\d+)"/)[1], pav2.match(/id="(pavWall_\d+)"/)[1]);
+
+    const fancy1 = Scenes.renderSceneBackgroundSvg('fancy', []);
+    const fancy2 = Scenes.renderSceneBackgroundSvg('fancy', []);
+    assert.notEqual(fancy1.match(/id="(checkerCloth_\d+)"/)[1], fancy2.match(/id="(checkerCloth_\d+)"/)[1]);
+
+    // 9b. Populated ART_DATA -> renders <img class="bistro-art ..."> and silly falls back to happy
+    globalThis.ART_DATA = {
+      bg_bbq: 'data:image/webp;base64,AAAA',
+      char_bluey_happy: 'data:image/webp;base64,BBBB',
+      ing_strawberry: 'data:image/webp;base64,CCCC',
+      prop_bowl: 'data:image/webp;base64,DDDD',
+      prop_phone: 'data:image/webp;base64,EEEE',
+      prop_bell: 'data:image/webp;base64,FFFF',
+      prop_dollarbuck: 'data:image/webp;base64,GGGG',
+    };
+
+    assert.ok(Scenes.renderSceneBackgroundSvg('bbq', ['sticker_balloon']).includes('<img class="bistro-art'));
+    const charSilly = Scenes.renderCharacterSvg('bluey', { mood: 'silly' });
+    assert.ok(charSilly.includes('<img class="bistro-art') && charSilly.includes('data:image/webp;base64,BBBB'));
+    assert.ok(Scenes.renderIngredientSvg('strawberry').includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderVesselSvg('bowl').includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderToyPhoneSvg().includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderServeBellSvg().includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderDollarbuckSvg().includes('<img class="bistro-art'));
+    // Unpopulated ingredient falls back cleanly to SVG
+    assert.ok(Scenes.renderIngredientSvg('tomato').includes('<svg'));
+  } finally {
+    globalThis.ART_DATA = prevArt;
+  }
 });
 
 const failed = results.filter((r) => !r.ok);
