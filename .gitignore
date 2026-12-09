@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 game/audio/*.raw.mp3
+build/
+dist/

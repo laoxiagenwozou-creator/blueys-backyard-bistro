@@ -1,0 +1,32 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  B00000000000000000000001 = {isa = PBXProject; buildConfigurationList = B00000000000000000000020; compatibilityVersion = "Xcode 14.0"; developmentRegion = zh_CN; hasScannedForEncodings = 0; knownRegions = (zh_CN, Base); mainGroup = B00000000000000000000002; productRefGroup = B00000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (B00000000000000000000004); };
+  B00000000000000000000002 = {isa = PBXGroup; children = (B00000000000000000000005, B00000000000000000000003); sourceTree = "<group>"; };
+  B00000000000000000000003 = {isa = PBXGroup; children = (B00000000000000000000006); name = Products; sourceTree = "<group>"; };
+  B00000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000021; buildPhases = (B00000000000000000000011,B00000000000000000000012,B00000000000000000000013,B00000000000000000000014); buildRules = (); dependencies = (); name = BlueyBistro; productName = BlueyBistro; productReference = B00000000000000000000006; productType = "com.apple.product-type.application"; };
+  B00000000000000000000005 = {isa = PBXGroup; children = (B00000000000000000000007,B00000000000000000000008,B0000000000000000000000A,B0000000000000000000000B); path = App; sourceTree = "<group>"; };
+  B00000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BlueyBistro.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+  B00000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameController.swift; sourceTree = "<group>"; };
+  B0000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+  B0000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  B0000000000000000000000C = {isa = PBXBuildFile; fileRef = B00000000000000000000007; };
+  B0000000000000000000000D = {isa = PBXBuildFile; fileRef = B00000000000000000000008; };
+  B0000000000000000000000F = {isa = PBXBuildFile; fileRef = B0000000000000000000000A; };
+  B00000000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B0000000000000000000000C,B0000000000000000000000D); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000013 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B0000000000000000000000F); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000014 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Bistro.html"); name = "Bundle offline game"; runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "\"$SRCROOT/bundle-game.sh\" \"$SCRIPT_OUTPUT_FILE_0\"\n"; };
+  B00000000000000000000020 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000022,B00000000000000000000023); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  B00000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000024,B00000000000000000000025); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  B00000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = NO; DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug; };
+  B00000000000000000000023 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = NO; SWIFT_COMPILATION_MODE = wholemodule;}; name = Release; };
+  B00000000000000000000024 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = BlueyBistro; PRODUCT_BUNDLE_IDENTIFIER = family.blueybistro.summer.app; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; INFOPLIST_FILE = App/Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = C55YD4MYQX; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0;}; name = Debug; };
+  B00000000000000000000025 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = BlueyBistro; PRODUCT_BUNDLE_IDENTIFIER = family.blueybistro.summer.app; TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; INFOPLIST_FILE = App/Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = C55YD4MYQX; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0.0;}; name = Release; };
+ };
+ rootObject = B00000000000000000000001;
+}
