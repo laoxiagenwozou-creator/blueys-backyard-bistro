@@ -1,12 +1,13 @@
-# 布鲁伊的魔法餐厅 · Bluey's Backyard Bistro (M2)
+# 布鲁伊的魔法餐厅 · Bluey's Backyard Bistro (M3)
 
-一款面向 **4.5 岁男孩**的离线过家家美食启蒙游戏（零 npm 运行时依赖，支持桌面浏览器与 iPad WKWebView 横屏触控），深度复原《布鲁伊（Bluey）》3 个经典餐饮桥段，采用 **Nano Banana 3 澳洲绘本级 2D 美术 + 矢量兜底混合渲染（`window.ART_DATA`）** 与 **完整家庭三声线（Ana / William / Natasha）**，将英语情景听力与 1–10 精准点数 / 多退少补 / 5 以内具象加法自然融入点餐与做菜心流。
+一款面向 **4.5 岁男孩**的离线过家家美食启蒙游戏（零 npm 运行时依赖，支持桌面浏览器与 iPad WKWebView 横屏触控），深度复原《布鲁伊（Bluey）》**4 个经典餐饮桥段**，采用 **Nano Banana 3 澳洲绘本级 2D 美术 + 矢量兜底混合渲染（`window.ART_DATA`）**、**完整家庭三声线（Ana / William / Natasha）**、**外卖幸运饼干亲子互动彩蛋**、**可点击互动贴纸**与**我的美食点读册**，将英语情景听力与 1–10 精准点数 / 多退少补 / 5 以内具象加法自然融入点餐与做菜心流。
 
-## 3 个可切换经典动画场景
+## 4 个可切换经典动画场景
 
 1. **后院露台彩虹沙拉**（`S01 BBQ`）：Heeler 家温暖木质后院露台、小红烧烤炉与大沙拉碗；主厨 Bingo 帮 Bluey / Bandit 搭配红黄绿甜椒、番茄与生菜（颜色 + 1–5 精准点数）。
 2. **客厅巴甫洛娃咖啡馆**（`S03E17 Pavlova`）：阳光落地窗与手写咖啡菜单牌；法式高厨帽爸爸 Bandit 随时来一句 *"Bonjour!"*，Bingo 点水果巴甫洛娃（5 以内具象加法，如 `2 + 2 = 4`），偶尔触发 Bluey 点 *Edamame beans* 毛豆彩蛋。
-3. **家里的高级餐厅**（`S02E17 Fancy Restaurant`）：格子桌布、玩具花瓶与小蜡烛；先点玩具电话触发 *"Ring ring! Table for two, please!"* 迎接爸爸 Bandit 与妈妈 Chilli，组装「今日特餐（The Special）」，按上菜铃触发满屏粉红爱心 *"Smoochy Kiss!"* 与 *"Wackadoo!"* 欢呼。
+3. **家里的高级餐厅**（`S02E17 Fancy Restaurant`）：格子桌布、玩具花瓶与小蜡烛；先点玩具电话触发 *"Ring ring! Table for two, please!"* 迎接爸爸 Bandit 与妈妈 Chilli（两位轮流点单，启用 Chilli 澳式女声），组装「今日特餐（The Special）」，按上菜铃触发满屏粉红爱心 *"Smoochy Kiss!"* 与 *"Wackadoo!"* 欢呼。
+4. **中餐外卖店**（`S01E14 Takeaway`）：红灯笼、木质外卖窗、红塑料凳与门边小水龙头彩蛋；主厨 Bluey 帮 Bandit / Bingo 打包春卷、面条、饺子、米饭与幸运饼干；每完成 1 单弹出**「咔嚓掰开幸运饼干」**，8 条 4.5 岁亲子小任务语音朗读（如 *"Jump like a kangaroo!"*、*"Give Dad a big hug!"*）。
 
 ## 核心玩法与学习设计
 

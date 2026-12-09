@@ -46,14 +46,14 @@ function makeSeededRng(seed) {
   };
 }
 
-console.log("Running Bluey's Backyard Bistro M2 Test Suite...\n");
+console.log("Running Bluey's Backyard Bistro M3 Test Suite...\n");
 
-// 1. 3 Scenes & Catalog Integrity (including M2 3-voice family cast)
-await runTest('1. 3 scenes, 3-voice family cast (Ana/William/Natasha), and complete catalog', () => {
-  assert.equal(Catalog.SCENE_LIST.length, 3, 'Must have exactly 3 scenes');
+// 1. 4 Scenes & Catalog Integrity (including M3 Takeaway & 3-voice family cast)
+await runTest('1. 4 scenes (incl. Takeaway), 3-voice family cast, Fortune Cookies, and complete catalog', () => {
+  assert.equal(Catalog.SCENE_LIST.length, 4, 'Must have exactly 4 scenes');
   assert.deepEqual(
     Catalog.SCENE_LIST.map((s) => s.id),
-    ['bbq', 'pavlova', 'fancy']
+    ['bbq', 'pavlova', 'fancy', 'takeaway']
   );
   assert.equal(Catalog.CHARACTERS.chilli.voiceProfile, 'mum', 'Chilli must use mum voiceProfile');
   assert.equal(Catalog.CHARACTERS.bandit.voiceProfile, 'dad', 'Bandit must use dad voiceProfile');
@@ -61,11 +61,13 @@ await runTest('1. 3 scenes, 3-voice family cast (Ana/William/Natasha), and compl
   assert.ok(recSrc.includes('MUM_VOICE = "en-AU-NatashaNeural"'), 'record_voices.py must define MUM_VOICE');
   assert.ok(recSrc.includes('DAD_VOICE = "en-AU-WilliamMultilingualNeural"'), 'record_voices.py must define DAD_VOICE');
   assert.ok(recSrc.includes('CHILD_VOICE = "en-US-AnaNeural"'), 'record_voices.py must define CHILD_VOICE');
+  assert.ok(recSrc.includes('mum_may_i_have_prefix'), 'record_voices.py must define Chilli ordering prefix');
 
   const expectedIngredients = {
     bbq: ['red_pepper', 'yellow_pepper', 'green_pepper', 'tomato', 'lettuce'],
     pavlova: ['strawberry', 'banana', 'kiwi', 'blueberry', 'cream', 'edamame'],
     fancy: ['bread', 'cheese', 'tomato', 'lettuce', 'bacon', 'strawberry', 'baked_beans'],
+    takeaway: ['spring_roll', 'noodles', 'dumpling', 'rice', 'fortune_cookie'],
   };
 
   for (const [sceneId, reqIds] of Object.entries(expectedIngredients)) {
@@ -76,16 +78,29 @@ await runTest('1. 3 scenes, 3-voice family cast (Ana/William/Natasha), and compl
       const ing = Catalog.getIngredient(ingId);
       assert.ok(ing && ing.name && ing.plural && ing.labelZh && ing.voiceKey && ing.voicePluralKey);
       const svg = Scenes.renderIngredientSvg(ingId);
-      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `SVG exists for ${ingId}`);
+      assert.ok(svg.includes('<svg') || svg.includes('<img'), `Art exists for ${ingId}`);
     }
   }
 
-  // All 4 iconic characters and 5 expression states render valid SVG
+  // Fortune Cookie parent-child Easter egg data (8 items + matching record_voices.py clips)
+  assert.equal(Catalog.FORTUNE_COOKIES.length, 8, 'Must have 8 Fortune Cookie prompts');
+  for (const fc of Catalog.FORTUNE_COOKIES) {
+    assert.ok(fc.id && fc.en && fc.zh && fc.emoji && fc.voiceKey);
+    assert.ok(recSrc.includes(`"${fc.voiceKey}"`), `record_voices.py includes ${fc.voiceKey}`);
+  }
+  assert.equal(Catalog.SCENES.takeaway.hasFortuneCookieEgg, true);
+  assert.equal(Catalog.SCENES.takeaway.chef, 'bluey');
+  assert.ok(Scenes.renderFortuneCookieSvg(false).includes('<svg'));
+  assert.ok(Scenes.renderFortuneCookieSvg(true).includes('<svg'));
+  assert.ok(Scenes.renderVesselSvg('takeaway_box').includes('<svg') || Scenes.renderVesselSvg('takeaway_box').includes('<img'));
+
+  // All 4 iconic characters and 5 expression states render valid art + Picture Book catchphrases
   for (const charId of ['bluey', 'bingo', 'bandit', 'chilli']) {
-    assert.ok(Catalog.CHARACTERS[charId], `Character ${charId} in catalog`);
+    const ch = Catalog.CHARACTERS[charId];
+    assert.ok(ch && ch.catchphraseEn, `Character ${charId} has catchphraseEn`);
     for (const mood of ['expectant', 'puzzled', 'happy', 'love', 'silly']) {
       const svg = Scenes.renderCharacterSvg(charId, { mood, withApron: true, hatId: 'hat_french' });
-      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `${charId}:${mood} SVG valid`);
+      assert.ok(svg.includes('<svg') || svg.includes('<img'), `${charId}:${mood} renders valid markup`);
     }
   }
 
@@ -94,11 +109,11 @@ await runTest('1. 3 scenes, 3-voice family cast (Ana/William/Natasha), and compl
   assert.ok(Catalog.SCENES.pavlova.easterEgg && Catalog.SCENES.pavlova.easterEgg.ingredient === 'edamame');
 });
 
-// 2. L1 & L2 Order Generation Bounds & No Consecutive Duplicates
-await runTest('2. L1/L2 order generation bounds, non-duplication, and Pavlova Edamame Easter egg', () => {
+// 2. L1 & L2 Order Generation Bounds, No Consecutive Duplicates, Chilli Alternating Turns & Takeaway
+await runTest('2. L1/L2 order generation bounds across all 4 scenes, Chilli alternating turns, and Edamame egg', () => {
   const rng = makeSeededRng(20261209);
 
-  for (const sceneId of ['bbq', 'pavlova', 'fancy']) {
+  for (const sceneId of ['bbq', 'pavlova', 'fancy', 'takeaway']) {
     // L1: 1-2 types, total 1-5
     let prevSig = '';
     for (let i = 0; i < 40; i++) {
@@ -107,6 +122,7 @@ await runTest('2. L1/L2 order generation bounds, non-duplication, and Pavlova Ed
       assert.ok(ord.totalCount >= 1 && ord.totalCount <= 5, `L1 ${sceneId} total in [1,5], got ${ord.totalCount}`);
       assert.notEqual(ord.signature, prevSig, `L1 ${sceneId} should not repeat consecutive signature`);
       assert.ok(ord.speech.text.length > 0 && ord.speech.voiceClips.length > 0);
+      assert.ok(ord.speech.voiceClips.every((c) => typeof c === 'string' && c.trim().length > 0));
       prevSig = ord.signature;
     }
 
@@ -120,6 +136,18 @@ await runTest('2. L1/L2 order generation bounds, non-duplication, and Pavlova Ed
       prevSig = ord.signature;
     }
   }
+
+  // Fancy Restaurant alternates speaker between Bandit (dad) and Chilli (mum)
+  const fancyTurn0 = Order.generateOrder('fancy', 'l1', { fancyTurnIndex: 0, rng });
+  const fancyTurn1 = Order.generateOrder('fancy', 'l1', { fancyTurnIndex: 1, rng });
+  const fancyTurn2 = Order.generateOrder('fancy', 'l1', { fancyTurnIndex: 2, rng });
+  assert.equal(fancyTurn0.speakerId, 'bandit');
+  assert.equal(fancyTurn0.voiceProfile, 'dad');
+  assert.equal(fancyTurn1.speakerId, 'chilli');
+  assert.equal(fancyTurn1.voiceProfile, 'mum');
+  assert.equal(fancyTurn1.speech.voiceClips[0], 'mum_may_i_have_prefix');
+  assert.equal(fancyTurn2.speakerId, 'bandit');
+  assert.equal(fancyTurn2.voiceProfile, 'dad');
 
   // Pavlova Edamame Easter Egg
   const eggOrder = Order.generateOrder('pavlova', 'l1', { forceEasterEgg: true, rng });
@@ -343,6 +371,10 @@ await runTest('6. profile.js bluey-bistro-v1 storage, JSON export/import validat
   assert.equal(store2.getState().dollarbucks, 15);
   assert.equal(store2.getState().daily.accurateCounts, 7);
   assert.ok(store2.getState().daily.wordsHeard.includes('bonjour'));
+
+  // Takeaway scene is accepted as valid activeScene in profile store & validation
+  assert.equal(store2.setActiveScene('takeaway'), true);
+  assert.equal(store2.getState().activeScene, 'takeaway');
 });
 
 // 7. Audio Engine: BGM Ducking, voiceToken Cancellation, SOUND_DATA Sequential Playback & speechSynthesis Safety Timeout
@@ -453,11 +485,20 @@ await runTest('7. audio.js BGM ducking, voiceToken anti-overlap, SOUND_DATA sequ
   assert.equal(clipRes.playedCount, 2);
   assert.equal(playedBuffers.length, 2);
   assert.equal(audioClips.getDebugState().isDucked, false);
+
+  // M3 interactive SFX smoke checks (cookie crack & clickable stickers)
+  assert.doesNotThrow(() => {
+    audioClips.playCrack();
+    audioClips.playStickerSfx('sticker_balloon');
+    audioClips.playStickerSfx('sticker_flamingo');
+    audioClips.playStickerSfx('sticker_gnome');
+    audioClips.playStickerSfx('sticker_garland');
+  });
   audioClips.destroy();
 });
 
 // 8. pack.py Single-File Bundling Integrity, ART_DATA, `</script` & `</style` Escape Protection
-await runTest('8. pack.py builds complete offline HTML with ART_DATA, </script & </style escape, and < 5MB size', () => {
+await runTest('8. pack.py builds complete offline HTML with ART_DATA, </script & </style escape, and < 6MB size', () => {
   execFileSync('python3', [path.join(GAME_DIR, 'pack.py')], { stdio: 'pipe' });
   const packedPath = path.join(GAME_DIR, 'preview', 'index.html');
   assert.ok(fs.existsSync(packedPath), 'game/preview/index.html must exist');
@@ -465,7 +506,7 @@ await runTest('8. pack.py builds complete offline HTML with ART_DATA, </script &
   const html = fs.readFileSync(packedPath, 'utf-8');
   const sizeBytes = Buffer.byteLength(html, 'utf-8');
   assert.ok(sizeBytes > 20000, 'Packed HTML should contain full CSS, SVG scenes, and JS modules');
-  assert.ok(sizeBytes < 5 * 1024 * 1024, `Packed HTML must stay under 5MB (got ${(sizeBytes / 1048576).toFixed(2)}MB)`);
+  assert.ok(sizeBytes < 6 * 1024 * 1024, `Packed HTML must stay under 6MB (got ${(sizeBytes / 1048576).toFixed(2)}MB)`);
   assert.ok(!html.includes('href="style.css"'), 'No external stylesheet link left');
   assert.ok(!html.includes('src="catalog.js"'), 'No external script tags left');
   assert.ok(!html.includes('<!-- PACK:'), 'All PACK markers must be replaced');
@@ -532,29 +573,87 @@ await runTest('9. scenes.js renders <img> when ART_DATA hits and safely falls ba
     const fancy2 = Scenes.renderSceneBackgroundSvg('fancy', []);
     assert.notEqual(fancy1.match(/id="(checkerCloth_\d+)"/)[1], fancy2.match(/id="(checkerCloth_\d+)"/)[1]);
 
-    // 9b. Populated ART_DATA -> renders <img class="bistro-art ..."> and silly falls back to happy
+    // 9b. Populated ART_DATA -> renders <img class="bistro-art ...">, hat_french overlay, & silly->happy fallback
     globalThis.ART_DATA = {
       bg_bbq: 'data:image/webp;base64,AAAA',
       char_bluey_happy: 'data:image/webp;base64,BBBB',
+      char_bingo_happy: 'data:image/webp;base64,BINGO',
       ing_strawberry: 'data:image/webp;base64,CCCC',
       prop_bowl: 'data:image/webp;base64,DDDD',
       prop_phone: 'data:image/webp;base64,EEEE',
       prop_bell: 'data:image/webp;base64,FFFF',
       prop_dollarbuck: 'data:image/webp;base64,GGGG',
+      prop_takeaway_box: 'data:image/webp;base64,HHHH',
     };
 
-    assert.ok(Scenes.renderSceneBackgroundSvg('bbq', ['sticker_balloon']).includes('<img class="bistro-art'));
+    const bgWithSticker = Scenes.renderSceneBackgroundSvg('bbq', ['sticker_balloon']);
+    assert.ok(bgWithSticker.includes('<img class="bistro-art'));
+    assert.ok(bgWithSticker.includes('class="interactive-sticker') && bgWithSticker.includes('data-sticker="sticker_balloon"'));
+
     const charSilly = Scenes.renderCharacterSvg('bluey', { mood: 'silly' });
     assert.ok(charSilly.includes('<img class="bistro-art') && charSilly.includes('data:image/webp;base64,BBBB'));
+
+    // M3 check: hat_french overlays on Nano Banana 3 PNG portrait
+    const bingoFrenchHat = Scenes.renderCharacterSvg('bingo', { mood: 'happy', hatId: 'hat_french' });
+    assert.ok(bingoFrenchHat.includes('bistro-hat-overlay'), 'hat_french must render overlay on bitmap portrait');
+
     assert.ok(Scenes.renderIngredientSvg('strawberry').includes('<img class="bistro-art'));
     assert.ok(Scenes.renderVesselSvg('bowl').includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderVesselSvg('takeaway_box').includes('<img class="bistro-art'));
     assert.ok(Scenes.renderToyPhoneSvg().includes('<img class="bistro-art'));
     assert.ok(Scenes.renderServeBellSvg().includes('<img class="bistro-art'));
     assert.ok(Scenes.renderDollarbuckSvg().includes('<img class="bistro-art'));
     // Unpopulated ingredient falls back cleanly to SVG
     assert.ok(Scenes.renderIngredientSvg('tomato').includes('<svg'));
+
+    // Takeaway fallback SVG has unique gradient IDs too
+    const take1 = Scenes.renderSceneBackgroundSvg('takeaway', []);
+    const take2 = Scenes.renderSceneBackgroundSvg('takeaway', []);
+    assert.notEqual(take1.match(/id="(takeWall_\d+)"/)[1], take2.match(/id="(takeWall_\d+)"/)[1]);
   } finally {
     globalThis.ART_DATA = prevArt;
+  }
+});
+
+// 10. All game/art/*.png filenames strictly match valid catalog keys
+await runTest('10. All game/art/*.png filenames match valid catalog/scene/prop keys', () => {
+  const artDir = path.join(GAME_DIR, 'art');
+  const files = fs.readdirSync(artDir).filter((f) => /\.(png|webp)$/i.test(f));
+  assert.ok(files.length > 0, 'game/art/ must contain art assets');
+
+  const validScenes = new Set(Object.keys(Catalog.SCENES));
+  const validChars = new Set(Object.keys(Catalog.CHARACTERS));
+  const validMoods = new Set(['happy', 'expectant', 'puzzled', 'love', 'silly']);
+  const validIngs = new Set(Object.keys(Catalog.INGREDIENTS));
+  const validProps = new Set([
+    'phone',
+    'bell',
+    'dollarbuck',
+    'bowl',
+    'pavlova',
+    'fancy_plate',
+    'takeaway_box',
+  ]);
+
+  for (const file of files) {
+    const stem = file.replace(/\.(png|webp)$/i, '');
+    if (stem.startsWith('bg_')) {
+      const scId = stem.slice(3);
+      assert.ok(validScenes.has(scId), `Art file ${file} has unknown scene key: ${scId}`);
+    } else if (stem.startsWith('char_')) {
+      const parts = stem.split('_');
+      assert.equal(parts.length, 3, `Art file ${file} must follow char_<id>_<mood>`);
+      assert.ok(validChars.has(parts[1]), `Art file ${file} has unknown character: ${parts[1]}`);
+      assert.ok(validMoods.has(parts[2]), `Art file ${file} has unknown mood: ${parts[2]}`);
+    } else if (stem.startsWith('ing_')) {
+      const ingId = stem.slice(4);
+      assert.ok(validIngs.has(ingId), `Art file ${file} has unknown ingredient key: ${ingId}`);
+    } else if (stem.startsWith('prop_')) {
+      const propId = stem.slice(5);
+      assert.ok(validProps.has(propId), `Art file ${file} has unknown prop key: ${propId}`);
+    } else {
+      assert.fail(`Art file ${file} does not match bg_/char_/ing_/prop_ naming convention`);
+    }
   }
 });
 

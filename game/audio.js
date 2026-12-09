@@ -559,6 +559,34 @@
       playTone(523.25, 0.12, 0.2, 'triangle', 0.32);
     }
 
+    function playCrack() {
+      // Crisp cookie crunch + happy sparkle chime
+      playTone(190, 0, 0.05, 'sawtooth', 0.35, 95);
+      playTone(320, 0.04, 0.05, 'square', 0.25, 140);
+      playTone(783.99, 0.09, 0.2, 'triangle', 0.42);
+      playTone(1046.5, 0.16, 0.28, 'sine', 0.45);
+    }
+
+    function playStickerSfx(stickerId) {
+      if (stickerId === 'sticker_balloon') {
+        playTone(260, 0, 0.14, 'sine', 0.45, 560);
+        playTone(520, 0.12, 0.12, 'sine', 0.36, 390);
+      } else if (stickerId === 'sticker_flamingo') {
+        playTone(680, 0, 0.11, 'triangle', 0.38, 920);
+        playTone(880, 0.11, 0.14, 'triangle', 0.36, 620);
+      } else if (stickerId === 'sticker_gnome') {
+        playTone(523.25, 0, 0.09, 'triangle', 0.38);
+        playTone(659.25, 0.08, 0.09, 'triangle', 0.38);
+        playTone(783.99, 0.16, 0.14, 'triangle', 0.4);
+      } else if (stickerId === 'sticker_garland') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          playTone(f, idx * 0.055, 0.22, 'sine', 0.32);
+        });
+      } else {
+        playPop(3);
+      }
+    }
+
     function getDebugState() {
       return {
         bgmEnabled,
@@ -591,6 +619,8 @@
       playFanfare,
       playKiss,
       playGentleHint,
+      playCrack,
+      playStickerSfx,
       getDebugState,
     };
   }

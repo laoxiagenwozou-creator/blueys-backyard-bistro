@@ -73,6 +73,17 @@ CLIPS = [
     ("ing_bacon", CHILD_VOICE, "bacon", "-6%"),
     ("ing_bacon_strips", CHILD_VOICE, "bacon strips", "-6%"),
     ("ing_baked_beans", CHILD_VOICE, "baked beans", "-6%"),
+    # Takeaway Shop ingredients (S01E14)
+    ("ing_spring_roll", CHILD_VOICE, "spring roll", "-6%"),
+    ("ing_spring_rolls", CHILD_VOICE, "spring rolls", "-6%"),
+    ("ing_noodles", CHILD_VOICE, "noodles", "-6%"),
+    ("ing_dumpling", CHILD_VOICE, "dumpling", "-6%"),
+    ("ing_dumplings", CHILD_VOICE, "dumplings", "-6%"),
+    ("ing_rice", CHILD_VOICE, "rice", "-6%"),
+    ("ing_rice_bowls", CHILD_VOICE, "rice bowls", "-6%"),
+    ("ing_fortune_cookie", CHILD_VOICE, "fortune cookie", "-6%"),
+    ("ing_fortune_cookies", CHILD_VOICE, "fortune cookies", "-6%"),
+    ("takeaway_prefix", CHILD_VOICE, "Takeaway!", "-4%"),
     # Child gameplay phrases
     ("child_pavlova_with", CHILD_VOICE, "Pavlova with", "-6%"),
     ("child_edamame_order", CHILD_VOICE, "Ooh! Edamame beans, please!", "-5%"),
@@ -95,10 +106,20 @@ CLIPS = [
     # Mum Chilli (Australian English) warm lines
     ("mum_lovely", MUM_VOICE, "Oh, lovely! Thank you, sweetie!", "-3%"),
     ("mum_may_i_have", MUM_VOICE, "May I have the special, please?", "-4%"),
+    ("mum_may_i_have_prefix", MUM_VOICE, "May I have", "-4%"),
     ("mum_thank_you", MUM_VOICE, "Thank you so much!", "-3%"),
     ("mum_yummy", MUM_VOICE, "Mmm, delicious!", "-2%"),
     ("mum_smoochy_kiss", MUM_VOICE, "Aw, smoochy kiss!", "-2%"),
     ("mum_almost", MUM_VOICE, "Almost there, darling!", "-4%"),
+    # Takeaway Fortune Cookie parent-child prompts
+    ("fc_kangaroo", CHILD_VOICE, "Jump like a kangaroo!", "-3%"),
+    ("fc_hug_dad", CHILD_VOICE, "Give Dad a big hug!", "-3%"),
+    ("fc_dinosaur", CHILD_VOICE, "Roar like a dinosaur!", "-3%"),
+    ("fc_dance", CHILD_VOICE, "Do a silly dance!", "-3%"),
+    ("fc_kiss_mum", CHILD_VOICE, "Give Mum a smoochy kiss!", "-3%"),
+    ("fc_wiggle", CHILD_VOICE, "Wiggle your tail like Bluey!", "-3%"),
+    ("fc_high_five", CHILD_VOICE, "High five everyone nearby!", "-3%"),
+    ("fc_spin", CHILD_VOICE, "Spin around like a helicopter!", "-3%"),
 ]
 
 

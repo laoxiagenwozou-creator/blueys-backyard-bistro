@@ -34,6 +34,9 @@
       voiceProfile: 'child',
       primaryColor: '#5B9BD5',
       secondaryColor: '#2E5B9A',
+      catchphraseEn: "Hi! I'm Bluey! Wackadoo!",
+      catchphraseZh: '嗨！我是布鲁伊！Wackadoo！',
+      catchphraseVoiceKeys: ['child_wackadoo'],
     },
     bingo: {
       id: 'bingo',
@@ -42,6 +45,9 @@
       voiceProfile: 'child',
       primaryColor: '#F4A261',
       secondaryColor: '#D97236',
+      catchphraseEn: "Hi! I'm Bingo! Hooray!",
+      catchphraseZh: '嗨！我是宾果！Hooray！',
+      catchphraseVoiceKeys: ['child_hooray'],
     },
     bandit: {
       id: 'bandit',
@@ -50,6 +56,9 @@
       voiceProfile: 'dad',
       primaryColor: '#4E7BB5',
       secondaryColor: '#29466E',
+      catchphraseEn: 'Bonjour! Oh, biscuits!',
+      catchphraseZh: 'Bonjour！搞笑爸爸驾到！',
+      catchphraseVoiceKeys: ['dad_bonjour'],
     },
     chilli: {
       id: 'chilli',
@@ -58,6 +67,9 @@
       voiceProfile: 'mum',
       primaryColor: '#E38B4F',
       secondaryColor: '#B85C28',
+      catchphraseEn: 'Oh, lovely! Thank you, sweetie!',
+      catchphraseZh: '真棒！谢谢你宝贝！',
+      catchphraseVoiceKeys: ['mum_lovely'],
     },
   };
 
@@ -228,6 +240,61 @@
       voicePluralKey: 'ing_baked_beans',
       category: 'special',
     },
+    spring_roll: {
+      id: 'spring_roll',
+      name: 'spring roll',
+      plural: 'spring rolls',
+      labelZh: '春卷',
+      color: 'golden',
+      hex: '#E5A24B',
+      voiceKey: 'ing_spring_roll',
+      voicePluralKey: 'ing_spring_rolls',
+      category: 'takeaway',
+    },
+    noodles: {
+      id: 'noodles',
+      name: 'noodle',
+      plural: 'noodles',
+      labelZh: '面条',
+      color: 'yellow',
+      hex: '#F4C95D',
+      voiceKey: 'ing_noodles',
+      voicePluralKey: 'ing_noodles',
+      category: 'takeaway',
+    },
+    dumpling: {
+      id: 'dumpling',
+      name: 'dumpling',
+      plural: 'dumplings',
+      labelZh: '饺子',
+      color: 'cream',
+      hex: '#F7E3BA',
+      voiceKey: 'ing_dumpling',
+      voicePluralKey: 'ing_dumplings',
+      category: 'takeaway',
+    },
+    rice: {
+      id: 'rice',
+      name: 'rice',
+      plural: 'rice bowls',
+      labelZh: '米饭',
+      color: 'white',
+      hex: '#FFFDF5',
+      voiceKey: 'ing_rice',
+      voicePluralKey: 'ing_rice_bowls',
+      category: 'takeaway',
+    },
+    fortune_cookie: {
+      id: 'fortune_cookie',
+      name: 'fortune cookie',
+      plural: 'fortune cookies',
+      labelZh: '幸运饼干',
+      color: 'golden',
+      hex: '#F0B65B',
+      voiceKey: 'ing_fortune_cookie',
+      voicePluralKey: 'ing_fortune_cookies',
+      category: 'takeaway',
+    },
   };
 
   const SCENES = {
@@ -292,9 +359,87 @@
       celebrationPhrase: 'Smoochy Kiss! Wackadoo!',
       celebrationVoiceKeys: ['dad_smoochy_kiss', 'mum_lovely', 'child_wackadoo'],
     },
+    takeaway: {
+      id: 'takeaway',
+      orderIndex: 3,
+      titleZh: '中餐外卖店',
+      titleEn: 'Takeaway Shop',
+      episode: 'S01E14 Takeaway',
+      subtitleZh: '外卖打包 + 幸运饼干彩蛋',
+      chef: 'bluey',
+      customers: ['bandit', 'bingo'],
+      dishName: 'Takeaway Box',
+      vessel: 'takeaway_box',
+      accent: '#E05A5A',
+      ingredients: ['spring_roll', 'noodles', 'dumpling', 'rice', 'fortune_cookie'],
+      rewardBase: 4,
+      requiresPhoneRing: false,
+      hasFortuneCookieEgg: true,
+      celebrationPhrase: 'Yummy takeaway! Open your fortune cookie!',
+      celebrationVoiceKeys: ['dad_yummy', 'child_wackadoo'],
+    },
   };
 
-  const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy];
+  const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy, SCENES.takeaway];
+
+  const FORTUNE_COOKIES = [
+    {
+      id: 'fc_1',
+      en: 'Jump like a kangaroo!',
+      zh: '像袋鼠一样原地跳三下！',
+      emoji: '🦘',
+      voiceKey: 'fc_kangaroo',
+    },
+    {
+      id: 'fc_2',
+      en: 'Give Dad a big hug!',
+      zh: '给爸爸一个大大的拥抱！',
+      emoji: '🤗',
+      voiceKey: 'fc_hug_dad',
+    },
+    {
+      id: 'fc_3',
+      en: 'Roar like a dinosaur!',
+      zh: '像大恐龙一样嗷呜大叫！',
+      emoji: '🦖',
+      voiceKey: 'fc_dinosaur',
+    },
+    {
+      id: 'fc_4',
+      en: 'Do a silly dance!',
+      zh: '跳一段搞笑扭扭舞！',
+      emoji: '💃',
+      voiceKey: 'fc_dance',
+    },
+    {
+      id: 'fc_5',
+      en: 'Give Mum a smoochy kiss!',
+      zh: '给妈妈一个甜蜜亲亲！',
+      emoji: '💋',
+      voiceKey: 'fc_kiss_mum',
+    },
+    {
+      id: 'fc_6',
+      en: 'Wiggle your tail like Bluey!',
+      zh: '像布鲁伊一样摇摇小尾巴！',
+      emoji: '🐾',
+      voiceKey: 'fc_wiggle',
+    },
+    {
+      id: 'fc_7',
+      en: 'High five everyone nearby!',
+      zh: '和身边的人击掌 High Five！',
+      emoji: '🙌',
+      voiceKey: 'fc_high_five',
+    },
+    {
+      id: 'fc_8',
+      en: 'Spin around like a helicopter!',
+      zh: '像小直升机一样转个圈！',
+      emoji: '🚁',
+      voiceKey: 'fc_spin',
+    },
+  ];
 
   const MODES = {
     l1: {
@@ -474,6 +619,7 @@
     MODES,
     UNLOCKABLES,
     FREE_PLAY_REACTIONS,
+    FORTUNE_COOKIES,
     getScene,
     getIngredient,
     getSceneIngredients,

@@ -23,6 +23,12 @@
             </div>
             <div class="top-actions">
               <button class="pill-btn mode-pill" id="modeBadgeBtn" type="button" title="当前学习档位（长按家长按钮切换）"></button>
+              <button class="icon-btn book-btn" id="pictureBookBtn" type="button" aria-label="Menu Picture Book" title="我的美食点读册">
+                <svg viewBox="0 0 28 28" width="22" height="22">
+                  <path d="M4 7c0-1.1.9-2 2-2h6c1.5 0 2 .9 2 2v16c0-1.1-.9-2-2-2H6c-1.1 0-2-.9-2-2V7z" fill="currentColor" opacity="0.9"/>
+                  <path d="M24 7c0-1.1-.9-2-2-2h-6c-1.5 0-2 .9-2 2v16c0-1.1.9-2 2-2h6c1.1 0 2-.9 2-2V7z" fill="currentColor" opacity="0.72"/>
+                </svg>
+              </button>
               <button class="pill-btn coin-jar-btn" id="coinJarBtn" type="button" aria-label="Dollarbucks Shop">
                 <span class="coin-icon">${scenes.renderDollarbuckSvg()}</span>
                 <span class="coin-count" id="coinCount">0</span>
@@ -106,6 +112,27 @@
             </div>
           </div>
 
+          <!-- Menu Picture Book Modal ("我的美食点读册") -->
+          <div class="modal-backdrop" id="pictureBookModal" hidden>
+            <div class="modal-card book-card" role="dialog" aria-modal="true" aria-label="Menu Picture Book">
+              <div class="modal-header">
+                <div class="modal-title-group">
+                  <h2>我的美食点读册 · Picture Book</h2>
+                  <span class="modal-sub">点任意角色或美食卡片，随时听英语磨耳朵！</span>
+                </div>
+                <button class="close-btn" id="closeBookBtn" type="button" aria-label="Close">✕</button>
+              </div>
+              <div class="book-body" id="pictureBookBody"></div>
+            </div>
+          </div>
+
+          <!-- Takeaway Fortune Cookie Parent-Child Easter Egg Modal -->
+          <div class="modal-backdrop" id="fortuneModal" hidden>
+            <div class="modal-card fortune-card" role="dialog" aria-modal="true" aria-label="Fortune Cookie">
+              <div class="fortune-content" id="fortuneContent"></div>
+            </div>
+          </div>
+
           <!-- Parent Panel Modal -->
           <div class="modal-backdrop" id="parentModal" hidden>
             <div class="modal-card parent-card" role="dialog" aria-modal="true" aria-label="Parent Panel">
@@ -167,25 +194,46 @@
 
     function bindStaticEvents() {
       const bgmBtn = container.querySelector('#bgmBtn');
+      const bookBtn = container.querySelector('#pictureBookBtn');
       const coinJarBtn = container.querySelector('#coinJarBtn');
       const closeShopBtn = container.querySelector('#closeShopBtn');
+      const closeBookBtn = container.querySelector('#closeBookBtn');
       const closeParentBtn = container.querySelector('#closeParentBtn');
       const serveBellBtn = container.querySelector('#serveBellBtn');
       const toyPhoneBtn = container.querySelector('#toyPhoneBtn');
       const chefSlot = container.querySelector('#chefSlot');
       const customerSlot = container.querySelector('#customerSlot');
       const parentBtn = container.querySelector('#parentBtn');
+      const sceneBgLayer = container.querySelector('#sceneBgLayer');
 
       bgmBtn.addEventListener('click', () => cb.onToggleBgm && cb.onToggleBgm());
+      bookBtn.addEventListener('click', () => cb.onOpenPictureBook && cb.onOpenPictureBook());
       coinJarBtn.addEventListener('click', () => cb.onOpenShop && cb.onOpenShop());
       closeShopBtn.addEventListener('click', () => hideModal('#shopModal'));
+      closeBookBtn.addEventListener('click', () => hideModal('#pictureBookModal'));
       closeParentBtn.addEventListener('click', () => hideModal('#parentModal'));
 
       container.querySelector('#shopModal').addEventListener('click', (e) => {
         if (e.target.id === 'shopModal') hideModal('#shopModal');
       });
+      container.querySelector('#pictureBookModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pictureBookModal') hideModal('#pictureBookModal');
+      });
       container.querySelector('#parentModal').addEventListener('click', (e) => {
         if (e.target.id === 'parentModal') hideModal('#parentModal');
+      });
+
+      // Delegated click handler for interactive unlocked background stickers
+      sceneBgLayer.addEventListener('click', (e) => {
+        const target = e.target.closest && e.target.closest('.interactive-sticker');
+        if (!target) return;
+        const stickerId = target.getAttribute('data-sticker');
+        if (!stickerId) return;
+        target.classList.remove('sticker-boing');
+        void target.getBoundingClientRect();
+        target.classList.add('sticker-boing');
+        spawnStickerSparkles(e.clientX, e.clientY, stickerId);
+        cb.onTapSticker && cb.onTapSticker(stickerId);
       });
 
       serveBellBtn.addEventListener('click', () => {
@@ -332,7 +380,13 @@
 
       // 4. Characters
       const chefSlot = container.querySelector('#chefSlot');
-      const chefHat = scene.id === 'pavlova' && profile.equippedHat === 'hat_classic' ? 'hat_french' : profile.equippedHat;
+      const hasBanditArt = Boolean(root.ART_DATA && root.ART_DATA.char_bandit_happy);
+      const chefHat =
+        scene.id === 'pavlova' && profile.equippedHat === 'hat_classic'
+          ? hasBanditArt
+            ? ''
+            : 'hat_french'
+          : profile.equippedHat;
       chefSlot.innerHTML = `
         <div class="char-wrap">${scenes.renderCharacterSvg(scene.chef, {
           mood: chefMood || 'expectant',
@@ -457,13 +511,20 @@
           </div>`;
       }
 
+      const speakerTag =
+        scene.id === 'fancy' && order.speakerId && !feedback
+          ? `<span class="speaker-pill ${order.voiceProfile === 'mum' ? 'is-mum' : 'is-dad'}">${
+              order.voiceProfile === 'mum' ? 'Chilli' : 'Bandit'
+            }</span>`
+          : '';
+
       const feedbackHtml = feedback
         ? `<div class="feedback-line ${feedback.type || ''}">
              <strong>${feedback.en || ''}</strong>
              ${feedback.equation ? `<span class="eq-pill">${feedback.equation}</span>` : ''}
              ${feedback.zh ? `<span class="fb-zh">${feedback.zh}</span>` : ''}
            </div>`
-        : `<div class="order-english-line">${order.speech ? order.speech.text : ''}</div>`;
+        : `<div class="order-english-line">${speakerTag}${order.speech ? order.speech.text : ''}</div>`;
 
       const frenchBtn =
         scene.id === 'pavlova'
@@ -786,6 +847,139 @@
       showModal('#parentModal');
     }
 
+    function spawnStickerSparkles(clientX, clientY, stickerId) {
+      const fxLayer = container.querySelector('#fxLayer');
+      if (!fxLayer) return;
+      const stageRect = fxLayer.getBoundingClientRect();
+      const x = clientX ? clientX - stageRect.left : stageRect.width * 0.5;
+      const y = clientY ? clientY - stageRect.top : stageRect.height * 0.25;
+      const icons =
+        stickerId === 'sticker_garland'
+          ? ['✨', '⭐', '🌟', '💛', '✨', '⭐']
+          : stickerId === 'sticker_balloon'
+            ? ['🎈', '✨', '⭐', '💫']
+            : ['✨', '⭐', '💖', '🌟'];
+      icons.forEach((icon, i) => {
+        const el = document.createElement('div');
+        el.className = 'fx-sparkle';
+        el.textContent = icon;
+        el.style.left = `${Math.max(16, Math.min(stageRect.width - 36, x + (i - 2) * 26))}px`;
+        el.style.top = `${Math.max(16, Math.min(stageRect.height - 36, y + (i % 2 === 0 ? -12 : 12)))}px`;
+        el.style.animationDelay = `${i * 55}ms`;
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      });
+    }
+
+    function openPictureBook() {
+      const body = container.querySelector('#pictureBookBody');
+      if (!body) return;
+
+      const charsHtml = Object.values(catalog.CHARACTERS)
+        .map(
+          (ch) => `
+          <button class="book-item-card book-char-card" data-book-char="${ch.id}" type="button">
+            <div class="book-char-thumb">${scenes.renderCharacterSvg(ch.id, { mood: 'happy' })}</div>
+            <div class="book-item-en">${ch.name}</div>
+            <div class="book-item-zh">${ch.nameZh}</div>
+          </button>`
+        )
+        .join('');
+
+      const scenesHtml = catalog.SCENE_LIST.map((sc) => {
+        const ings = catalog.getSceneIngredients(sc.id);
+        return `
+          <div class="book-section">
+            <h3 style="--sec-accent:${sc.accent}">${sc.titleZh} · ${sc.titleEn}</h3>
+            <div class="book-grid">
+              ${ings
+                .map(
+                  (ing) => `
+                <button class="book-item-card" data-book-ing="${ing.id}" type="button">
+                  <div class="book-ing-thumb">${scenes.renderIngredientSvg(ing.id, 'book-ing')}</div>
+                  <div class="book-item-en">${ing.name}</div>
+                  <div class="book-item-zh">${ing.labelZh}</div>
+                </button>`
+                )
+                .join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="book-section">
+          <h3>Heeler 家族好朋友 · Meet the Heelers</h3>
+          <div class="book-grid book-char-grid">${charsHtml}</div>
+        </div>
+        ${scenesHtml}
+      `;
+
+      body.querySelectorAll('[data-book-char]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.remove('card-bounce');
+          void btn.offsetWidth;
+          btn.classList.add('card-bounce');
+          cb.onSpeakBookCharacter && cb.onSpeakBookCharacter(btn.dataset.bookChar);
+        });
+      });
+
+      body.querySelectorAll('[data-book-ing]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.remove('card-bounce');
+          void btn.offsetWidth;
+          btn.classList.add('card-bounce');
+          cb.onSpeakBookIngredient && cb.onSpeakBookIngredient(btn.dataset.bookIng);
+        });
+      });
+
+      showModal('#pictureBookModal');
+    }
+
+    function openFortuneCookie(cookie, cracked) {
+      const box = container.querySelector('#fortuneContent');
+      if (!box || !cookie) return;
+      if (!cracked) {
+        box.innerHTML = `
+          <div class="fortune-title">🥠 外卖幸运饼干来啦！</div>
+          <div class="fortune-sub">点一下咔嚓掰开，看看今天的小任务！</div>
+          <button class="fortune-crack-btn" id="crackCookieBtn" type="button" aria-label="Crack Fortune Cookie">
+            ${scenes.renderFortuneCookieSvg(false)}
+            <span class="crack-cta">点一下咔嚓掰开！</span>
+          </button>
+          <button class="action-btn secondary" id="skipFortuneBtn" type="button">直接下一单</button>
+        `;
+        box.querySelector('#crackCookieBtn').addEventListener('click', () => {
+          cb.onCrackFortuneCookie && cb.onCrackFortuneCookie(cookie);
+        });
+        box.querySelector('#skipFortuneBtn').addEventListener('click', () => {
+          hideModal('#fortuneModal');
+          cb.onContinueAfterFortune && cb.onContinueAfterFortune();
+        });
+      } else {
+        box.innerHTML = `
+          <div class="fortune-title">✨ 咔嚓！幸运纸条！</div>
+          <div class="fortune-art-cracked">${scenes.renderFortuneCookieSvg(true)}</div>
+          <div class="fortune-slip">
+            <div class="fortune-emoji">${cookie.emoji}</div>
+            <div class="fortune-en">${cookie.en}</div>
+            <div class="fortune-zh">${cookie.zh}</div>
+          </div>
+          <div class="fortune-actions">
+            <button class="action-btn secondary" id="replayFortuneBtn" type="button">🔊 再听一遍</button>
+            <button class="action-btn primary" id="continueFortuneBtn" type="button">完成啦！继续下一单 →</button>
+          </div>
+        `;
+        box.querySelector('#replayFortuneBtn').addEventListener('click', () => {
+          cb.onReplayFortuneCookie && cb.onReplayFortuneCookie(cookie);
+        });
+        box.querySelector('#continueFortuneBtn').addEventListener('click', () => {
+          hideModal('#fortuneModal');
+          cb.onContinueAfterFortune && cb.onContinueAfterFortune();
+        });
+      }
+      showModal('#fortuneModal');
+    }
+
     buildShell();
 
     return {
@@ -793,8 +987,12 @@
       showCountToast,
       playCelebrationFx,
       openShop,
+      openPictureBook,
+      openFortuneCookie,
       openParentPanel,
       hideShop: () => hideModal('#shopModal'),
+      hidePictureBook: () => hideModal('#pictureBookModal'),
+      hideFortune: () => hideModal('#fortuneModal'),
       hideParent: () => hideModal('#parentModal'),
     };
   }

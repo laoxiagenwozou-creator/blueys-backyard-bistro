@@ -73,10 +73,21 @@ body {
   flex-shrink: 0;
 }
 
+.brand-and-scenes {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .scene-tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.scene-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .scene-tab {
@@ -84,11 +95,12 @@ body {
   border-radius: 18px;
   background: #FFFDF7;
   color: var(--ink);
-  padding: 6px 14px;
+  padding: 5px 11px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   cursor: pointer;
+  flex-shrink: 0;
   box-shadow: 0 4px 0 rgba(74, 55, 40, 0.2);
   transition: transform 0.14s ease, background 0.14s ease;
 }
@@ -199,6 +211,11 @@ body {
   opacity: 0.72;
 }
 
+.book-btn {
+  background: #EAF4FD;
+  color: var(--bluey-dark);
+}
+
 .parent-btn {
   background: #FFF2E0;
 }
@@ -277,6 +294,44 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  z-index: 4;
+}
+
+.interactive-sticker {
+  pointer-events: auto;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: filter 0.14s ease;
+}
+
+.interactive-sticker:hover {
+  filter: drop-shadow(0 0 8px rgba(247, 201, 72, 0.9));
+}
+
+.interactive-sticker.sticker-boing {
+  animation: stickerBoing 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.speaker-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  margin-right: 6px;
+  border: 2px solid var(--ink);
+  vertical-align: middle;
+}
+
+.speaker-pill.is-dad {
+  background: #DCEEFF;
+  color: #264368;
+}
+
+.speaker-pill.is-mum {
+  background: #FFE5D1;
+  color: #9A481E;
 }
 
 .bistro-char-wrap {
@@ -1266,6 +1321,178 @@ body {
   color: #C94662;
 }
 
+/* ---- Menu Picture Book Modal ---- */
+.book-card {
+  width: min(820px, 95vw);
+}
+
+.book-body {
+  padding: 14px 20px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.book-section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  border-left: 5px solid var(--sec-accent, var(--bluey));
+  padding-left: 10px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.book-char-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.book-item-card {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #FFFDF7;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(74, 55, 40, 0.16);
+}
+
+.book-item-card:active {
+  transform: scale(0.95);
+}
+
+.book-ing-thumb .ing-svg {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.book-char-thumb {
+  width: 72px;
+  height: 82px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.book-char-thumb .bluey-char,
+.book-char-thumb .bluey-char-img {
+  max-height: 80px;
+  width: auto;
+}
+
+.book-item-en {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  text-transform: capitalize;
+  text-align: center;
+}
+
+.book-item-zh {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* ---- Takeaway Fortune Cookie Modal ---- */
+.fortune-card {
+  width: min(480px, 92vw);
+  text-align: center;
+}
+
+.fortune-content {
+  padding: 24px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fortune-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #D44765;
+}
+
+.fortune-sub {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.fortune-crack-btn {
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF2CC 100%);
+  padding: 16px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(74, 55, 40, 0.2);
+  animation: gentleBellPulse 1.5s ease-in-out infinite;
+}
+
+.fortune-cookie-svg {
+  width: 150px;
+  height: 112px;
+}
+
+.crack-cta {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.fortune-slip {
+  width: 100%;
+  background: #FFFDF7;
+  border: 3px dashed #E05A5A;
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: popInSlip 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fortune-emoji {
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.fortune-en {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.fortune-zh {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.fortune-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+
 /* ---- Animations ---- */
 .char-idle {
   animation: charBreath 3.2s ease-in-out infinite;
@@ -1392,6 +1619,18 @@ body {
   50% { transform: scale(1.25); }
 }
 
+@keyframes stickerBoing {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.26) rotate(-8deg); }
+  65% { transform: scale(0.92) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes popInSlip {
+  0% { transform: scale(0.75) translateY(14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
 /* iPad & Small Landscape adjustments */
 @media (max-height: 680px) {
   .top-bar { padding: 5px 12px; }
@@ -1461,6 +1700,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceProfile: 'child',
       primaryColor: '#5B9BD5',
       secondaryColor: '#2E5B9A',
+      catchphraseEn: "Hi! I'm Bluey! Wackadoo!",
+      catchphraseZh: '嗨！我是布鲁伊！Wackadoo！',
+      catchphraseVoiceKeys: ['child_wackadoo'],
     },
     bingo: {
       id: 'bingo',
@@ -1469,6 +1711,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceProfile: 'child',
       primaryColor: '#F4A261',
       secondaryColor: '#D97236',
+      catchphraseEn: "Hi! I'm Bingo! Hooray!",
+      catchphraseZh: '嗨！我是宾果！Hooray！',
+      catchphraseVoiceKeys: ['child_hooray'],
     },
     bandit: {
       id: 'bandit',
@@ -1477,6 +1722,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceProfile: 'dad',
       primaryColor: '#4E7BB5',
       secondaryColor: '#29466E',
+      catchphraseEn: 'Bonjour! Oh, biscuits!',
+      catchphraseZh: 'Bonjour！搞笑爸爸驾到！',
+      catchphraseVoiceKeys: ['dad_bonjour'],
     },
     chilli: {
       id: 'chilli',
@@ -1485,6 +1733,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceProfile: 'mum',
       primaryColor: '#E38B4F',
       secondaryColor: '#B85C28',
+      catchphraseEn: 'Oh, lovely! Thank you, sweetie!',
+      catchphraseZh: '真棒！谢谢你宝贝！',
+      catchphraseVoiceKeys: ['mum_lovely'],
     },
   };
 
@@ -1655,6 +1906,61 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voicePluralKey: 'ing_baked_beans',
       category: 'special',
     },
+    spring_roll: {
+      id: 'spring_roll',
+      name: 'spring roll',
+      plural: 'spring rolls',
+      labelZh: '春卷',
+      color: 'golden',
+      hex: '#E5A24B',
+      voiceKey: 'ing_spring_roll',
+      voicePluralKey: 'ing_spring_rolls',
+      category: 'takeaway',
+    },
+    noodles: {
+      id: 'noodles',
+      name: 'noodle',
+      plural: 'noodles',
+      labelZh: '面条',
+      color: 'yellow',
+      hex: '#F4C95D',
+      voiceKey: 'ing_noodles',
+      voicePluralKey: 'ing_noodles',
+      category: 'takeaway',
+    },
+    dumpling: {
+      id: 'dumpling',
+      name: 'dumpling',
+      plural: 'dumplings',
+      labelZh: '饺子',
+      color: 'cream',
+      hex: '#F7E3BA',
+      voiceKey: 'ing_dumpling',
+      voicePluralKey: 'ing_dumplings',
+      category: 'takeaway',
+    },
+    rice: {
+      id: 'rice',
+      name: 'rice',
+      plural: 'rice bowls',
+      labelZh: '米饭',
+      color: 'white',
+      hex: '#FFFDF5',
+      voiceKey: 'ing_rice',
+      voicePluralKey: 'ing_rice_bowls',
+      category: 'takeaway',
+    },
+    fortune_cookie: {
+      id: 'fortune_cookie',
+      name: 'fortune cookie',
+      plural: 'fortune cookies',
+      labelZh: '幸运饼干',
+      color: 'golden',
+      hex: '#F0B65B',
+      voiceKey: 'ing_fortune_cookie',
+      voicePluralKey: 'ing_fortune_cookies',
+      category: 'takeaway',
+    },
   };
 
   const SCENES = {
@@ -1719,9 +2025,87 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       celebrationPhrase: 'Smoochy Kiss! Wackadoo!',
       celebrationVoiceKeys: ['dad_smoochy_kiss', 'mum_lovely', 'child_wackadoo'],
     },
+    takeaway: {
+      id: 'takeaway',
+      orderIndex: 3,
+      titleZh: '中餐外卖店',
+      titleEn: 'Takeaway Shop',
+      episode: 'S01E14 Takeaway',
+      subtitleZh: '外卖打包 + 幸运饼干彩蛋',
+      chef: 'bluey',
+      customers: ['bandit', 'bingo'],
+      dishName: 'Takeaway Box',
+      vessel: 'takeaway_box',
+      accent: '#E05A5A',
+      ingredients: ['spring_roll', 'noodles', 'dumpling', 'rice', 'fortune_cookie'],
+      rewardBase: 4,
+      requiresPhoneRing: false,
+      hasFortuneCookieEgg: true,
+      celebrationPhrase: 'Yummy takeaway! Open your fortune cookie!',
+      celebrationVoiceKeys: ['dad_yummy', 'child_wackadoo'],
+    },
   };
 
-  const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy];
+  const SCENE_LIST = [SCENES.bbq, SCENES.pavlova, SCENES.fancy, SCENES.takeaway];
+
+  const FORTUNE_COOKIES = [
+    {
+      id: 'fc_1',
+      en: 'Jump like a kangaroo!',
+      zh: '像袋鼠一样原地跳三下！',
+      emoji: '🦘',
+      voiceKey: 'fc_kangaroo',
+    },
+    {
+      id: 'fc_2',
+      en: 'Give Dad a big hug!',
+      zh: '给爸爸一个大大的拥抱！',
+      emoji: '🤗',
+      voiceKey: 'fc_hug_dad',
+    },
+    {
+      id: 'fc_3',
+      en: 'Roar like a dinosaur!',
+      zh: '像大恐龙一样嗷呜大叫！',
+      emoji: '🦖',
+      voiceKey: 'fc_dinosaur',
+    },
+    {
+      id: 'fc_4',
+      en: 'Do a silly dance!',
+      zh: '跳一段搞笑扭扭舞！',
+      emoji: '💃',
+      voiceKey: 'fc_dance',
+    },
+    {
+      id: 'fc_5',
+      en: 'Give Mum a smoochy kiss!',
+      zh: '给妈妈一个甜蜜亲亲！',
+      emoji: '💋',
+      voiceKey: 'fc_kiss_mum',
+    },
+    {
+      id: 'fc_6',
+      en: 'Wiggle your tail like Bluey!',
+      zh: '像布鲁伊一样摇摇小尾巴！',
+      emoji: '🐾',
+      voiceKey: 'fc_wiggle',
+    },
+    {
+      id: 'fc_7',
+      en: 'High five everyone nearby!',
+      zh: '和身边的人击掌 High Five！',
+      emoji: '🙌',
+      voiceKey: 'fc_high_five',
+    },
+    {
+      id: 'fc_8',
+      en: 'Spin around like a helicopter!',
+      zh: '像小直升机一样转个圈！',
+      emoji: '🚁',
+      voiceKey: 'fc_spin',
+    },
+  ];
 
   const MODES = {
     l1: {
@@ -1901,6 +2285,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     MODES,
     UNLOCKABLES,
     FREE_PLAY_REACTIONS,
+    FORTUNE_COOKIES,
     getScene,
     getIngredient,
     getSceneIngredients,
@@ -1980,7 +2365,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     if (!validModes.includes(raw.mode)) {
       return { ok: false, error: `Invalid mode: ${raw.mode}` };
     }
-    const validScenes = ['bbq', 'pavlova', 'fancy'];
+    const validScenes = ['bbq', 'pavlova', 'fancy', 'takeaway'];
     if (!validScenes.includes(raw.activeScene)) {
       return { ok: false, error: `Invalid activeScene: ${raw.activeScene}` };
     }
@@ -2142,7 +2527,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     }
 
     function setActiveScene(sceneId) {
-      if (!['bbq', 'pavlova', 'fancy'].includes(sceneId)) return false;
+      if (!['bbq', 'pavlova', 'fancy', 'takeaway'].includes(sceneId)) return false;
       state.activeScene = sceneId;
       ensureToday(state);
       if (!state.daily.scenesPlayed.includes(sceneId)) {
@@ -2430,10 +2815,13 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceClips.push('child_edamame_order');
     } else if (sceneId === 'fancy') {
       text = `May I have ${listText}, please?`;
-      voiceClips.push('polite_may_i_have');
+      voiceClips.push(opts.speakerProfile === 'mum' ? 'mum_may_i_have_prefix' : 'polite_may_i_have');
     } else if (sceneId === 'pavlova') {
       text = `Pavlova with ${listText}, please!`;
       voiceClips.push('child_pavlova_with');
+    } else if (sceneId === 'takeaway') {
+      text = `Takeaway! ${capitalize(listText)}, please!`;
+      voiceClips.push('takeaway_prefix');
     } else {
       text = `${capitalize(listText)}, please!`;
     }
@@ -2468,6 +2856,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       words.push('please', 'thank you');
     } else if (sceneId === 'pavlova') {
       words.push('pavlova', 'bonjour');
+    } else if (sceneId === 'takeaway') {
+      words.push('takeaway', 'please');
     }
 
     return { text, voiceClips: cleanVoiceClips(voiceClips), words: Array.from(new Set(words)) };
@@ -2595,17 +2985,31 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     const customerPool = scene.customers || ['bluey'];
     const customer = customerPool[randInt(0, customerPool.length - 1, rng)];
 
+    // In Fancy Restaurant, alternate speaker between Bandit (dad) and Chilli (mum)
+    let speakerId = customer;
+    let voiceProfile = 'child';
+    if (customer === 'bandit_chilli') {
+      const turnIdx = typeof opts.fancyTurnIndex === 'number' ? opts.fancyTurnIndex : 0;
+      const isMum = turnIdx % 2 === 1;
+      speakerId = isMum ? 'chilli' : 'bandit';
+      voiceProfile = isMum ? 'mum' : 'dad';
+    } else if (catalog.CHARACTERS[customer]) {
+      voiceProfile = catalog.CHARACTERS[customer].voiceProfile || 'child';
+    }
+
     return {
       id: `ord_${Date.now()}_${Math.floor(rng() * 10000)}`,
       sceneId: scene.id,
       modeId: mode.id,
       customer,
+      speakerId,
+      voiceProfile,
       items: bestItems,
       totalCount,
       signature: bestSig,
       isEdamameEasterEgg: false,
       showAdditionHint: scene.id === 'pavlova' && bestItems.length === 2 && totalCount <= 5,
-      speech: buildOrderSpeech(scene.id, bestItems, {}),
+      speech: buildOrderSpeech(scene.id, bestItems, { speakerProfile: voiceProfile }),
       wrongServeCount: 0,
       hintIngredientIds: [],
       hintRemoveIds: [],
@@ -2660,7 +3064,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         customerMood: reaction.mood,
         messageEn: reaction.text,
         messageZh: reaction.zh,
-        voiceClips: reaction.voiceKeys,
+        voiceClips: cleanVoiceClips(reaction.voiceKeys),
         dollarbucks: Math.min(3, 1 + Math.floor(totalOnPlate / 3)),
         wrongServeCount: 0,
         showFrustrationHint: false,
@@ -2714,8 +3118,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             ? '爸爸妈妈来了一个 Smoochy Kiss！'
             : order.sceneId === 'pavlova'
               ? '太棒啦！Bonjour！超美味巴甫洛娃！'
-              : '太棒啦！彩虹沙拉大成功！',
-        voiceClips: scene.celebrationVoiceKeys,
+              : order.sceneId === 'takeaway'
+                ? '外卖打包完成！快来掰开幸运饼干吧！'
+                : '太棒啦！彩虹沙拉大成功！',
+        voiceClips: cleanVoiceClips(scene.celebrationVoiceKeys),
         dollarbucks,
         additionEquation,
         wrongServeCount: 0,
@@ -3381,6 +3787,34 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       playTone(523.25, 0.12, 0.2, 'triangle', 0.32);
     }
 
+    function playCrack() {
+      // Crisp cookie crunch + happy sparkle chime
+      playTone(190, 0, 0.05, 'sawtooth', 0.35, 95);
+      playTone(320, 0.04, 0.05, 'square', 0.25, 140);
+      playTone(783.99, 0.09, 0.2, 'triangle', 0.42);
+      playTone(1046.5, 0.16, 0.28, 'sine', 0.45);
+    }
+
+    function playStickerSfx(stickerId) {
+      if (stickerId === 'sticker_balloon') {
+        playTone(260, 0, 0.14, 'sine', 0.45, 560);
+        playTone(520, 0.12, 0.12, 'sine', 0.36, 390);
+      } else if (stickerId === 'sticker_flamingo') {
+        playTone(680, 0, 0.11, 'triangle', 0.38, 920);
+        playTone(880, 0.11, 0.14, 'triangle', 0.36, 620);
+      } else if (stickerId === 'sticker_gnome') {
+        playTone(523.25, 0, 0.09, 'triangle', 0.38);
+        playTone(659.25, 0.08, 0.09, 'triangle', 0.38);
+        playTone(783.99, 0.16, 0.14, 'triangle', 0.4);
+      } else if (stickerId === 'sticker_garland') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          playTone(f, idx * 0.055, 0.22, 'sine', 0.32);
+        });
+      } else {
+        playPop(3);
+      }
+    }
+
     function getDebugState() {
       return {
         bgmEnabled,
@@ -3413,6 +3847,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       playFanfare,
       playKiss,
       playGentleHint,
+      playCrack,
+      playStickerSfx,
       getDebugState,
     };
   }
@@ -3503,7 +3939,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       getArtDataUri(`char_${charId}_happy`);
 
     if (artUri) {
-      const showSpecialHat = hatId && (hatId === 'hat_crown' || hatId === 'hat_rainbow');
+      const showSpecialHat =
+        hatId && (hatId === 'hat_french' || hatId === 'hat_crown' || hatId === 'hat_rainbow');
       const hatBadge = showSpecialHat
         ? `<svg viewBox="-36 -44 72 56" class="bistro-hat-overlay" aria-hidden="true">${renderHatSvg(hatId)}</svg>`
         : '';
@@ -3779,6 +4216,35 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         <ellipse cx="36" cy="33" rx="6" ry="4" fill="#E8843C" stroke="#4A3728" stroke-width="2" transform="rotate(14 36 33)"/>
         <ellipse cx="30" cy="43" rx="6" ry="4" fill="#F29E4C" stroke="#4A3728" stroke-width="2" transform="rotate(6 30 43)"/>
         <ellipse cx="42" cy="41" rx="5.5" ry="3.8" fill="#E8843C" stroke="#4A3728" stroke-width="2" transform="rotate(-12 42 41)"/>`,
+      spring_roll: `
+        <g transform="rotate(-22 32 34)">
+          <rect x="12" y="23" width="40" height="20" rx="9" fill="#E5A24B" stroke="#4A3728" stroke-width="2.8"/>
+          <path d="M18,27 Q32,24 44,29" fill="none" stroke="#F8D28A" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="47" cy="33" rx="5" ry="8" fill="#F4C77B" stroke="#4A3728" stroke-width="2.2"/>
+          <circle cx="47" cy="31" r="2.2" fill="#7BC96F"/>
+          <circle cx="46" cy="35" r="2" fill="#E86F51"/>
+        </g>`,
+      noodles: `
+        <path d="M14,34 C14,48 50,48 50,34 Z" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M17,34 C19,22 45,22 47,34 Z" fill="#F7D26B" stroke="#4A3728" stroke-width="2.4"/>
+        <path d="M21,31 Q26,25 32,30 T43,29" fill="none" stroke="#D99B26" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M22,27 Q28,22 36,26" fill="none" stroke="#D99B26" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="36" y1="24" x2="54" y2="12" stroke="#8C5B32" stroke-width="3" stroke-linecap="round"/>
+        <line x1="33" y1="22" x2="48" y2="9" stroke="#8C5B32" stroke-width="3" stroke-linecap="round"/>`,
+      dumpling: `
+        <path d="M12,42 C12,24 22,17 32,17 C42,17 52,24 52,42 C52,48 44,50 32,50 C20,50 12,48 12,42 Z" fill="#FFF2D6" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M18,25 Q23,21 26,26 M28,21 Q32,17 36,21 M38,26 Q42,21 46,25" fill="none" stroke="#D9B17A" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="32" cy="40" rx="14" ry="5" fill="#F5DFB5" opacity="0.7"/>`,
+      rice: `
+        <path d="M15,34 C15,49 49,49 49,34 Z" fill="#E05A5A" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M17,34 C18,19 46,19 47,34 Z" fill="#FFFDF8" stroke="#4A3728" stroke-width="2.6"/>
+        <circle cx="26" cy="27" r="2" fill="#EFE4D2"/><circle cx="35" cy="25" r="2" fill="#EFE4D2"/>
+        <circle cx="31" cy="30" r="2" fill="#EFE4D2"/><circle cx="39" cy="30" r="2" fill="#EFE4D2"/>
+        <path d="M22,42 Q32,46 42,42" fill="none" stroke="#F7C948" stroke-width="2.6" stroke-linecap="round"/>`,
+      fortune_cookie: `
+        <path d="M13,38 C11,22 25,13 38,18 C48,22 54,32 49,43 C44,50 35,48 32,41 C28,48 15,48 13,38 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M24,25 C28,29 30,35 32,41" fill="none" stroke="#BA7A2A" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M41,37 L55,39 L53,45 L39,42 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="2"/>`,
     };
     const inner = art[id] || `<circle cx="32" cy="32" r="18" fill="#F4A261" stroke="#4A3728" stroke-width="2.6"/>`;
     return `<svg viewBox="0 0 64 64" class="${cls}" aria-hidden="true">${inner}</svg>`;
@@ -3847,7 +4313,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
   function renderStickersOverlayGroup(activeStickers) {
     const stickers = Array.isArray(activeStickers) ? activeStickers : [];
     const garlandHtml = stickers.includes('sticker_garland')
-      ? `<g transform="translate(270, 6) scale(2.1)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_garland" transform="translate(270, 6) scale(2.1)">
            <path d="M4,8 Q90,28 176,8" fill="none" stroke="#4A3728" stroke-width="2"/>
            <polygon points="24,13 38,16 30,30" fill="#F4A261" stroke="#4A3728" stroke-width="1.6"/>
            <polygon points="56,19 72,21 63,35" fill="#E86F8D" stroke="#4A3728" stroke-width="1.6"/>
@@ -3857,14 +4323,14 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
          </g>`
       : '';
     const balloonHtml = stickers.includes('sticker_balloon')
-      ? `<g class="bg-balloon-float" transform="translate(825, 42)">
+      ? `<g class="interactive-sticker bg-balloon-float" data-sticker="sticker_balloon" transform="translate(825, 42)">
            <path d="M26,48 Q22,64 29,76" fill="none" stroke="#4A3728" stroke-width="2"/>
            <ellipse cx="26" cy="24" rx="18" ry="22" fill="#E85A6B" stroke="#4A3728" stroke-width="2.4"/>
            <ellipse cx="20" cy="17" rx="4" ry="7" fill="#FFFFFF" opacity="0.4"/>
          </g>`
       : '';
     const flamingoHtml = stickers.includes('sticker_flamingo')
-      ? `<g transform="translate(76, 178) scale(0.9)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_flamingo" transform="translate(76, 178) scale(0.9)">
            <line x1="36" y1="50" x2="36" y2="75" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round"/>
            <ellipse cx="34" cy="42" rx="18" ry="12" fill="#F78FB3" stroke="#4A3728" stroke-width="2.4"/>
            <path d="M46,38 C56,30 52,12 42,14" fill="none" stroke="#F78FB3" stroke-width="7" stroke-linecap="round"/>
@@ -3873,7 +4339,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
          </g>`
       : '';
     const gnomeHtml = stickers.includes('sticker_gnome')
-      ? `<g transform="translate(840, 198) scale(0.85)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_gnome" transform="translate(840, 198) scale(0.85)">
            <path d="M18,72 L20,44 L44,44 L46,72 Z" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
            <circle cx="32" cy="39" r="12" fill="#FCE0C4" stroke="#4A3728" stroke-width="2.4"/>
            <path d="M20,42 Q32,58 44,42 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.2"/>
@@ -3888,13 +4354,80 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     const artUri = getArtDataUri(`bg_${sceneId}`);
     if (artUri) {
       const overlaySvg = stickerInner
-        ? `<svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-stickers-overlay" aria-hidden="true">${stickerInner}</svg>`
+        ? `<svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-stickers-overlay">${stickerInner}</svg>`
         : '';
       return `
         <div class="scene-bg-art-wrap">
           <img class="bistro-art scene-bg-img" src="${artUri}" alt="${sceneId} kitchen scene" draggable="false" />
           ${overlaySvg}
         </div>`;
+    }
+
+    if (sceneId === 'takeaway') {
+      const wallId = nextSvgUid('takeWall');
+      const winId = nextSvgUid('takeWin');
+      return `
+        <svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-bg-svg">
+          <defs>
+            <linearGradient id="${wallId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF5E1"/>
+              <stop offset="100%" stop-color="#F7DFC0"/>
+            </linearGradient>
+            <linearGradient id="${winId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF9E6"/>
+              <stop offset="100%" stop-color="#FFE3AA"/>
+            </linearGradient>
+          </defs>
+          <!-- Warm neighbourhood shopfront wall -->
+          <rect width="960" height="440" fill="url(#${wallId})"/>
+          <!-- Striped red & cream shop awning -->
+          <g stroke="#4A3728" stroke-width="2.6">
+            <rect x="0" y="0" width="960" height="58" fill="#E05A5A"/>
+            <rect x="80" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="240" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="400" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="560" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="720" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="880" y="0" width="80" height="58" fill="#FFF8EA"/>
+          </g>
+          <!-- Warm glowing red lanterns -->
+          <g transform="translate(152, 58)">
+            <line x1="26" y1="0" x2="26" y2="14" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="26" cy="36" rx="22" ry="20" fill="#E84A4A" stroke="#4A3728" stroke-width="2.6"/>
+            <rect x="18" y="13" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <rect x="18" y="53" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <line x1="26" y1="59" x2="26" y2="74" stroke="#F7C948" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(756, 58)">
+            <line x1="26" y1="0" x2="26" y2="14" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="26" cy="36" rx="22" ry="20" fill="#E84A4A" stroke="#4A3728" stroke-width="2.6"/>
+            <rect x="18" y="13" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <rect x="18" y="53" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <line x1="26" y1="59" x2="26" y2="74" stroke="#F7C948" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- Wooden Takeaway service window -->
+          <rect x="260" y="74" width="440" height="196" rx="14" fill="url(#${winId})" stroke="#8C5B32" stroke-width="10"/>
+          <rect x="358" y="88" width="244" height="44" rx="10" fill="#E05A5A" stroke="#4A3728" stroke-width="2.6"/>
+          <text x="480" y="116" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF8EA">TAKEAWAY SHOP</text>
+          <!-- Iconic little red plastic stools (S01E14) -->
+          <g transform="translate(72, 204)">
+            <rect x="8" y="0" width="58" height="14" rx="6" fill="#E85A5A" stroke="#4A3728" stroke-width="2.6"/>
+            <line x1="16" y1="14" x2="10" y2="66" stroke="#E85A5A" stroke-width="6" stroke-linecap="round"/>
+            <line x1="58" y1="14" x2="64" y2="66" stroke="#E85A5A" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <!-- Cute little wall water tap Easter egg (S01E14) -->
+          <g transform="translate(822, 186)">
+            <rect x="24" y="18" width="26" height="10" rx="4" fill="#9BB5CE" stroke="#4A3728" stroke-width="2.4"/>
+            <path d="M24,23 Q14,23 14,35" fill="none" stroke="#9BB5CE" stroke-width="8" stroke-linecap="round"/>
+            <path d="M24,23 Q14,23 14,35" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="38" cy="12" r="7" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.2"/>
+            <path d="M14,43 C10,50 18,50 14,43 Z" fill="#8FD3F4" stroke="#4A3728" stroke-width="1.6"/>
+          </g>
+          <!-- Warm wooden takeaway counter foreground -->
+          <rect x="0" y="274" width="960" height="166" fill="#D9A066" stroke="#4A3728" stroke-width="3"/>
+          <rect x="0" y="274" width="960" height="20" fill="#F2C894"/>
+          ${stickerInner}
+        </svg>`;
     }
 
     if (sceneId === 'pavlova') {
@@ -4050,10 +4583,30 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       bowl: 'prop_bowl',
       cake_stand: 'prop_pavlova',
       fancy_plate: 'prop_fancy_plate',
+      takeaway_box: 'prop_takeaway_box',
     };
     const artUri = getArtDataUri(vesselKeyMap[vesselType] || 'prop_bowl');
     if (artUri) {
       return `<img class="bistro-art vessel-svg vessel-art-img" src="${artUri}" alt="${vesselType}" draggable="false" />`;
+    }
+
+    if (vesselType === 'takeaway_box') {
+      return `
+        <svg viewBox="0 0 260 156" class="vessel-svg" aria-hidden="true">
+          <!-- Cute wire handle -->
+          <path d="M58,64 C66,18 194,18 202,64" fill="none" stroke="#8C9AA8" stroke-width="4" stroke-linecap="round"/>
+          <!-- Open folded flaps -->
+          <polygon points="48,60 22,38 78,44" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+          <polygon points="212,60 238,38 182,44" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Inner box opening -->
+          <ellipse cx="130" cy="60" rx="82" ry="20" fill="#EBD8BA" stroke="#4A3728" stroke-width="2.8"/>
+          <!-- Carton front body -->
+          <path d="M48,60 L66,144 L194,144 L212,60 Q130,78 48,60 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Cute red pagoda / star emblem -->
+          <path d="M104,104 L130,86 L156,104 Z" fill="#E05A5A" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="112" y="104" width="36" height="24" rx="4" fill="#E05A5A" stroke="#4A3728" stroke-width="2.4"/>
+          <circle cx="130" cy="116" r="6" fill="#F7C948"/>
+        </svg>`;
     }
 
     if (vesselType === 'cake_stand') {
@@ -4118,6 +4671,25 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       </svg>`;
   }
 
+  function renderFortuneCookieSvg(cracked) {
+    if (cracked) {
+      return `
+        <svg viewBox="0 0 180 120" class="fortune-cookie-svg is-cracked" aria-hidden="true">
+          <path d="M18,76 C12,44 38,24 66,34 L76,78 C54,96 24,96 18,76 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M162,76 C168,44 142,24 114,34 L104,78 C126,96 156,96 162,76 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+          <rect x="52" y="16" width="76" height="36" rx="8" fill="#FFFDF7" stroke="#4A3728" stroke-width="2.8"/>
+          <line x1="66" y1="30" x2="114" y2="30" stroke="#E05A5A" stroke-width="3" stroke-linecap="round"/>
+          <line x1="74" y1="40" x2="106" y2="40" stroke="#5B9BD5" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+    }
+    return `
+      <svg viewBox="0 0 160 120" class="fortune-cookie-svg" aria-hidden="true">
+        <path d="M24,78 C18,38 54,14 92,26 C122,36 138,60 126,88 C114,106 90,100 80,82 C70,100 32,102 24,78 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M56,42 C68,52 74,66 80,82" fill="none" stroke="#BA7A2A" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M108,74 L144,78 L140,92 L102,86 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="2.6"/>
+      </svg>`;
+  }
+
   const api = {
     renderHatSvg,
     renderCharacterSvg,
@@ -4128,6 +4700,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     renderVesselSvg,
     renderToyPhoneSvg,
     renderServeBellSvg,
+    renderFortuneCookieSvg,
   };
 
   if (typeof module === 'object' && module.exports) {
@@ -4163,6 +4736,12 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             </div>
             <div class="top-actions">
               <button class="pill-btn mode-pill" id="modeBadgeBtn" type="button" title="当前学习档位（长按家长按钮切换）"></button>
+              <button class="icon-btn book-btn" id="pictureBookBtn" type="button" aria-label="Menu Picture Book" title="我的美食点读册">
+                <svg viewBox="0 0 28 28" width="22" height="22">
+                  <path d="M4 7c0-1.1.9-2 2-2h6c1.5 0 2 .9 2 2v16c0-1.1-.9-2-2-2H6c-1.1 0-2-.9-2-2V7z" fill="currentColor" opacity="0.9"/>
+                  <path d="M24 7c0-1.1-.9-2-2-2h-6c-1.5 0-2 .9-2 2v16c0-1.1.9-2 2-2h6c1.1 0 2-.9 2-2V7z" fill="currentColor" opacity="0.72"/>
+                </svg>
+              </button>
               <button class="pill-btn coin-jar-btn" id="coinJarBtn" type="button" aria-label="Dollarbucks Shop">
                 <span class="coin-icon">${scenes.renderDollarbuckSvg()}</span>
                 <span class="coin-count" id="coinCount">0</span>
@@ -4246,6 +4825,27 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             </div>
           </div>
 
+          <!-- Menu Picture Book Modal ("我的美食点读册") -->
+          <div class="modal-backdrop" id="pictureBookModal" hidden>
+            <div class="modal-card book-card" role="dialog" aria-modal="true" aria-label="Menu Picture Book">
+              <div class="modal-header">
+                <div class="modal-title-group">
+                  <h2>我的美食点读册 · Picture Book</h2>
+                  <span class="modal-sub">点任意角色或美食卡片，随时听英语磨耳朵！</span>
+                </div>
+                <button class="close-btn" id="closeBookBtn" type="button" aria-label="Close">✕</button>
+              </div>
+              <div class="book-body" id="pictureBookBody"></div>
+            </div>
+          </div>
+
+          <!-- Takeaway Fortune Cookie Parent-Child Easter Egg Modal -->
+          <div class="modal-backdrop" id="fortuneModal" hidden>
+            <div class="modal-card fortune-card" role="dialog" aria-modal="true" aria-label="Fortune Cookie">
+              <div class="fortune-content" id="fortuneContent"></div>
+            </div>
+          </div>
+
           <!-- Parent Panel Modal -->
           <div class="modal-backdrop" id="parentModal" hidden>
             <div class="modal-card parent-card" role="dialog" aria-modal="true" aria-label="Parent Panel">
@@ -4307,25 +4907,46 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
     function bindStaticEvents() {
       const bgmBtn = container.querySelector('#bgmBtn');
+      const bookBtn = container.querySelector('#pictureBookBtn');
       const coinJarBtn = container.querySelector('#coinJarBtn');
       const closeShopBtn = container.querySelector('#closeShopBtn');
+      const closeBookBtn = container.querySelector('#closeBookBtn');
       const closeParentBtn = container.querySelector('#closeParentBtn');
       const serveBellBtn = container.querySelector('#serveBellBtn');
       const toyPhoneBtn = container.querySelector('#toyPhoneBtn');
       const chefSlot = container.querySelector('#chefSlot');
       const customerSlot = container.querySelector('#customerSlot');
       const parentBtn = container.querySelector('#parentBtn');
+      const sceneBgLayer = container.querySelector('#sceneBgLayer');
 
       bgmBtn.addEventListener('click', () => cb.onToggleBgm && cb.onToggleBgm());
+      bookBtn.addEventListener('click', () => cb.onOpenPictureBook && cb.onOpenPictureBook());
       coinJarBtn.addEventListener('click', () => cb.onOpenShop && cb.onOpenShop());
       closeShopBtn.addEventListener('click', () => hideModal('#shopModal'));
+      closeBookBtn.addEventListener('click', () => hideModal('#pictureBookModal'));
       closeParentBtn.addEventListener('click', () => hideModal('#parentModal'));
 
       container.querySelector('#shopModal').addEventListener('click', (e) => {
         if (e.target.id === 'shopModal') hideModal('#shopModal');
       });
+      container.querySelector('#pictureBookModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pictureBookModal') hideModal('#pictureBookModal');
+      });
       container.querySelector('#parentModal').addEventListener('click', (e) => {
         if (e.target.id === 'parentModal') hideModal('#parentModal');
+      });
+
+      // Delegated click handler for interactive unlocked background stickers
+      sceneBgLayer.addEventListener('click', (e) => {
+        const target = e.target.closest && e.target.closest('.interactive-sticker');
+        if (!target) return;
+        const stickerId = target.getAttribute('data-sticker');
+        if (!stickerId) return;
+        target.classList.remove('sticker-boing');
+        void target.getBoundingClientRect();
+        target.classList.add('sticker-boing');
+        spawnStickerSparkles(e.clientX, e.clientY, stickerId);
+        cb.onTapSticker && cb.onTapSticker(stickerId);
       });
 
       serveBellBtn.addEventListener('click', () => {
@@ -4472,7 +5093,13 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
       // 4. Characters
       const chefSlot = container.querySelector('#chefSlot');
-      const chefHat = scene.id === 'pavlova' && profile.equippedHat === 'hat_classic' ? 'hat_french' : profile.equippedHat;
+      const hasBanditArt = Boolean(root.ART_DATA && root.ART_DATA.char_bandit_happy);
+      const chefHat =
+        scene.id === 'pavlova' && profile.equippedHat === 'hat_classic'
+          ? hasBanditArt
+            ? ''
+            : 'hat_french'
+          : profile.equippedHat;
       chefSlot.innerHTML = `
         <div class="char-wrap">${scenes.renderCharacterSvg(scene.chef, {
           mood: chefMood || 'expectant',
@@ -4597,13 +5224,20 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           </div>`;
       }
 
+      const speakerTag =
+        scene.id === 'fancy' && order.speakerId && !feedback
+          ? `<span class="speaker-pill ${order.voiceProfile === 'mum' ? 'is-mum' : 'is-dad'}">${
+              order.voiceProfile === 'mum' ? 'Chilli' : 'Bandit'
+            }</span>`
+          : '';
+
       const feedbackHtml = feedback
         ? `<div class="feedback-line ${feedback.type || ''}">
              <strong>${feedback.en || ''}</strong>
              ${feedback.equation ? `<span class="eq-pill">${feedback.equation}</span>` : ''}
              ${feedback.zh ? `<span class="fb-zh">${feedback.zh}</span>` : ''}
            </div>`
-        : `<div class="order-english-line">${order.speech ? order.speech.text : ''}</div>`;
+        : `<div class="order-english-line">${speakerTag}${order.speech ? order.speech.text : ''}</div>`;
 
       const frenchBtn =
         scene.id === 'pavlova'
@@ -4926,6 +5560,139 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       showModal('#parentModal');
     }
 
+    function spawnStickerSparkles(clientX, clientY, stickerId) {
+      const fxLayer = container.querySelector('#fxLayer');
+      if (!fxLayer) return;
+      const stageRect = fxLayer.getBoundingClientRect();
+      const x = clientX ? clientX - stageRect.left : stageRect.width * 0.5;
+      const y = clientY ? clientY - stageRect.top : stageRect.height * 0.25;
+      const icons =
+        stickerId === 'sticker_garland'
+          ? ['✨', '⭐', '🌟', '💛', '✨', '⭐']
+          : stickerId === 'sticker_balloon'
+            ? ['🎈', '✨', '⭐', '💫']
+            : ['✨', '⭐', '💖', '🌟'];
+      icons.forEach((icon, i) => {
+        const el = document.createElement('div');
+        el.className = 'fx-sparkle';
+        el.textContent = icon;
+        el.style.left = `${Math.max(16, Math.min(stageRect.width - 36, x + (i - 2) * 26))}px`;
+        el.style.top = `${Math.max(16, Math.min(stageRect.height - 36, y + (i % 2 === 0 ? -12 : 12)))}px`;
+        el.style.animationDelay = `${i * 55}ms`;
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      });
+    }
+
+    function openPictureBook() {
+      const body = container.querySelector('#pictureBookBody');
+      if (!body) return;
+
+      const charsHtml = Object.values(catalog.CHARACTERS)
+        .map(
+          (ch) => `
+          <button class="book-item-card book-char-card" data-book-char="${ch.id}" type="button">
+            <div class="book-char-thumb">${scenes.renderCharacterSvg(ch.id, { mood: 'happy' })}</div>
+            <div class="book-item-en">${ch.name}</div>
+            <div class="book-item-zh">${ch.nameZh}</div>
+          </button>`
+        )
+        .join('');
+
+      const scenesHtml = catalog.SCENE_LIST.map((sc) => {
+        const ings = catalog.getSceneIngredients(sc.id);
+        return `
+          <div class="book-section">
+            <h3 style="--sec-accent:${sc.accent}">${sc.titleZh} · ${sc.titleEn}</h3>
+            <div class="book-grid">
+              ${ings
+                .map(
+                  (ing) => `
+                <button class="book-item-card" data-book-ing="${ing.id}" type="button">
+                  <div class="book-ing-thumb">${scenes.renderIngredientSvg(ing.id, 'book-ing')}</div>
+                  <div class="book-item-en">${ing.name}</div>
+                  <div class="book-item-zh">${ing.labelZh}</div>
+                </button>`
+                )
+                .join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="book-section">
+          <h3>Heeler 家族好朋友 · Meet the Heelers</h3>
+          <div class="book-grid book-char-grid">${charsHtml}</div>
+        </div>
+        ${scenesHtml}
+      `;
+
+      body.querySelectorAll('[data-book-char]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.remove('card-bounce');
+          void btn.offsetWidth;
+          btn.classList.add('card-bounce');
+          cb.onSpeakBookCharacter && cb.onSpeakBookCharacter(btn.dataset.bookChar);
+        });
+      });
+
+      body.querySelectorAll('[data-book-ing]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.remove('card-bounce');
+          void btn.offsetWidth;
+          btn.classList.add('card-bounce');
+          cb.onSpeakBookIngredient && cb.onSpeakBookIngredient(btn.dataset.bookIng);
+        });
+      });
+
+      showModal('#pictureBookModal');
+    }
+
+    function openFortuneCookie(cookie, cracked) {
+      const box = container.querySelector('#fortuneContent');
+      if (!box || !cookie) return;
+      if (!cracked) {
+        box.innerHTML = `
+          <div class="fortune-title">🥠 外卖幸运饼干来啦！</div>
+          <div class="fortune-sub">点一下咔嚓掰开，看看今天的小任务！</div>
+          <button class="fortune-crack-btn" id="crackCookieBtn" type="button" aria-label="Crack Fortune Cookie">
+            ${scenes.renderFortuneCookieSvg(false)}
+            <span class="crack-cta">点一下咔嚓掰开！</span>
+          </button>
+          <button class="action-btn secondary" id="skipFortuneBtn" type="button">直接下一单</button>
+        `;
+        box.querySelector('#crackCookieBtn').addEventListener('click', () => {
+          cb.onCrackFortuneCookie && cb.onCrackFortuneCookie(cookie);
+        });
+        box.querySelector('#skipFortuneBtn').addEventListener('click', () => {
+          hideModal('#fortuneModal');
+          cb.onContinueAfterFortune && cb.onContinueAfterFortune();
+        });
+      } else {
+        box.innerHTML = `
+          <div class="fortune-title">✨ 咔嚓！幸运纸条！</div>
+          <div class="fortune-art-cracked">${scenes.renderFortuneCookieSvg(true)}</div>
+          <div class="fortune-slip">
+            <div class="fortune-emoji">${cookie.emoji}</div>
+            <div class="fortune-en">${cookie.en}</div>
+            <div class="fortune-zh">${cookie.zh}</div>
+          </div>
+          <div class="fortune-actions">
+            <button class="action-btn secondary" id="replayFortuneBtn" type="button">🔊 再听一遍</button>
+            <button class="action-btn primary" id="continueFortuneBtn" type="button">完成啦！继续下一单 →</button>
+          </div>
+        `;
+        box.querySelector('#replayFortuneBtn').addEventListener('click', () => {
+          cb.onReplayFortuneCookie && cb.onReplayFortuneCookie(cookie);
+        });
+        box.querySelector('#continueFortuneBtn').addEventListener('click', () => {
+          hideModal('#fortuneModal');
+          cb.onContinueAfterFortune && cb.onContinueAfterFortune();
+        });
+      }
+      showModal('#fortuneModal');
+    }
+
     buildShell();
 
     return {
@@ -4933,8 +5700,12 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       showCountToast,
       playCelebrationFx,
       openShop,
+      openPictureBook,
+      openFortuneCookie,
       openParentPanel,
       hideShop: () => hideModal('#shopModal'),
+      hidePictureBook: () => hideModal('#pictureBookModal'),
+      hideFortune: () => hideModal('#fortuneModal'),
       hideParent: () => hideModal('#parentModal'),
     };
   }
@@ -4967,6 +5738,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
     let currentOrder = null;
     let previousSignature = '';
+    let fancyTurnIndex = 0;
+    let fortuneIndex = 0;
     let plateItems = [];
     let customerMood = 'expectant';
     let chefMood = 'expectant';
@@ -5023,7 +5796,10 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const mode = catalog.getMode(profile.mode);
       const customerChar = catalog.CHARACTERS[currentOrder.customer];
       const voiceProfile =
-        currentOrder.customer === 'bandit' || currentOrder.customer === 'bandit_chilli' ? 'dad' : (customerChar && customerChar.voiceProfile) || 'child';
+        currentOrder.voiceProfile ||
+        (currentOrder.customer === 'bandit' || currentOrder.customer === 'bandit_chilli'
+          ? 'dad'
+          : (customerChar && customerChar.voiceProfile) || 'child');
 
       if (currentOrder.speech && Array.isArray(currentOrder.speech.words)) {
         profileStore.recordWordsHeard(currentOrder.speech.words);
@@ -5034,6 +5810,14 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         clips: currentOrder.speech ? currentOrder.speech.voiceClips : [],
         rate: mode.speechRate,
         voiceProfile,
+      });
+    }
+
+    function createRoundOrder(sceneId, modeId) {
+      const turnIdx = sceneId === 'fancy' ? fancyTurnIndex++ : 0;
+      return orderMod.generateOrder(sceneId, modeId, {
+        previousSignature,
+        fancyTurnIndex: turnIdx,
       });
     }
 
@@ -5058,9 +5842,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
 
       waitingForPhone = false;
-      currentOrder = orderMod.generateOrder(scene.id, profile.mode, {
-        previousSignature,
-      });
+      currentOrder = createRoundOrder(scene.id, profile.mode);
       previousSignature = currentOrder.signature;
       renderAll();
 
@@ -5076,9 +5858,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       waitingForPhone = false;
       const profile = profileStore.getState();
       const scene = catalog.getScene(profile.activeScene);
-      currentOrder = orderMod.generateOrder(scene.id, profile.mode, {
-        previousSignature,
-      });
+      currentOrder = createRoundOrder(scene.id, profile.mode);
       previousSignature = currentOrder.signature;
       feedback = {
         type: 'info',
@@ -5246,7 +6026,12 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
         setTimeout(() => audio.playCoin(), 280);
 
-        const voiceProfile = scene.id === 'pavlova' || result.status === 'free_success' ? 'dad' : 'child';
+        const voiceProfile =
+          scene.id === 'pavlova' || result.status === 'free_success'
+            ? 'dad'
+            : scene.id === 'fancy' && currentOrder && currentOrder.voiceProfile === 'mum'
+              ? 'mum'
+              : 'child';
         audio.speak({
           text: result.messageEn,
           clips: result.voiceClips,
@@ -5254,9 +6039,17 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           voiceProfile,
         });
 
-        nextOrderTimer = setTimeout(() => {
-          startNewRound({ triggerPhoneIfFancy: false, speak: true });
-        }, 2600);
+        if (scene.hasFortuneCookieEgg && catalog.FORTUNE_COOKIES && catalog.FORTUNE_COOKIES.length > 0) {
+          const cookie = catalog.FORTUNE_COOKIES[fortuneIndex % catalog.FORTUNE_COOKIES.length];
+          fortuneIndex += 1;
+          nextOrderTimer = setTimeout(() => {
+            ui.openFortuneCookie(cookie, false);
+          }, 1500);
+        } else {
+          nextOrderTimer = setTimeout(() => {
+            startNewRound({ triggerPhoneIfFancy: false, speak: true });
+          }, 2600);
+        }
         return;
       }
 
@@ -5406,6 +6199,72 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       renderAll();
     }
 
+    function handleTapSticker(stickerId) {
+      unlockAudioOnce();
+      audio.playStickerSfx(stickerId);
+    }
+
+    function handleOpenPictureBook() {
+      unlockAudioOnce();
+      ui.openPictureBook();
+    }
+
+    function handleSpeakBookIngredient(ingId) {
+      unlockAudioOnce();
+      const ing = catalog.getIngredient(ingId);
+      if (!ing) return;
+      audio.playPop(3);
+      profileStore.recordWordHeard(ing.name);
+      audio.speak({
+        text: ing.name,
+        clips: [ing.voiceKey],
+        rate: 0.88,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleSpeakBookCharacter(charId) {
+      unlockAudioOnce();
+      const ch = catalog.CHARACTERS[charId];
+      if (!ch) return;
+      audio.playPop(5);
+      profileStore.recordWordHeard(ch.name);
+      audio.speak({
+        text: ch.catchphraseEn || ch.name,
+        clips: ch.catchphraseVoiceKeys || [],
+        rate: 0.92,
+        voiceProfile: ch.voiceProfile || 'child',
+      });
+    }
+
+    function handleCrackFortuneCookie(cookie) {
+      unlockAudioOnce();
+      audio.playCrack();
+      ui.openFortuneCookie(cookie, true);
+      profileStore.recordWordHeard('fortune cookie');
+      audio.speak({
+        text: cookie.en,
+        clips: [cookie.voiceKey],
+        rate: 0.9,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleReplayFortuneCookie(cookie) {
+      unlockAudioOnce();
+      audio.speak({
+        text: cookie.en,
+        clips: [cookie.voiceKey],
+        rate: 0.88,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleContinueAfterFortune() {
+      unlockAudioOnce();
+      startNewRound({ triggerPhoneIfFancy: false, speak: true });
+    }
+
     const ui = root.BlueyUI.createUI(container, {
       onSwitchScene: handleSwitchScene,
       onAddIngredient: handleAddIngredient,
@@ -5423,6 +6282,13 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,
+      onTapSticker: handleTapSticker,
+      onOpenPictureBook: handleOpenPictureBook,
+      onSpeakBookIngredient: handleSpeakBookIngredient,
+      onSpeakBookCharacter: handleSpeakBookCharacter,
+      onCrackFortuneCookie: handleCrackFortuneCookie,
+      onReplayFortuneCookie: handleReplayFortuneCookie,
+      onContinueAfterFortune: handleContinueAfterFortune,
     });
 
     container.addEventListener('pointerdown', unlockAudioOnce, { passive: true });

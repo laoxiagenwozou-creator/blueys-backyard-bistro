@@ -72,7 +72,8 @@
       getArtDataUri(`char_${charId}_happy`);
 
     if (artUri) {
-      const showSpecialHat = hatId && (hatId === 'hat_crown' || hatId === 'hat_rainbow');
+      const showSpecialHat =
+        hatId && (hatId === 'hat_french' || hatId === 'hat_crown' || hatId === 'hat_rainbow');
       const hatBadge = showSpecialHat
         ? `<svg viewBox="-36 -44 72 56" class="bistro-hat-overlay" aria-hidden="true">${renderHatSvg(hatId)}</svg>`
         : '';
@@ -348,6 +349,35 @@
         <ellipse cx="36" cy="33" rx="6" ry="4" fill="#E8843C" stroke="#4A3728" stroke-width="2" transform="rotate(14 36 33)"/>
         <ellipse cx="30" cy="43" rx="6" ry="4" fill="#F29E4C" stroke="#4A3728" stroke-width="2" transform="rotate(6 30 43)"/>
         <ellipse cx="42" cy="41" rx="5.5" ry="3.8" fill="#E8843C" stroke="#4A3728" stroke-width="2" transform="rotate(-12 42 41)"/>`,
+      spring_roll: `
+        <g transform="rotate(-22 32 34)">
+          <rect x="12" y="23" width="40" height="20" rx="9" fill="#E5A24B" stroke="#4A3728" stroke-width="2.8"/>
+          <path d="M18,27 Q32,24 44,29" fill="none" stroke="#F8D28A" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="47" cy="33" rx="5" ry="8" fill="#F4C77B" stroke="#4A3728" stroke-width="2.2"/>
+          <circle cx="47" cy="31" r="2.2" fill="#7BC96F"/>
+          <circle cx="46" cy="35" r="2" fill="#E86F51"/>
+        </g>`,
+      noodles: `
+        <path d="M14,34 C14,48 50,48 50,34 Z" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M17,34 C19,22 45,22 47,34 Z" fill="#F7D26B" stroke="#4A3728" stroke-width="2.4"/>
+        <path d="M21,31 Q26,25 32,30 T43,29" fill="none" stroke="#D99B26" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M22,27 Q28,22 36,26" fill="none" stroke="#D99B26" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="36" y1="24" x2="54" y2="12" stroke="#8C5B32" stroke-width="3" stroke-linecap="round"/>
+        <line x1="33" y1="22" x2="48" y2="9" stroke="#8C5B32" stroke-width="3" stroke-linecap="round"/>`,
+      dumpling: `
+        <path d="M12,42 C12,24 22,17 32,17 C42,17 52,24 52,42 C52,48 44,50 32,50 C20,50 12,48 12,42 Z" fill="#FFF2D6" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M18,25 Q23,21 26,26 M28,21 Q32,17 36,21 M38,26 Q42,21 46,25" fill="none" stroke="#D9B17A" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="32" cy="40" rx="14" ry="5" fill="#F5DFB5" opacity="0.7"/>`,
+      rice: `
+        <path d="M15,34 C15,49 49,49 49,34 Z" fill="#E05A5A" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M17,34 C18,19 46,19 47,34 Z" fill="#FFFDF8" stroke="#4A3728" stroke-width="2.6"/>
+        <circle cx="26" cy="27" r="2" fill="#EFE4D2"/><circle cx="35" cy="25" r="2" fill="#EFE4D2"/>
+        <circle cx="31" cy="30" r="2" fill="#EFE4D2"/><circle cx="39" cy="30" r="2" fill="#EFE4D2"/>
+        <path d="M22,42 Q32,46 42,42" fill="none" stroke="#F7C948" stroke-width="2.6" stroke-linecap="round"/>`,
+      fortune_cookie: `
+        <path d="M13,38 C11,22 25,13 38,18 C48,22 54,32 49,43 C44,50 35,48 32,41 C28,48 15,48 13,38 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M24,25 C28,29 30,35 32,41" fill="none" stroke="#BA7A2A" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M41,37 L55,39 L53,45 L39,42 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="2"/>`,
     };
     const inner = art[id] || `<circle cx="32" cy="32" r="18" fill="#F4A261" stroke="#4A3728" stroke-width="2.6"/>`;
     return `<svg viewBox="0 0 64 64" class="${cls}" aria-hidden="true">${inner}</svg>`;
@@ -416,7 +446,7 @@
   function renderStickersOverlayGroup(activeStickers) {
     const stickers = Array.isArray(activeStickers) ? activeStickers : [];
     const garlandHtml = stickers.includes('sticker_garland')
-      ? `<g transform="translate(270, 6) scale(2.1)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_garland" transform="translate(270, 6) scale(2.1)">
            <path d="M4,8 Q90,28 176,8" fill="none" stroke="#4A3728" stroke-width="2"/>
            <polygon points="24,13 38,16 30,30" fill="#F4A261" stroke="#4A3728" stroke-width="1.6"/>
            <polygon points="56,19 72,21 63,35" fill="#E86F8D" stroke="#4A3728" stroke-width="1.6"/>
@@ -426,14 +456,14 @@
          </g>`
       : '';
     const balloonHtml = stickers.includes('sticker_balloon')
-      ? `<g class="bg-balloon-float" transform="translate(825, 42)">
+      ? `<g class="interactive-sticker bg-balloon-float" data-sticker="sticker_balloon" transform="translate(825, 42)">
            <path d="M26,48 Q22,64 29,76" fill="none" stroke="#4A3728" stroke-width="2"/>
            <ellipse cx="26" cy="24" rx="18" ry="22" fill="#E85A6B" stroke="#4A3728" stroke-width="2.4"/>
            <ellipse cx="20" cy="17" rx="4" ry="7" fill="#FFFFFF" opacity="0.4"/>
          </g>`
       : '';
     const flamingoHtml = stickers.includes('sticker_flamingo')
-      ? `<g transform="translate(76, 178) scale(0.9)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_flamingo" transform="translate(76, 178) scale(0.9)">
            <line x1="36" y1="50" x2="36" y2="75" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round"/>
            <ellipse cx="34" cy="42" rx="18" ry="12" fill="#F78FB3" stroke="#4A3728" stroke-width="2.4"/>
            <path d="M46,38 C56,30 52,12 42,14" fill="none" stroke="#F78FB3" stroke-width="7" stroke-linecap="round"/>
@@ -442,7 +472,7 @@
          </g>`
       : '';
     const gnomeHtml = stickers.includes('sticker_gnome')
-      ? `<g transform="translate(840, 198) scale(0.85)">
+      ? `<g class="interactive-sticker" data-sticker="sticker_gnome" transform="translate(840, 198) scale(0.85)">
            <path d="M18,72 L20,44 L44,44 L46,72 Z" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
            <circle cx="32" cy="39" r="12" fill="#FCE0C4" stroke="#4A3728" stroke-width="2.4"/>
            <path d="M20,42 Q32,58 44,42 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.2"/>
@@ -457,13 +487,80 @@
     const artUri = getArtDataUri(`bg_${sceneId}`);
     if (artUri) {
       const overlaySvg = stickerInner
-        ? `<svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-stickers-overlay" aria-hidden="true">${stickerInner}</svg>`
+        ? `<svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-stickers-overlay">${stickerInner}</svg>`
         : '';
       return `
         <div class="scene-bg-art-wrap">
           <img class="bistro-art scene-bg-img" src="${artUri}" alt="${sceneId} kitchen scene" draggable="false" />
           ${overlaySvg}
         </div>`;
+    }
+
+    if (sceneId === 'takeaway') {
+      const wallId = nextSvgUid('takeWall');
+      const winId = nextSvgUid('takeWin');
+      return `
+        <svg viewBox="0 0 960 440" preserveAspectRatio="xMidYMid slice" class="scene-bg-svg">
+          <defs>
+            <linearGradient id="${wallId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF5E1"/>
+              <stop offset="100%" stop-color="#F7DFC0"/>
+            </linearGradient>
+            <linearGradient id="${winId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF9E6"/>
+              <stop offset="100%" stop-color="#FFE3AA"/>
+            </linearGradient>
+          </defs>
+          <!-- Warm neighbourhood shopfront wall -->
+          <rect width="960" height="440" fill="url(#${wallId})"/>
+          <!-- Striped red & cream shop awning -->
+          <g stroke="#4A3728" stroke-width="2.6">
+            <rect x="0" y="0" width="960" height="58" fill="#E05A5A"/>
+            <rect x="80" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="240" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="400" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="560" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="720" y="0" width="80" height="58" fill="#FFF8EA"/>
+            <rect x="880" y="0" width="80" height="58" fill="#FFF8EA"/>
+          </g>
+          <!-- Warm glowing red lanterns -->
+          <g transform="translate(152, 58)">
+            <line x1="26" y1="0" x2="26" y2="14" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="26" cy="36" rx="22" ry="20" fill="#E84A4A" stroke="#4A3728" stroke-width="2.6"/>
+            <rect x="18" y="13" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <rect x="18" y="53" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <line x1="26" y1="59" x2="26" y2="74" stroke="#F7C948" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(756, 58)">
+            <line x1="26" y1="0" x2="26" y2="14" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="26" cy="36" rx="22" ry="20" fill="#E84A4A" stroke="#4A3728" stroke-width="2.6"/>
+            <rect x="18" y="13" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <rect x="18" y="53" width="16" height="6" rx="2" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
+            <line x1="26" y1="59" x2="26" y2="74" stroke="#F7C948" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- Wooden Takeaway service window -->
+          <rect x="260" y="74" width="440" height="196" rx="14" fill="url(#${winId})" stroke="#8C5B32" stroke-width="10"/>
+          <rect x="358" y="88" width="244" height="44" rx="10" fill="#E05A5A" stroke="#4A3728" stroke-width="2.6"/>
+          <text x="480" y="116" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF8EA">TAKEAWAY SHOP</text>
+          <!-- Iconic little red plastic stools (S01E14) -->
+          <g transform="translate(72, 204)">
+            <rect x="8" y="0" width="58" height="14" rx="6" fill="#E85A5A" stroke="#4A3728" stroke-width="2.6"/>
+            <line x1="16" y1="14" x2="10" y2="66" stroke="#E85A5A" stroke-width="6" stroke-linecap="round"/>
+            <line x1="58" y1="14" x2="64" y2="66" stroke="#E85A5A" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <!-- Cute little wall water tap Easter egg (S01E14) -->
+          <g transform="translate(822, 186)">
+            <rect x="24" y="18" width="26" height="10" rx="4" fill="#9BB5CE" stroke="#4A3728" stroke-width="2.4"/>
+            <path d="M24,23 Q14,23 14,35" fill="none" stroke="#9BB5CE" stroke-width="8" stroke-linecap="round"/>
+            <path d="M24,23 Q14,23 14,35" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="38" cy="12" r="7" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.2"/>
+            <path d="M14,43 C10,50 18,50 14,43 Z" fill="#8FD3F4" stroke="#4A3728" stroke-width="1.6"/>
+          </g>
+          <!-- Warm wooden takeaway counter foreground -->
+          <rect x="0" y="274" width="960" height="166" fill="#D9A066" stroke="#4A3728" stroke-width="3"/>
+          <rect x="0" y="274" width="960" height="20" fill="#F2C894"/>
+          ${stickerInner}
+        </svg>`;
     }
 
     if (sceneId === 'pavlova') {
@@ -619,10 +716,30 @@
       bowl: 'prop_bowl',
       cake_stand: 'prop_pavlova',
       fancy_plate: 'prop_fancy_plate',
+      takeaway_box: 'prop_takeaway_box',
     };
     const artUri = getArtDataUri(vesselKeyMap[vesselType] || 'prop_bowl');
     if (artUri) {
       return `<img class="bistro-art vessel-svg vessel-art-img" src="${artUri}" alt="${vesselType}" draggable="false" />`;
+    }
+
+    if (vesselType === 'takeaway_box') {
+      return `
+        <svg viewBox="0 0 260 156" class="vessel-svg" aria-hidden="true">
+          <!-- Cute wire handle -->
+          <path d="M58,64 C66,18 194,18 202,64" fill="none" stroke="#8C9AA8" stroke-width="4" stroke-linecap="round"/>
+          <!-- Open folded flaps -->
+          <polygon points="48,60 22,38 78,44" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+          <polygon points="212,60 238,38 182,44" fill="#FFF8EA" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Inner box opening -->
+          <ellipse cx="130" cy="60" rx="82" ry="20" fill="#EBD8BA" stroke="#4A3728" stroke-width="2.8"/>
+          <!-- Carton front body -->
+          <path d="M48,60 L66,144 L194,144 L212,60 Q130,78 48,60 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Cute red pagoda / star emblem -->
+          <path d="M104,104 L130,86 L156,104 Z" fill="#E05A5A" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="112" y="104" width="36" height="24" rx="4" fill="#E05A5A" stroke="#4A3728" stroke-width="2.4"/>
+          <circle cx="130" cy="116" r="6" fill="#F7C948"/>
+        </svg>`;
     }
 
     if (vesselType === 'cake_stand') {
@@ -687,6 +804,25 @@
       </svg>`;
   }
 
+  function renderFortuneCookieSvg(cracked) {
+    if (cracked) {
+      return `
+        <svg viewBox="0 0 180 120" class="fortune-cookie-svg is-cracked" aria-hidden="true">
+          <path d="M18,76 C12,44 38,24 66,34 L76,78 C54,96 24,96 18,76 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M162,76 C168,44 142,24 114,34 L104,78 C126,96 156,96 162,76 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+          <rect x="52" y="16" width="76" height="36" rx="8" fill="#FFFDF7" stroke="#4A3728" stroke-width="2.8"/>
+          <line x1="66" y1="30" x2="114" y2="30" stroke="#E05A5A" stroke-width="3" stroke-linecap="round"/>
+          <line x1="74" y1="40" x2="106" y2="40" stroke="#5B9BD5" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+    }
+    return `
+      <svg viewBox="0 0 160 120" class="fortune-cookie-svg" aria-hidden="true">
+        <path d="M24,78 C18,38 54,14 92,26 C122,36 138,60 126,88 C114,106 90,100 80,82 C70,100 32,102 24,78 Z" fill="#F0B65B" stroke="#4A3728" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M56,42 C68,52 74,66 80,82" fill="none" stroke="#BA7A2A" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M108,74 L144,78 L140,92 L102,86 Z" fill="#FFFDF7" stroke="#4A3728" stroke-width="2.6"/>
+      </svg>`;
+  }
+
   const api = {
     renderHatSvg,
     renderCharacterSvg,
@@ -697,6 +833,7 @@
     renderVesselSvg,
     renderToyPhoneSvg,
     renderServeBellSvg,
+    renderFortuneCookieSvg,
   };
 
   if (typeof module === 'object' && module.exports) {

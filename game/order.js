@@ -69,10 +69,13 @@
       voiceClips.push('child_edamame_order');
     } else if (sceneId === 'fancy') {
       text = `May I have ${listText}, please?`;
-      voiceClips.push('polite_may_i_have');
+      voiceClips.push(opts.speakerProfile === 'mum' ? 'mum_may_i_have_prefix' : 'polite_may_i_have');
     } else if (sceneId === 'pavlova') {
       text = `Pavlova with ${listText}, please!`;
       voiceClips.push('child_pavlova_with');
+    } else if (sceneId === 'takeaway') {
+      text = `Takeaway! ${capitalize(listText)}, please!`;
+      voiceClips.push('takeaway_prefix');
     } else {
       text = `${capitalize(listText)}, please!`;
     }
@@ -107,6 +110,8 @@
       words.push('please', 'thank you');
     } else if (sceneId === 'pavlova') {
       words.push('pavlova', 'bonjour');
+    } else if (sceneId === 'takeaway') {
+      words.push('takeaway', 'please');
     }
 
     return { text, voiceClips: cleanVoiceClips(voiceClips), words: Array.from(new Set(words)) };
@@ -234,17 +239,31 @@
     const customerPool = scene.customers || ['bluey'];
     const customer = customerPool[randInt(0, customerPool.length - 1, rng)];
 
+    // In Fancy Restaurant, alternate speaker between Bandit (dad) and Chilli (mum)
+    let speakerId = customer;
+    let voiceProfile = 'child';
+    if (customer === 'bandit_chilli') {
+      const turnIdx = typeof opts.fancyTurnIndex === 'number' ? opts.fancyTurnIndex : 0;
+      const isMum = turnIdx % 2 === 1;
+      speakerId = isMum ? 'chilli' : 'bandit';
+      voiceProfile = isMum ? 'mum' : 'dad';
+    } else if (catalog.CHARACTERS[customer]) {
+      voiceProfile = catalog.CHARACTERS[customer].voiceProfile || 'child';
+    }
+
     return {
       id: `ord_${Date.now()}_${Math.floor(rng() * 10000)}`,
       sceneId: scene.id,
       modeId: mode.id,
       customer,
+      speakerId,
+      voiceProfile,
       items: bestItems,
       totalCount,
       signature: bestSig,
       isEdamameEasterEgg: false,
       showAdditionHint: scene.id === 'pavlova' && bestItems.length === 2 && totalCount <= 5,
-      speech: buildOrderSpeech(scene.id, bestItems, {}),
+      speech: buildOrderSpeech(scene.id, bestItems, { speakerProfile: voiceProfile }),
       wrongServeCount: 0,
       hintIngredientIds: [],
       hintRemoveIds: [],
@@ -299,7 +318,7 @@
         customerMood: reaction.mood,
         messageEn: reaction.text,
         messageZh: reaction.zh,
-        voiceClips: reaction.voiceKeys,
+        voiceClips: cleanVoiceClips(reaction.voiceKeys),
         dollarbucks: Math.min(3, 1 + Math.floor(totalOnPlate / 3)),
         wrongServeCount: 0,
         showFrustrationHint: false,
@@ -353,8 +372,10 @@
             ? '爸爸妈妈来了一个 Smoochy Kiss！'
             : order.sceneId === 'pavlova'
               ? '太棒啦！Bonjour！超美味巴甫洛娃！'
-              : '太棒啦！彩虹沙拉大成功！',
-        voiceClips: scene.celebrationVoiceKeys,
+              : order.sceneId === 'takeaway'
+                ? '外卖打包完成！快来掰开幸运饼干吧！'
+                : '太棒啦！彩虹沙拉大成功！',
+        voiceClips: cleanVoiceClips(scene.celebrationVoiceKeys),
         dollarbucks,
         additionEquation,
         wrongServeCount: 0,

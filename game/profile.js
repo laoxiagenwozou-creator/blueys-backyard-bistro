@@ -61,7 +61,7 @@
     if (!validModes.includes(raw.mode)) {
       return { ok: false, error: `Invalid mode: ${raw.mode}` };
     }
-    const validScenes = ['bbq', 'pavlova', 'fancy'];
+    const validScenes = ['bbq', 'pavlova', 'fancy', 'takeaway'];
     if (!validScenes.includes(raw.activeScene)) {
       return { ok: false, error: `Invalid activeScene: ${raw.activeScene}` };
     }
@@ -223,7 +223,7 @@
     }
 
     function setActiveScene(sceneId) {
-      if (!['bbq', 'pavlova', 'fancy'].includes(sceneId)) return false;
+      if (!['bbq', 'pavlova', 'fancy', 'takeaway'].includes(sceneId)) return false;
       state.activeScene = sceneId;
       ensureToday(state);
       if (!state.daily.scenesPlayed.includes(sceneId)) {

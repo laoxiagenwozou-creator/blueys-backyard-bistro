@@ -14,6 +14,8 @@
 
     let currentOrder = null;
     let previousSignature = '';
+    let fancyTurnIndex = 0;
+    let fortuneIndex = 0;
     let plateItems = [];
     let customerMood = 'expectant';
     let chefMood = 'expectant';
@@ -70,7 +72,10 @@
       const mode = catalog.getMode(profile.mode);
       const customerChar = catalog.CHARACTERS[currentOrder.customer];
       const voiceProfile =
-        currentOrder.customer === 'bandit' || currentOrder.customer === 'bandit_chilli' ? 'dad' : (customerChar && customerChar.voiceProfile) || 'child';
+        currentOrder.voiceProfile ||
+        (currentOrder.customer === 'bandit' || currentOrder.customer === 'bandit_chilli'
+          ? 'dad'
+          : (customerChar && customerChar.voiceProfile) || 'child');
 
       if (currentOrder.speech && Array.isArray(currentOrder.speech.words)) {
         profileStore.recordWordsHeard(currentOrder.speech.words);
@@ -81,6 +86,14 @@
         clips: currentOrder.speech ? currentOrder.speech.voiceClips : [],
         rate: mode.speechRate,
         voiceProfile,
+      });
+    }
+
+    function createRoundOrder(sceneId, modeId) {
+      const turnIdx = sceneId === 'fancy' ? fancyTurnIndex++ : 0;
+      return orderMod.generateOrder(sceneId, modeId, {
+        previousSignature,
+        fancyTurnIndex: turnIdx,
       });
     }
 
@@ -105,9 +118,7 @@
       }
 
       waitingForPhone = false;
-      currentOrder = orderMod.generateOrder(scene.id, profile.mode, {
-        previousSignature,
-      });
+      currentOrder = createRoundOrder(scene.id, profile.mode);
       previousSignature = currentOrder.signature;
       renderAll();
 
@@ -123,9 +134,7 @@
       waitingForPhone = false;
       const profile = profileStore.getState();
       const scene = catalog.getScene(profile.activeScene);
-      currentOrder = orderMod.generateOrder(scene.id, profile.mode, {
-        previousSignature,
-      });
+      currentOrder = createRoundOrder(scene.id, profile.mode);
       previousSignature = currentOrder.signature;
       feedback = {
         type: 'info',
@@ -293,7 +302,12 @@
 
         setTimeout(() => audio.playCoin(), 280);
 
-        const voiceProfile = scene.id === 'pavlova' || result.status === 'free_success' ? 'dad' : 'child';
+        const voiceProfile =
+          scene.id === 'pavlova' || result.status === 'free_success'
+            ? 'dad'
+            : scene.id === 'fancy' && currentOrder && currentOrder.voiceProfile === 'mum'
+              ? 'mum'
+              : 'child';
         audio.speak({
           text: result.messageEn,
           clips: result.voiceClips,
@@ -301,9 +315,17 @@
           voiceProfile,
         });
 
-        nextOrderTimer = setTimeout(() => {
-          startNewRound({ triggerPhoneIfFancy: false, speak: true });
-        }, 2600);
+        if (scene.hasFortuneCookieEgg && catalog.FORTUNE_COOKIES && catalog.FORTUNE_COOKIES.length > 0) {
+          const cookie = catalog.FORTUNE_COOKIES[fortuneIndex % catalog.FORTUNE_COOKIES.length];
+          fortuneIndex += 1;
+          nextOrderTimer = setTimeout(() => {
+            ui.openFortuneCookie(cookie, false);
+          }, 1500);
+        } else {
+          nextOrderTimer = setTimeout(() => {
+            startNewRound({ triggerPhoneIfFancy: false, speak: true });
+          }, 2600);
+        }
         return;
       }
 
@@ -453,6 +475,72 @@
       renderAll();
     }
 
+    function handleTapSticker(stickerId) {
+      unlockAudioOnce();
+      audio.playStickerSfx(stickerId);
+    }
+
+    function handleOpenPictureBook() {
+      unlockAudioOnce();
+      ui.openPictureBook();
+    }
+
+    function handleSpeakBookIngredient(ingId) {
+      unlockAudioOnce();
+      const ing = catalog.getIngredient(ingId);
+      if (!ing) return;
+      audio.playPop(3);
+      profileStore.recordWordHeard(ing.name);
+      audio.speak({
+        text: ing.name,
+        clips: [ing.voiceKey],
+        rate: 0.88,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleSpeakBookCharacter(charId) {
+      unlockAudioOnce();
+      const ch = catalog.CHARACTERS[charId];
+      if (!ch) return;
+      audio.playPop(5);
+      profileStore.recordWordHeard(ch.name);
+      audio.speak({
+        text: ch.catchphraseEn || ch.name,
+        clips: ch.catchphraseVoiceKeys || [],
+        rate: 0.92,
+        voiceProfile: ch.voiceProfile || 'child',
+      });
+    }
+
+    function handleCrackFortuneCookie(cookie) {
+      unlockAudioOnce();
+      audio.playCrack();
+      ui.openFortuneCookie(cookie, true);
+      profileStore.recordWordHeard('fortune cookie');
+      audio.speak({
+        text: cookie.en,
+        clips: [cookie.voiceKey],
+        rate: 0.9,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleReplayFortuneCookie(cookie) {
+      unlockAudioOnce();
+      audio.speak({
+        text: cookie.en,
+        clips: [cookie.voiceKey],
+        rate: 0.88,
+        voiceProfile: 'child',
+      });
+    }
+
+    function handleContinueAfterFortune() {
+      unlockAudioOnce();
+      startNewRound({ triggerPhoneIfFancy: false, speak: true });
+    }
+
     const ui = root.BlueyUI.createUI(container, {
       onSwitchScene: handleSwitchScene,
       onAddIngredient: handleAddIngredient,
@@ -470,6 +558,13 @@
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,
+      onTapSticker: handleTapSticker,
+      onOpenPictureBook: handleOpenPictureBook,
+      onSpeakBookIngredient: handleSpeakBookIngredient,
+      onSpeakBookCharacter: handleSpeakBookCharacter,
+      onCrackFortuneCookie: handleCrackFortuneCookie,
+      onReplayFortuneCookie: handleReplayFortuneCookie,
+      onContinueAfterFortune: handleContinueAfterFortune,
     });
 
     container.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
