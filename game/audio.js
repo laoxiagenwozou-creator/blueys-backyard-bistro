@@ -612,6 +612,62 @@
       }
     }
 
+    // ---- M4 Cooking Mini-Mechanics & Theatre SFX ----
+    function playChomp(biteIdx) {
+      const pitch = 210 + ((biteIdx || 0) % 3) * 35;
+      playTone(pitch, 0, 0.06, 'sawtooth', 0.38, 90);
+      playTone(pitch * 1.9, 0.04, 0.07, 'triangle', 0.34, pitch * 0.8);
+    }
+
+    function playPokeBoing() {
+      playTone(300, 0, 0.13, 'sine', 0.45, 680);
+      playTone(640, 0.11, 0.12, 'triangle', 0.32, 490);
+    }
+
+    function playSaladToss() {
+      playTone(420, 0, 0.08, 'triangle', 0.3, 760);
+      playTone(580, 0.07, 0.1, 'sine', 0.32, 920);
+      playTone(760, 0.14, 0.08, 'triangle', 0.26, 600);
+    }
+
+    function playCreamPipe() {
+      playTone(290, 0, 0.18, 'sine', 0.36, 540);
+      playTone(440, 0.08, 0.16, 'triangle', 0.22, 620);
+    }
+
+    function playSprinkles() {
+      [880, 1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+        playTone(f, idx * 0.05, 0.18, 'sine', 0.3);
+      });
+    }
+
+    function playSizzle() {
+      playTone(1200, 0, 0.09, 'sawtooth', 0.14, 1800);
+      playTone(1650, 0.08, 0.11, 'sawtooth', 0.12, 1100);
+      playTone(880, 0.16, 0.18, 'triangle', 0.25, 1318.5);
+    }
+
+    function playWokFlame() {
+      playTone(160, 0, 0.16, 'sawtooth', 0.34, 420);
+      playTone(520, 0.08, 0.14, 'triangle', 0.32, 840);
+    }
+
+    function playBoxFold() {
+      playTone(380, 0, 0.07, 'triangle', 0.34, 240);
+      playTone(620, 0.08, 0.11, 'triangle', 0.36, 780);
+    }
+
+    function playWaterSplash() {
+      playTone(520, 0, 0.09, 'sine', 0.36, 1180);
+      playTone(740, 0.07, 0.11, 'sine', 0.32, 1460);
+      playTone(980, 0.15, 0.12, 'triangle', 0.24, 660);
+    }
+
+    function playSpicySteam() {
+      playTone(320, 0, 0.24, 'sawtooth', 0.32, 920);
+      playTone(880, 0.18, 0.22, 'triangle', 0.3, 440);
+    }
+
     function getDebugState() {
       return {
         bgmEnabled,
@@ -646,6 +702,16 @@
       playGentleHint,
       playCrack,
       playStickerSfx,
+      playChomp,
+      playPokeBoing,
+      playSaladToss,
+      playCreamPipe,
+      playSprinkles,
+      playSizzle,
+      playWokFlame,
+      playBoxFold,
+      playWaterSplash,
+      playSpicySteam,
       getDebugState,
     };
   }

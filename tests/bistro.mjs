@@ -22,6 +22,7 @@ const Catalog = require(path.join(GAME_DIR, 'catalog.js'));
 const Profile = require(path.join(GAME_DIR, 'profile.js'));
 const Order = require(path.join(GAME_DIR, 'order.js'));
 const AudioMod = require(path.join(GAME_DIR, 'audio.js'));
+const Animator = require(path.join(GAME_DIR, 'animator.js'));
 const Scenes = require(path.join(GAME_DIR, 'scenes.js'));
 
 const results = [];
@@ -46,7 +47,7 @@ function makeSeededRng(seed) {
   };
 }
 
-console.log("Running Bluey's Backyard Bistro M3 Test Suite...\n");
+console.log("Running Bluey's Backyard Bistro M4 Test Suite...\n");
 
 // 1. 4 Scenes & Catalog Integrity (including M3 Takeaway & 3-voice family cast)
 await runTest('1. 4 scenes (incl. Takeaway), 3-voice family cast, Fortune Cookies, and complete catalog', () => {
@@ -512,6 +513,7 @@ await runTest('8. pack.py builds complete offline HTML with ART_DATA, </script &
   assert.ok(!html.includes('<!-- PACK:'), 'All PACK markers must be replaced');
   assert.ok(html.includes('window.SOUND_DATA ='), 'Contains inline SOUND_DATA block');
   assert.ok(html.includes('window.ART_DATA ='), 'Contains inline ART_DATA block');
+  assert.ok(html.includes('BlueyAnimator'), 'Contains inline animator.js module');
   assert.ok(html.includes('bluey-bistro-v1'), 'Contains profile storage key');
 
   // Verify every inline <script> block parses cleanly as valid JavaScript (and no unescaped </script broke it)
@@ -623,7 +625,7 @@ await runTest('10. All game/art/*.png filenames match valid catalog/scene/prop k
 
   const validScenes = new Set(Object.keys(Catalog.SCENES));
   const validChars = new Set(Object.keys(Catalog.CHARACTERS));
-  const validMoods = new Set(['happy', 'expectant', 'puzzled', 'love', 'silly']);
+  const validMoods = new Set(['happy', 'expectant', 'puzzled', 'love', 'silly', 'cooking', 'cheering']);
   const validIngs = new Set(Object.keys(Catalog.INGREDIENTS));
   const validProps = new Set([
     'phone',
@@ -633,6 +635,10 @@ await runTest('10. All game/art/*.png filenames match valid catalog/scene/prop k
     'pavlova',
     'fancy_plate',
     'takeaway_box',
+    'spoon',
+    'piping_bag',
+    'cloche',
+    'wok',
   ]);
 
   for (const file of files) {
@@ -654,6 +660,142 @@ await runTest('10. All game/art/*.png filenames match valid catalog/scene/prop k
     } else {
       assert.fail(`Art file ${file} does not match bg_/char_/ing_/prop_ naming convention`);
     }
+  }
+});
+
+// 11. M4: 4-Scene Hands-On Cooking Step State Machines (progression + one-tap skip never deadlocks)
+await runTest('11. animator.js 4-scene cooking mini-mechanics state flow and deadlock-free skip', () => {
+  const expected = {
+    bbq: { id: 'toss_salad', steps: 3, prop: 'prop_spoon' },
+    pavlova: { id: 'pipe_cream', steps: 3, prop: 'prop_piping_bag' },
+    fancy: { id: 'cloche_reveal', steps: 2, prop: 'prop_cloche' },
+    takeaway: { id: 'wok_toss', steps: 3, prop: 'prop_wok' },
+  };
+
+  for (const [sceneId, exp] of Object.entries(expected)) {
+    const machine = Animator.createCookStepMachine(sceneId);
+    let st = machine.start({ matched: true, dollarbucks: 4 });
+    assert.equal(st.active, true);
+    assert.equal(st.completed, false);
+    assert.equal(st.mechanicId, exp.id);
+    assert.equal(st.propKey, exp.prop);
+    assert.equal(st.stepsRequired, exp.steps);
+
+    for (let i = 1; i <= exp.steps; i++) {
+      st = machine.advance();
+      assert.equal(st.step, i);
+    }
+    assert.equal(st.completed, true);
+    assert.equal(st.active, false);
+
+    // Extra advance after completion is safe no-op
+    const stExtra = machine.advance();
+    assert.equal(stExtra.completed, true);
+
+    // One-tap skip completes immediately without deadlock
+    const mSkip = Animator.createCookStepMachine(sceneId);
+    mSkip.start({ matched: true });
+    const skipped = mSkip.skip();
+    assert.equal(skipped.completed, true);
+    assert.equal(skipped.active, false);
+    assert.equal(skipped.step, exp.steps);
+  }
+});
+
+// 12. M4: Character Poke Controller Debounce & Role Independence
+await runTest('12. animator.js character poke interaction debounce and voice catchphrases', () => {
+  let fakeNow = 1000;
+  const poke = Animator.createPokeController({ now: () => fakeNow, cooldownMs: 650, rng: () => 0.1 });
+
+  const p1 = poke.poke('chef', 'bingo');
+  assert.equal(p1.accepted, true);
+  assert.ok(Animator.POKE_ANIMS.includes(p1.animClass));
+  assert.ok(p1.line && p1.line.text && p1.line.clips.length > 0);
+
+  // Immediate rapid tap within cooldown must be debounced
+  fakeNow += 200;
+  const pBlocked = poke.poke('chef', 'bingo');
+  assert.equal(pBlocked.accepted, false);
+  assert.ok(pBlocked.remainingMs >= 400);
+
+  // Independent role (customer) can still be poked immediately!
+  const pCust = poke.poke('customer', 'bandit');
+  assert.equal(pCust.accepted, true);
+  assert.equal(pCust.line.voiceProfile, 'dad');
+
+  // After cooldown elapses, chef poke succeeds again
+  fakeNow += 500;
+  const pAfter = poke.poke('chef', 'bingo');
+  assert.equal(pAfter.accepted, true);
+});
+
+// 13. M4: Wild Dark-Cuisine Spicy Comedy Trigger Conditions
+await runTest('13. animator.js dark-cuisine spicy comedy triggers only on wild free-play mixes', () => {
+  const fiveDistinct = [
+    { ingredientId: 'baked_beans' },
+    { ingredientId: 'strawberry' },
+    { ingredientId: 'cheese' },
+    { ingredientId: 'bacon' },
+    { ingredientId: 'lettuce' },
+  ];
+  const smallPlate = [{ ingredientId: 'tomato' }, { ingredientId: 'bread' }];
+
+  assert.equal(Animator.isWildDarkCuisine('free', fiveDistinct), true);
+  assert.equal(Animator.isWildDarkCuisine('free', smallPlate), false);
+  assert.equal(Animator.isWildDarkCuisine('l1', fiveDistinct), false);
+  assert.equal(Animator.isWildDarkCuisine('l2', fiveDistinct), false);
+
+  const reaction = Animator.buildDarkCuisineReaction();
+  assert.equal(reaction.isSpicyComedy, true);
+  assert.equal(reaction.customerMood, 'silly');
+  assert.ok(reaction.voiceClips.every((c) => typeof c === 'string' && c.trim().length > 0));
+});
+
+// 14. M4: Cooking Props & New Poses ART_DATA Mapping + Fallback + M4 Audio SFX Smoke
+await runTest('14. scenes.js M4 cooking props/poses ART_DATA mapping + SVG fallback & M4 SFX smoke', () => {
+  const prevArt = globalThis.ART_DATA;
+  try {
+    globalThis.ART_DATA = {};
+    for (const propKey of ['prop_spoon', 'prop_piping_bag', 'prop_cloche', 'prop_wok']) {
+      const svg = Scenes.renderCookingPropSvg(propKey, 0);
+      assert.ok(svg.includes('<svg'), `Fallback SVG renders for ${propKey}`);
+    }
+    assert.ok(Scenes.renderCookingPropSvg('prop_piping_bag', 2).includes('prop_sprinkles'));
+    assert.ok(Scenes.renderWaterTapSvg().includes('<svg'));
+
+    globalThis.ART_DATA = {
+      prop_spoon: 'data:image/webp;base64,SPN',
+      prop_piping_bag: 'data:image/webp;base64,PIP',
+      prop_cloche: 'data:image/webp;base64,CLC',
+      prop_wok: 'data:image/webp;base64,WOK',
+      char_bingo_cooking: 'data:image/webp;base64,BCK',
+      char_bluey_cheering: 'data:image/webp;base64,BCH',
+      char_bandit_happy: 'data:image/webp;base64,BHP',
+    };
+    assert.ok(Scenes.renderCookingPropSvg('prop_spoon', 0).includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderCookingPropSvg('prop_cloche', 1).includes('<img class="bistro-art'));
+    assert.ok(Scenes.renderCharacterSvg('bingo', { mood: 'cooking' }).includes('data:image/webp;base64,BCK'));
+    assert.ok(Scenes.renderCharacterSvg('bluey', { mood: 'cheering' }).includes('data:image/webp;base64,BCH'));
+    // Unpopulated cooking pose falls back cleanly to happy bitmap
+    assert.ok(Scenes.renderCharacterSvg('bandit', { mood: 'cooking' }).includes('data:image/webp;base64,BHP'));
+
+    // M4 Audio SFX methods smoke check
+    const audio = AudioMod.createAudioEngine({});
+    assert.doesNotThrow(() => {
+      audio.playChomp(0);
+      audio.playPokeBoing();
+      audio.playSaladToss();
+      audio.playCreamPipe();
+      audio.playSprinkles();
+      audio.playSizzle();
+      audio.playWokFlame();
+      audio.playBoxFold();
+      audio.playWaterSplash();
+      audio.playSpicySteam();
+    });
+    audio.destroy();
+  } finally {
+    globalThis.ART_DATA = prevArt;
   }
 });
 

@@ -31,6 +31,7 @@ JS_MODULES = [
     "profile.js",
     "order.js",
     "audio.js",
+    "animator.js",
     "scenes.js",
     "ui.js",
     "game.js",

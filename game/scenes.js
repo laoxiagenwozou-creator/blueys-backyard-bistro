@@ -59,16 +59,20 @@
     const flip = Boolean(opts.flip);
 
     const bounceClass =
-      mood === 'happy' || mood === 'love'
+      mood === 'happy' || mood === 'love' || mood === 'cheering'
         ? 'char-celebrate'
-        : mood === 'silly'
-          ? 'char-wiggle'
-          : 'char-idle';
+        : mood === 'cooking'
+          ? 'char-busy-wiggle'
+          : mood === 'silly'
+            ? 'char-wiggle'
+            : 'char-idle';
 
-    // Hybrid bitmap storybook art lookup (silly falls back to happy if not separately generated)
+    // Hybrid bitmap storybook art lookup (silly/cooking/cheering fall back cleanly to happy if not separately generated)
     const artUri =
       getArtDataUri(`char_${charId}_${mood}`) ||
-      (mood === 'silly' ? getArtDataUri(`char_${charId}_happy`) : null) ||
+      (mood === 'silly' || mood === 'cooking' || mood === 'cheering'
+        ? getArtDataUri(`char_${charId}_happy`)
+        : null) ||
       getArtDataUri(`char_${charId}_happy`);
 
     if (artUri) {
@@ -823,6 +827,82 @@
       </svg>`;
   }
 
+  function renderCookingPropSvg(propKey, stage) {
+    const artUri = getArtDataUri(propKey);
+    if (artUri) {
+      return `<img class="bistro-art cook-prop-img ${propKey}" src="${artUri}" alt="${propKey}" draggable="false" />`;
+    }
+    switch (propKey) {
+      case 'prop_spoon':
+        return `
+          <svg viewBox="0 0 110 110" class="cook-prop-svg prop_spoon" aria-hidden="true">
+            <g transform="rotate(-28 55 55)">
+              <rect x="48" y="44" width="14" height="58" rx="7" fill="#D9A066" stroke="#4A3728" stroke-width="3.2"/>
+              <ellipse cx="55" cy="30" rx="22" ry="27" fill="#E6B47C" stroke="#4A3728" stroke-width="3.4"/>
+              <ellipse cx="55" cy="29" rx="13" ry="18" fill="#C98D52" opacity="0.6"/>
+              <path d="M47,20 Q51,14 57,16" fill="none" stroke="#FFF8EA" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+            </g>
+          </svg>`;
+      case 'prop_piping_bag':
+        if (stage >= 2) {
+          // Stage 3 switches to cute Rainbow Sprinkles shaker!
+          return `
+            <svg viewBox="0 0 110 110" class="cook-prop-svg prop_sprinkles" aria-hidden="true">
+              <g transform="rotate(-24 55 55)">
+                <rect x="34" y="28" width="42" height="58" rx="14" fill="#FFFDF7" stroke="#4A3728" stroke-width="3.2"/>
+                <rect x="38" y="16" width="34" height="15" rx="6" fill="#E86F8D" stroke="#4A3728" stroke-width="3"/>
+                <rect x="44" y="42" width="10" height="5" rx="2.5" fill="#E85A6B" transform="rotate(20 49 44)"/>
+                <rect x="57" y="48" width="10" height="5" rx="2.5" fill="#5B9BD5" transform="rotate(-18 62 50)"/>
+                <rect x="44" y="60" width="10" height="5" rx="2.5" fill="#F7C948" transform="rotate(-15 49 62)"/>
+                <rect x="56" y="67" width="10" height="5" rx="2.5" fill="#7BC96F" transform="rotate(25 61 69)"/>
+              </g>
+            </svg>`;
+        }
+        return `
+          <svg viewBox="0 0 110 110" class="cook-prop-svg prop_piping_bag" aria-hidden="true">
+            <g transform="rotate(30 55 55)">
+              <path d="M55,94 L28,24 C38,14 72,14 82,24 Z" fill="#FFF8EA" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+              <path d="M35,34 L75,34" stroke="#E86F8D" stroke-width="5" stroke-linecap="round"/>
+              <path d="M41,52 L69,52" stroke="#5B9BD5" stroke-width="4.5" stroke-linecap="round"/>
+              <polygon points="48,80 62,80 55,98" fill="#C7D4E2" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+            </g>
+          </svg>`;
+      case 'prop_cloche':
+        return `
+          <svg viewBox="0 0 150 105" class="cook-prop-svg prop_cloche" aria-hidden="true">
+            <circle cx="75" cy="22" r="10" fill="#F7C948" stroke="#4A3728" stroke-width="3"/>
+            <path d="M18,82 C18,32 132,32 132,82 Z" fill="#DCE6F0" stroke="#4A3728" stroke-width="3.4"/>
+            <path d="M34,68 C38,44 60,36 78,38" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+            <rect x="10" y="80" width="130" height="12" rx="6" fill="#B8C8D8" stroke="#4A3728" stroke-width="3.2"/>
+          </svg>`;
+      case 'prop_wok':
+        return `
+          <svg viewBox="0 0 140 110" class="cook-prop-svg prop_wok" aria-hidden="true">
+            <!-- Playful cartoon flame underneath -->
+            <path d="M36,92 C32,76 48,72 52,84 C58,64 78,66 80,82 C88,70 104,76 96,92 C86,102 46,102 36,92 Z" fill="#F4A261" stroke="#4A3728" stroke-width="2.4"/>
+            <path d="M48,92 C48,80 62,76 66,86 C72,76 84,82 82,92 Z" fill="#F7C948"/>
+            <!-- Wooden handle -->
+            <rect x="98" y="42" width="34" height="12" rx="6" fill="#D9A066" stroke="#4A3728" stroke-width="3" transform="rotate(-14 115 48)"/>
+            <!-- Deep wok body -->
+            <path d="M16,46 C22,82 94,82 104,46 Z" fill="#525D6B" stroke="#4A3728" stroke-width="3.4" stroke-linejoin="round"/>
+            <ellipse cx="60" cy="46" rx="44" ry="10" fill="#6D7A8A" stroke="#4A3728" stroke-width="3"/>
+          </svg>`;
+      default:
+        return '';
+    }
+  }
+
+  function renderWaterTapSvg() {
+    return `
+      <svg viewBox="0 0 72 72" class="water-tap-svg" aria-hidden="true">
+        <rect x="30" y="24" width="32" height="12" rx="5" fill="#9BB5CE" stroke="#4A3728" stroke-width="2.8"/>
+        <path d="M30,30 Q18,30 18,44" fill="none" stroke="#9BB5CE" stroke-width="10" stroke-linecap="round"/>
+        <path d="M30,30 Q18,30 18,44" fill="none" stroke="#4A3728" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="46" cy="16" r="9" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.6"/>
+        <path d="M18,52 C12,62 24,62 18,52 Z" fill="#5CC4F5" stroke="#4A3728" stroke-width="2"/>
+      </svg>`;
+  }
+
   const api = {
     renderHatSvg,
     renderCharacterSvg,
@@ -834,6 +914,8 @@
     renderToyPhoneSvg,
     renderServeBellSvg,
     renderFortuneCookieSvg,
+    renderCookingPropSvg,
+    renderWaterTapSvg,
   };
 
   if (typeof module === 'object' && module.exports) {

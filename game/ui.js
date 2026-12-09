@@ -67,11 +67,18 @@
               <span class="phone-callout">Ring ring! 点一下接电话</span>
             </button>
 
-            <!-- Table Foreground: Serving Vessel + Serve Bell -->
+            <!-- Takeaway Mischievous Water Tap Easter Egg (S01E14) -->
+            <button class="water-tap-btn" id="waterTapBtn" type="button" hidden aria-label="Mischievous Water Tap" title="点一下调皮小水龙头！">
+              ${scenes.renderWaterTapSvg()}
+            </button>
+
+            <!-- Table Foreground: Serving Vessel + Hands-On Cooking Gadget + Serve Bell -->
             <div class="table-workspace">
               <div class="vessel-zone" id="vesselZone" aria-label="Dish Drop Zone">
                 <div class="vessel-art" id="vesselArt"></div>
                 <div class="plate-items-layer" id="plateItemsLayer"></div>
+                <div class="cream-mound-layer" id="creamMoundLayer"></div>
+                <div class="cook-gadget-wrap" id="cookGadgetWrap" hidden></div>
                 <div class="plate-total-badge" id="plateTotalBadge" hidden>0</div>
                 <div class="count-toast-layer" id="countToastLayer"></div>
               </div>
@@ -201,10 +208,38 @@
       const closeParentBtn = container.querySelector('#closeParentBtn');
       const serveBellBtn = container.querySelector('#serveBellBtn');
       const toyPhoneBtn = container.querySelector('#toyPhoneBtn');
+      const waterTapBtn = container.querySelector('#waterTapBtn');
       const chefSlot = container.querySelector('#chefSlot');
       const customerSlot = container.querySelector('#customerSlot');
+      const vesselZone = container.querySelector('#vesselZone');
       const parentBtn = container.querySelector('#parentBtn');
       const sceneBgLayer = container.querySelector('#sceneBgLayer');
+
+      waterTapBtn.addEventListener('click', () => cb.onTapWaterTap && cb.onTapWaterTap());
+
+      // Swirl gesture on vesselZone for BBQ salad tossing
+      let swirlTracker = null;
+      vesselZone.addEventListener('pointerdown', (e) => {
+        if (!vesselZone.classList.contains('swirl-active')) return;
+        swirlTracker = { x: e.clientX, y: e.clientY, dist: 0 };
+      });
+      vesselZone.addEventListener('pointermove', (e) => {
+        if (!swirlTracker) return;
+        const dx = e.clientX - swirlTracker.x;
+        const dy = e.clientY - swirlTracker.y;
+        swirlTracker.dist += Math.hypot(dx, dy);
+        swirlTracker.x = e.clientX;
+        swirlTracker.y = e.clientY;
+        if (swirlTracker.dist >= 75) {
+          swirlTracker.dist = 0;
+          cb.onCookStep && cb.onCookStep();
+        }
+      });
+      const endSwirl = () => {
+        swirlTracker = null;
+      };
+      vesselZone.addEventListener('pointerup', endSwirl);
+      vesselZone.addEventListener('pointercancel', endSwirl);
 
       bgmBtn.addEventListener('click', () => cb.onToggleBgm && cb.onToggleBgm());
       bookBtn.addEventListener('click', () => cb.onOpenPictureBook && cb.onOpenPictureBook());
@@ -244,8 +279,8 @@
       });
 
       toyPhoneBtn.addEventListener('click', () => cb.onAnswerPhone && cb.onAnswerPhone());
-      chefSlot.addEventListener('click', () => cb.onTapChef && cb.onTapChef());
-      customerSlot.addEventListener('click', () => cb.onReplayOrder && cb.onReplayOrder());
+      chefSlot.addEventListener('click', () => cb.onPokeChef && cb.onPokeChef());
+      customerSlot.addEventListener('click', () => cb.onPokeCustomer && cb.onPokeCustomer());
 
       // 1.2s Long-Press Parent Gate
       const circle = container.querySelector('#parentHoldCircle');
@@ -341,8 +376,19 @@
     }
 
     function render(viewState) {
-      const { profile, scene, order, plateItems, customerMood, chefMood, feedback, waitingForPhone, celebrating } =
-        viewState;
+      const {
+        profile,
+        scene,
+        order,
+        plateItems,
+        customerMood,
+        chefMood,
+        feedback,
+        waitingForPhone,
+        celebrating,
+        cookingState,
+        eating,
+      } = viewState;
 
       // 1. Scene Tabs
       const tabsEl = container.querySelector('#sceneTabs');
@@ -426,34 +472,139 @@
         cheerSlot.hidden = false;
         cheerSlot.innerHTML = `
           <div class="char-wrap cheer-bluey">${scenes.renderCharacterSvg('bluey', {
-            mood: 'happy',
+            mood: 'cheering',
           })}</div>`;
       } else {
         cheerSlot.hidden = true;
         cheerSlot.innerHTML = '';
       }
 
-      // 5. Toy Phone (Fancy Restaurant opening Easter egg)
+      // 5. Toy Phone (Fancy) & Mischievous Water Tap (Takeaway)
       const phoneBtn = container.querySelector('#toyPhoneBtn');
       phoneBtn.hidden = !waitingForPhone;
+
+      const tapBtn = container.querySelector('#waterTapBtn');
+      tapBtn.hidden = scene.id !== 'takeaway';
 
       // 6. Speech Bubble
       renderSpeechBubble(viewState);
 
-      // 7. Serving Vessel & Plate Items
+      // 7. Serving Vessel, Plate Items & Hands-On Cooking Gadget
       container.querySelector('#vesselArt').innerHTML = scenes.renderVesselSvg(scene.vessel);
       renderPlateItems(plateItems, order, scene.vessel);
+      renderCookGadget(cookingState);
+
+      const vesselZone = container.querySelector('#vesselZone');
+      vesselZone.classList.toggle(
+        'swirl-active',
+        Boolean(cookingState && cookingState.active && cookingState.config && cookingState.config.supportsSwirl)
+      );
 
       const badge = container.querySelector('#plateTotalBadge');
-      badge.hidden = plateItems.length === 0;
+      badge.hidden = plateItems.length === 0 || Boolean(cookingState && cookingState.active) || Boolean(eating);
       badge.textContent = String(plateItems.length);
 
       const serveBtn = container.querySelector('#serveBellBtn');
-      serveBtn.disabled = Boolean(waitingForPhone || celebrating);
-      serveBtn.classList.toggle('ready-pulse', !waitingForPhone && !celebrating && plateItems.length > 0);
+      const isCooking = Boolean(cookingState && cookingState.active);
+      serveBtn.disabled = Boolean(waitingForPhone || celebrating || eating);
+      serveBtn.classList.toggle('ready-pulse', !waitingForPhone && !celebrating && !eating && plateItems.length > 0);
+      const serveLabel = serveBtn.querySelector('.serve-label');
+      if (serveLabel) {
+        serveLabel.textContent = isCooking ? '点我帮忙做！' : 'Ding! 上菜';
+      }
 
       // 8. Bottom Ingredient Shelf
-      renderShelf(scene, plateItems, order, waitingForPhone || celebrating);
+      renderShelf(scene, plateItems, order, waitingForPhone || celebrating || isCooking || eating);
+    }
+
+    function renderCookGadget(cookingState) {
+      const wrap = container.querySelector('#cookGadgetWrap');
+      const creamLayer = container.querySelector('#creamMoundLayer');
+      if (!wrap) return;
+      if (!cookingState || !cookingState.active) {
+        wrap.hidden = true;
+        wrap.innerHTML = '';
+        if (creamLayer && (!cookingState || !cookingState.completed || cookingState.sceneId !== 'pavlova')) {
+          creamLayer.innerHTML = '';
+        }
+        return;
+      }
+
+      // Render growing cream layers for Pavlova piping
+      if (creamLayer) {
+        if (cookingState.sceneId === 'pavlova' && cookingState.step > 0) {
+          const layers = Math.min(2, cookingState.step);
+          creamLayer.innerHTML = `
+            <div class="piped-cream-stack level-${layers}">
+              ${Array.from({ length: layers })
+                .map((_, i) => `<div class="cream-swirl-ring ring-${i + 1}"></div>`)
+                .join('')}
+            </div>`;
+        } else {
+          creamLayer.innerHTML = '';
+        }
+      }
+
+      const cfg = cookingState.config;
+      const pct = Math.round((cookingState.step / cookingState.stepsRequired) * 100);
+      const isCloche = cookingState.sceneId === 'fancy';
+      const isWok = cookingState.sceneId === 'takeaway';
+
+      wrap.hidden = false;
+      wrap.innerHTML = `
+        <div class="cook-hud-pill">
+          <span class="cook-hud-title">${cookingState.currentStepLabel}</span>
+          <span class="cook-hud-dots">${Array.from({ length: cookingState.stepsRequired })
+            .map((_, idx) => `<span class="cook-dot ${idx < cookingState.step ? 'done' : ''}"></span>`)
+            .join('')}</span>
+        </div>
+        <button class="cook-action-btn ${isCloche ? 'is-cloche' : ''} ${isWok ? 'is-wok' : ''}" id="cookActionBtn" type="button" aria-label="${cfg.titleZh}">
+          ${scenes.renderCookingPropSvg(cookingState.propKey, cookingState.step)}
+        </button>
+        <div class="cook-sub-bar">
+          <div class="cook-progress-track"><div class="cook-progress-fill" style="width:${pct}%"></div></div>
+          <button class="cook-skip-btn" id="skipCookBtn" type="button">直接上菜 →</button>
+        </div>
+      `;
+
+      const actionBtn = wrap.querySelector('#cookActionBtn');
+      const skipBtn = wrap.querySelector('#skipCookBtn');
+
+      let holdTimer = null;
+      let holdTriggered = false;
+      if (cfg.supportsHold) {
+        actionBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          holdTriggered = false;
+          holdTimer = setTimeout(() => {
+            holdTimer = null;
+            holdTriggered = true;
+            cb.onCookStep && cb.onCookStep();
+          }, 360);
+        });
+        const cancelHold = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+        };
+        actionBtn.addEventListener('pointerup', cancelHold);
+        actionBtn.addEventListener('pointerleave', cancelHold);
+        actionBtn.addEventListener('pointercancel', cancelHold);
+      }
+
+      actionBtn.addEventListener('click', () => {
+        if (holdTriggered) {
+          holdTriggered = false;
+          return;
+        }
+        cb.onCookStep && cb.onCookStep();
+      });
+
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cb.onSkipCook && cb.onSkipCook();
+      });
     }
 
     function renderSpeechBubble(viewState) {
@@ -980,12 +1131,222 @@
       showModal('#fortuneModal');
     }
 
+    function triggerCustomerEnter() {
+      const slot = container.querySelector('#customerSlot');
+      if (!slot) return;
+      slot.classList.remove('walk-bounce-in', 'walk-bounce-out', 'spicy-blush-shake');
+      void slot.offsetWidth;
+      slot.classList.add('walk-bounce-in');
+    }
+
+    function triggerCustomerExit() {
+      const slot = container.querySelector('#customerSlot');
+      if (!slot) return;
+      slot.classList.remove('walk-bounce-in', 'walk-bounce-out');
+      void slot.offsetWidth;
+      slot.classList.add('walk-bounce-out');
+    }
+
+    function triggerChefReact() {
+      const slot = container.querySelector('#chefSlot');
+      if (!slot) return;
+      slot.classList.remove('chef-lean-cheer');
+      void slot.offsetWidth;
+      slot.classList.add('chef-lean-cheer');
+    }
+
+    function triggerPokeAnim(roleKey, animClass) {
+      const slot = container.querySelector(roleKey === 'chef' ? '#chefSlot' : '#customerSlot');
+      const fxLayer = container.querySelector('#fxLayer');
+      if (slot) {
+        slot.classList.remove('poke-jump', 'poke-spin', 'poke-wiggle-tongue');
+        void slot.offsetWidth;
+        slot.classList.add(animClass || 'poke-jump');
+        setTimeout(() => slot.classList.remove(animClass || 'poke-jump'), 720);
+      }
+      if (slot && fxLayer) {
+        const sRect = slot.getBoundingClientRect();
+        const fRect = fxLayer.getBoundingClientRect();
+        const cx = sRect.left + sRect.width / 2 - fRect.left;
+        const cy = sRect.top + sRect.height * 0.25 - fRect.top;
+        ['⭐', '🎵', '✨', '💫'].forEach((icon, i) => {
+          const el = document.createElement('div');
+          el.className = 'fx-sparkle';
+          el.textContent = icon;
+          el.style.left = `${cx + (i - 1.5) * 26}px`;
+          el.style.top = `${cy + (i % 2 === 0 ? -12 : 10)}px`;
+          el.style.animationDelay = `${i * 50}ms`;
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1100);
+        });
+      }
+    }
+
+    function playCookStepFx(sceneId, step) {
+      const plateLayer = container.querySelector('#plateItemsLayer');
+      const fxLayer = container.querySelector('#fxLayer');
+      const vessel = container.querySelector('#vesselZone');
+      if (plateLayer) {
+        const cls = sceneId === 'bbq' ? 'salad-spinning' : sceneId === 'takeaway' ? 'wok-flip-items' : 'plate-joy-bounce';
+        plateLayer.classList.remove('salad-spinning', 'wok-flip-items', 'plate-joy-bounce');
+        void plateLayer.offsetWidth;
+        plateLayer.classList.add(cls);
+        setTimeout(() => plateLayer.classList.remove(cls), 560);
+      }
+      if (fxLayer && vessel) {
+        const vRect = vessel.getBoundingClientRect();
+        const fRect = fxLayer.getBoundingClientRect();
+        const cx = vRect.left + vRect.width / 2 - fRect.left;
+        const cy = vRect.top + vRect.height * 0.35 - fRect.top;
+        let icons = ['✨', '🌈', '⭐', '💫'];
+        if (sceneId === 'pavlova') {
+          icons = step >= 3 ? ['🔴', '🟡', '🔵', '🟢', '🟣', '✨'] : ['☁️', '🍦', '✨', '💫'];
+        } else if (sceneId === 'fancy') {
+          icons = step >= 2 ? ['✨', '🌟', '💛', '💗', '⭐'] : ['💗', '💨', '✨', '💗'];
+        } else if (sceneId === 'takeaway') {
+          icons = step >= 3 ? ['📦', '✨', '⭐', '🎉'] : ['🔥', '🔥', '✨', '💥'];
+        }
+        icons.forEach((icon, i) => {
+          const el = document.createElement('div');
+          el.className = 'fx-sparkle';
+          el.textContent = icon;
+          el.style.left = `${cx + (i - (icons.length - 1) / 2) * 28}px`;
+          el.style.top = `${cy + (i % 2 === 0 ? -16 : 8)}px`;
+          el.style.animationDelay = `${i * 45}ms`;
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1100);
+        });
+      }
+    }
+
+    function playChompAnimation(plateItems, options) {
+      const opts = options || {};
+      const fxLayer = container.querySelector('#fxLayer');
+      const vessel = container.querySelector('#vesselZone');
+      const customerSlot = container.querySelector('#customerSlot');
+      const bites = (plateItems || []).slice(0, 5);
+
+      if (!fxLayer || !vessel || !customerSlot || bites.length === 0) {
+        return Promise.resolve();
+      }
+
+      vessel.classList.add('plate-slide-serve');
+      const fRect = fxLayer.getBoundingClientRect();
+      const vRect = vessel.getBoundingClientRect();
+      const cRect = customerSlot.getBoundingClientRect();
+      const sx = vRect.left + vRect.width / 2 - fRect.left;
+      const sy = vRect.top + vRect.height * 0.45 - fRect.top;
+      const ex = cRect.left + cRect.width * 0.48 - fRect.left;
+      const ey = cRect.top + cRect.height * 0.42 - fRect.top;
+
+      return new Promise((resolve) => {
+        bites.forEach((item, idx) => {
+          const delay = idx * 175;
+          setTimeout(() => {
+            const biteEl = document.createElement('div');
+            biteEl.className = 'flying-bite';
+            biteEl.innerHTML = scenes.renderIngredientSvg(item.ingredientId, 'bite-ing');
+            biteEl.style.setProperty('--sx', `${sx + (idx - 2) * 14}px`);
+            biteEl.style.setProperty('--sy', `${sy}px`);
+            biteEl.style.setProperty('--ex', `${ex}px`);
+            biteEl.style.setProperty('--ey', `${ey}px`);
+            fxLayer.appendChild(biteEl);
+
+            setTimeout(() => {
+              biteEl.remove();
+              customerSlot.classList.remove('char-chomp-bounce');
+              void customerSlot.offsetWidth;
+              customerSlot.classList.add('char-chomp-bounce');
+              opts.onBite && opts.onBite(idx);
+              // Crunchy crumb burst
+              ['✨', '🍪', '💫'].forEach((c, ci) => {
+                const crumb = document.createElement('div');
+                crumb.className = 'fx-crumb';
+                crumb.textContent = c;
+                crumb.style.left = `${ex + (ci - 1) * 20}px`;
+                crumb.style.top = `${ey + (ci === 1 ? -14 : 6)}px`;
+                fxLayer.appendChild(crumb);
+                setTimeout(() => crumb.remove(), 650);
+              });
+            }, 340);
+          }, delay);
+        });
+
+        const totalMs = bites.length * 175 + 480;
+        setTimeout(() => {
+          vessel.classList.remove('plate-slide-serve');
+          customerSlot.classList.remove('char-chomp-bounce');
+          resolve();
+        }, totalMs);
+      });
+    }
+
+    function playSpicyComedyFx() {
+      const customerSlot = container.querySelector('#customerSlot');
+      const fxLayer = container.querySelector('#fxLayer');
+      if (customerSlot) {
+        customerSlot.classList.add('spicy-blush-shake');
+        setTimeout(() => customerSlot.classList.remove('spicy-blush-shake'), 2200);
+      }
+      if (customerSlot && fxLayer) {
+        const cRect = customerSlot.getBoundingClientRect();
+        const fRect = fxLayer.getBoundingClientRect();
+        const cx = cRect.left + cRect.width / 2 - fRect.left;
+        const cy = cRect.top + 8 - fRect.top;
+        ['🔥', '💨', '🌶️', '🔥', '💨', '😂'].forEach((icon, i) => {
+          const el = document.createElement('div');
+          el.className = 'fx-heart big-heart';
+          el.textContent = icon;
+          el.style.left = `${cx + (i - 2.5) * 24}px`;
+          el.style.top = `${cy + (i % 2) * 14}px`;
+          el.style.animationDelay = `${i * 90}ms`;
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1800);
+        });
+      }
+    }
+
+    function playWaterSplashFx() {
+      const tapBtn = container.querySelector('#waterTapBtn');
+      const fxLayer = container.querySelector('#fxLayer');
+      if (tapBtn) {
+        tapBtn.classList.remove('tap-jiggle');
+        void tapBtn.offsetWidth;
+        tapBtn.classList.add('tap-jiggle');
+        setTimeout(() => tapBtn.classList.remove('tap-jiggle'), 500);
+      }
+      if (tapBtn && fxLayer) {
+        const tRect = tapBtn.getBoundingClientRect();
+        const fRect = fxLayer.getBoundingClientRect();
+        const x = tRect.left + tRect.width * 0.3 - fRect.left;
+        const y = tRect.top + tRect.height * 0.7 - fRect.top;
+        ['💧', '💦', '💧', '✨', '💦'].forEach((icon, i) => {
+          const el = document.createElement('div');
+          el.className = 'fx-water-drop';
+          el.textContent = icon;
+          el.style.left = `${x + (i - 2) * 18}px`;
+          el.style.top = `${y}px`;
+          el.style.animationDelay = `${i * 60}ms`;
+          fxLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1000);
+        });
+      }
+    }
+
     buildShell();
 
     return {
       render,
       showCountToast,
       playCelebrationFx,
+      triggerCustomerEnter,
+      triggerCustomerExit,
+      triggerChefReact,
+      triggerPokeAnim,
+      playCookStepFx,
+      playChompAnimation,
+      playSpicyComedyFx,
+      playWaterSplashFx,
       openShop,
       openPictureBook,
       openFortuneCookie,
