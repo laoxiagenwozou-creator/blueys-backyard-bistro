@@ -1093,11 +1093,26 @@ body {
 }
 
 .shop-grid {
-  padding: 12px 20px 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 12px;
+  padding: 10px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
+}
+
+.shop-sec-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  border-left: 5px solid var(--gold);
+  padding-left: 10px;
+}
+
+.shop-sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
 }
 
 .shop-item {
@@ -1331,6 +1346,11 @@ body {
 .action-btn.danger-soft {
   background: #FFE5EA;
   color: #C94662;
+}
+
+.action-btn.danger-solid {
+  background: #E85A6B;
+  color: #FFFFFF;
 }
 
 /* ---- Menu Picture Book Modal ---- */
@@ -2659,7 +2679,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       vessel: 'bowl',
       accent: '#7BC96F',
       ingredients: ['red_pepper', 'yellow_pepper', 'green_pepper', 'tomato', 'lettuce'],
-      rewardBase: 3,
+      rewardBase: 1,
       requiresPhoneRing: false,
       celebrationPhrase: 'Yummy! Wackadoo!',
       celebrationVoiceKeys: ['dad_yummy', 'child_wackadoo'],
@@ -2684,7 +2704,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         count: 3,
         text: 'Edamame beans, please! Three edamame beans!',
       },
-      rewardBase: 4,
+      rewardBase: 1,
       requiresPhoneRing: false,
       celebrationPhrase: 'Bonjour! Yummy Pavlova!',
       celebrationVoiceKeys: ['dad_bonjour', 'child_yummy'],
@@ -2702,7 +2722,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       vessel: 'fancy_plate',
       accent: '#E86F8D',
       ingredients: ['bread', 'cheese', 'tomato', 'lettuce', 'bacon', 'strawberry', 'baked_beans'],
-      rewardBase: 5,
+      rewardBase: 2,
       requiresPhoneRing: true,
       celebrationPhrase: 'Smoochy Kiss! Wackadoo!',
       celebrationVoiceKeys: ['dad_smoochy_kiss', 'mum_lovely', 'child_wackadoo'],
@@ -2720,7 +2740,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       vessel: 'takeaway_box',
       accent: '#E05A5A',
       ingredients: ['spring_roll', 'noodles', 'dumpling', 'rice', 'fortune_cookie'],
-      rewardBase: 4,
+      rewardBase: 1,
       requiresPhoneRing: false,
       hasFortuneCookieEgg: true,
       celebrationPhrase: 'Yummy takeaway! Open your fortune cookie!',
@@ -2747,7 +2767,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: 'Bingo 的第一碗沙拉',
       targetScore: 30,
       orderProfile: { minTypes: 1, maxTypes: 1, minTotal: 1, maxTotal: 2, specialChance: 0 },
-      bonusReward: 3,
+      bonusReward: 2,
       isChapterBoss: false,
     },
     {
@@ -2758,7 +2778,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '双色甜椒派对',
       targetScore: 40,
       orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
-      bonusReward: 4,
+      bonusReward: 3,
       isChapterBoss: false,
     },
     {
@@ -2769,7 +2789,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '爸爸的大号沙拉',
       targetScore: 50,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 5, specialChance: 0 },
-      bonusReward: 5,
+      bonusReward: 3,
       isChapterBoss: false,
     },
     {
@@ -2780,7 +2800,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '后院烧烤大主厨',
       targetScore: 60,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
-      bonusReward: 8,
+      bonusReward: 6,
       isChapterBoss: true,
     },
     // Chapter 2: Pavlova (L5-L8)
@@ -2792,7 +2812,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '草莓奶油初体验',
       targetScore: 40,
       orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0.1 },
-      bonusReward: 4,
+      bonusReward: 3,
       isChapterBoss: false,
     },
     {
@@ -2803,7 +2823,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '彩虹水果塔',
       targetScore: 50,
       orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0.15 },
-      bonusReward: 5,
+      bonusReward: 4,
       isChapterBoss: false,
     },
     {
@@ -2814,7 +2834,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: 'Bluey 的毛豆彩蛋',
       targetScore: 60,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 3, maxTotal: 6, specialChance: 0.55 },
-      bonusReward: 6,
+      bonusReward: 4,
       isChapterBoss: false,
     },
     {
@@ -2825,7 +2845,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '法式大厨 Bandit 挑战',
       targetScore: 70,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0.25 },
-      bonusReward: 9,
+      bonusReward: 8,
       isChapterBoss: true,
     },
     // Chapter 3: Takeaway (L9-L12)
@@ -2837,7 +2857,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '香脆小春卷',
       targetScore: 50,
       orderProfile: { minTypes: 1, maxTypes: 2, minTotal: 2, maxTotal: 4, specialChance: 0 },
-      bonusReward: 5,
+      bonusReward: 4,
       isChapterBoss: false,
     },
     {
@@ -2848,7 +2868,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '面条饺子双拼',
       targetScore: 60,
       orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
-      bonusReward: 6,
+      bonusReward: 4,
       isChapterBoss: false,
     },
     {
@@ -2859,7 +2879,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '幸运饼干派对',
       targetScore: 70,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0.35 },
-      bonusReward: 7,
+      bonusReward: 5,
       isChapterBoss: false,
     },
     {
@@ -2882,7 +2902,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '铃铃铃！电话订位',
       targetScore: 60,
       orderProfile: { minTypes: 2, maxTypes: 2, minTotal: 3, maxTotal: 5, specialChance: 0 },
-      bonusReward: 6,
+      bonusReward: 4,
       isChapterBoss: false,
     },
     {
@@ -2893,7 +2913,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '罗密欧的浪漫晚餐',
       targetScore: 70,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 6, specialChance: 0 },
-      bonusReward: 7,
+      bonusReward: 5,
       isChapterBoss: false,
     },
     {
@@ -2904,7 +2924,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       titleZh: '主厨 Bingo 今日特餐',
       targetScore: 80,
       orderProfile: { minTypes: 2, maxTypes: 3, minTotal: 4, maxTotal: 7, specialChance: 0 },
-      bonusReward: 8,
+      bonusReward: 5,
       isChapterBoss: false,
     },
     {
@@ -3023,6 +3043,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
   };
 
   const UNLOCKABLES = [
+    // ---- Chef Hats (7) ----
     {
       id: 'hat_classic',
       type: 'hat',
@@ -3036,7 +3057,23 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       type: 'hat',
       nameZh: '法式高厨帽',
       nameEn: 'Bonjour Toque',
-      cost: 6,
+      cost: 10,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'hat_straw',
+      type: 'hat',
+      nameZh: '昆士兰遮阳草帽',
+      nameEn: 'Aussie Sun Hat',
+      cost: 14,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'hat_sailor',
+      type: 'hat',
+      nameZh: '小船长水手帽',
+      nameEn: 'Captain Hat',
+      cost: 18,
       defaultUnlocked: false,
     },
     {
@@ -3044,7 +3081,15 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       type: 'hat',
       nameZh: '金色星星皇冠',
       nameEn: 'Star Crown',
-      cost: 12,
+      cost: 24,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'hat_dino',
+      type: 'hat',
+      nameZh: '小恐龙酷酷帽',
+      nameEn: 'Dino Hood',
+      cost: 30,
       defaultUnlocked: false,
     },
     {
@@ -3052,23 +3097,32 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       type: 'hat',
       nameZh: '彩虹派对帽',
       nameEn: 'Rainbow Hat',
-      cost: 20,
+      cost: 38,
       defaultUnlocked: false,
     },
+    // ---- Interactive Kitchen Stickers (8) ----
     {
       id: 'sticker_balloon',
       type: 'sticker',
-      nameZh: '红气球贴纸',
+      nameZh: '红气球 Keepy Uppy',
       nameEn: 'Keepy Uppy Balloon',
-      cost: 5,
+      cost: 8,
       defaultUnlocked: false,
     },
     {
       id: 'sticker_flamingo',
       type: 'sticker',
-      nameZh: '火烈鸟摆件',
+      nameZh: '粉红火烈鸟摆件',
       nameEn: 'Flamingo Friend',
-      cost: 10,
+      cost: 12,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'sticker_butterfly',
+      type: 'sticker',
+      nameZh: '昆士兰蓝蝴蝶',
+      nameEn: 'Blue Butterfly',
+      cost: 16,
       defaultUnlocked: false,
     },
     {
@@ -3076,7 +3130,15 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       type: 'sticker',
       nameZh: '花园矮人杰瑞米',
       nameEn: 'Garden Gnome',
-      cost: 15,
+      cost: 20,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'sticker_unicorn',
+      type: 'sticker',
+      nameZh: '搞笑独角兽木偶',
+      nameEn: 'Silly Unicorse',
+      cost: 26,
       defaultUnlocked: false,
     },
     {
@@ -3084,7 +3146,64 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       type: 'sticker',
       nameZh: '爱心小彩旗',
       nameEn: 'Heart Garland',
+      cost: 32,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'sticker_rainbow',
+      type: 'sticker',
+      nameZh: '阳光彩虹挂饰',
+      nameEn: 'Sunshine Rainbow',
+      cost: 40,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'sticker_trophy',
+      type: 'sticker',
+      nameZh: '黄金五星奖杯',
+      nameEn: 'Golden Chef Trophy',
+      cost: 50,
+      defaultUnlocked: false,
+    },
+    // ---- Magic Celebration FX & Kitchen Flair (5) ----
+    {
+      id: 'fx_classic',
+      type: 'fx',
+      nameZh: '经典星星礼花',
+      nameEn: 'Classic Stars',
+      cost: 0,
+      defaultUnlocked: true,
+    },
+    {
+      id: 'fx_bubbles',
+      type: 'fx',
+      nameZh: '彩色泡泡派对',
+      nameEn: 'Bubble Party',
+      cost: 15,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'fx_rainbow',
+      type: 'fx',
+      nameZh: '彩虹魔法星尘',
+      nameEn: 'Rainbow Magic',
       cost: 22,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'fx_dinosaurs',
+      type: 'fx',
+      nameZh: '恐龙欢呼贴纸雨',
+      nameEn: 'Dino Celebration',
+      cost: 32,
+      defaultUnlocked: false,
+    },
+    {
+      id: 'fx_fireworks',
+      type: 'fx',
+      nameZh: '终极烟花大庆典',
+      nameEn: 'Grand Fireworks',
+      cost: 45,
       defaultUnlocked: false,
     },
   ];
@@ -3240,8 +3359,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceEnabled: true,
       dollarbucks: 0,
       totalOrdersCompleted: 0,
-      unlockedIds: ['hat_classic'],
+      unlockedIds: ['hat_classic', 'fx_classic'],
       equippedHat: 'hat_classic',
+      equippedFx: 'fx_classic',
       activeStickers: [],
       levelProgress: createDefaultLevelProgress(),
       daily: {
@@ -3418,7 +3538,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       voiceEnabled: raw.voiceEnabled !== undefined ? Boolean(raw.voiceEnabled) : true,
       dollarbucks: Math.max(0, Math.floor(raw.dollarbucks || 0)),
       totalOrdersCompleted: Math.max(0, Math.floor(raw.totalOrdersCompleted || 0)),
-      unlockedIds: Array.from(new Set(['hat_classic', ...(raw.unlockedIds || [])])),
+      unlockedIds: Array.from(new Set(['hat_classic', 'fx_classic', ...(raw.unlockedIds || [])])),
+      equippedFx: typeof raw.equippedFx === 'string' ? raw.equippedFx : 'fx_classic',
       activeStickers: Array.from(new Set(raw.activeStickers || [])),
       daily: {
         date: raw.daily?.date || getTodayKey(nowDate),
@@ -3430,6 +3551,9 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     };
     if (!merged.unlockedIds.includes(merged.equippedHat)) {
       merged.equippedHat = 'hat_classic';
+    }
+    if (!merged.unlockedIds.includes(merged.equippedFx)) {
+      merged.equippedFx = 'fx_classic';
     }
     return merged;
   }
@@ -3574,6 +3698,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       const entry = state.levelProgress[key] || { unlocked: true, passed: false, bestScore: 0, stars: 0 };
       const firstPass = !entry.passed;
       const isNewBest = score > entry.bestScore;
+      // Full bonus only on first clear; replaying an already-passed level awards a small 1-coin bonus to prevent farming
+      const actualBonus = firstPass ? bonus : Math.min(1, bonus);
       entry.unlocked = true;
       entry.passed = true;
       entry.bestScore = Math.max(entry.bestScore, score);
@@ -3591,8 +3717,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         unlockedNextLevelId = id + 1;
       }
 
-      if (bonus > 0) {
-        state.dollarbucks += bonus;
+      if (actualBonus > 0) {
+        state.dollarbucks += actualBonus;
       }
       save();
 
@@ -3602,7 +3728,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         firstPass,
         isNewBest,
         starsEarned: stars,
-        bonusDollarbucks: bonus,
+        bonusDollarbucks: actualBonus,
         unlockedNextLevelId,
         totalDollarbucks: state.dollarbucks,
         isGrandFinale: id === TOTAL_LEVELS,
@@ -3699,6 +3825,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       state.unlockedIds.push(itemId);
       if (item.type === 'hat') {
         state.equippedHat = itemId;
+      } else if (item.type === 'fx') {
+        state.equippedFx = itemId;
       } else if (item.type === 'sticker' && !state.activeStickers.includes(itemId)) {
         state.activeStickers.push(itemId);
       }
@@ -3714,6 +3842,8 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       }
       if (item.type === 'hat') {
         state.equippedHat = itemId;
+      } else if (item.type === 'fx') {
+        state.equippedFx = itemId;
       } else if (item.type === 'sticker') {
         if (state.activeStickers.includes(itemId)) {
           state.activeStickers = state.activeStickers.filter((id) => id !== itemId);
@@ -4154,7 +4284,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         messageEn: reaction.text,
         messageZh: reaction.zh,
         voiceClips: cleanVoiceClips(reaction.voiceKeys),
-        dollarbucks: Math.min(3, 1 + Math.floor(totalOnPlate / 3)),
+        dollarbucks: 1,
         wrongServeCount: 0,
         showFrustrationHint: false,
         hintIngredientIds: [],
@@ -4187,9 +4317,11 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
     if (missing.length === 0 && extra.length === 0) {
       const scene = catalog.getScene(order.sceneId);
-      const modeBonus = order.modeId === 'l2' ? 2 : 0;
-      const eggBonus = order.isEdamameEasterEgg ? 2 : 0;
-      const dollarbucks = (scene.rewardBase || 3) + modeBonus + eggBonus;
+      const baseCoin = scene.rewardBase || 1;
+      const modeBonus = order.modeId === 'l2' ? 1 : 0;
+      const zeroMistakeBonus = (order.wrongServeCount || 0) === 0 ? 1 : 0;
+      const eggBonus = order.isEdamameEasterEgg ? 1 : 0;
+      const dollarbucks = baseCoin + modeBonus + zeroMistakeBonus + eggBonus;
 
       const additionEquation =
         order.items.length === 2
@@ -4945,10 +5077,18 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         playTone(523.25, 0, 0.09, 'triangle', 0.38);
         playTone(659.25, 0.08, 0.09, 'triangle', 0.38);
         playTone(783.99, 0.16, 0.14, 'triangle', 0.4);
-      } else if (stickerId === 'sticker_garland') {
+      } else if (stickerId === 'sticker_garland' || stickerId === 'sticker_rainbow') {
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
           playTone(f, idx * 0.055, 0.22, 'sine', 0.32);
         });
+      } else if (stickerId === 'sticker_butterfly') {
+        playTone(784, 0, 0.1, 'sine', 0.3, 1175);
+        playTone(1175, 0.09, 0.12, 'sine', 0.28, 988);
+      } else if (stickerId === 'sticker_unicorn') {
+        playTone(340, 0, 0.12, 'sawtooth', 0.26, 720);
+        playTone(680, 0.11, 0.15, 'triangle', 0.32, 460);
+      } else if (stickerId === 'sticker_trophy') {
+        playFanfare();
       } else {
         playPop(3);
       }
@@ -5401,6 +5541,30 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             <circle cx="-11" cy="-2" r="2.8" fill="#5B9BD5"/>
             <circle cx="11" cy="-2" r="2.8" fill="#7BC96F"/>
           </g>`;
+      case 'hat_straw':
+        return `
+          <g class="chef-hat" transform="translate(0, -6)">
+            <ellipse cx="0" cy="4" rx="34" ry="8" fill="#F2C879" stroke="#4A3728" stroke-width="2.5"/>
+            <path d="M-19,2 C-18,-18 18,-18 19,2 Z" fill="#F6D58E" stroke="#4A3728" stroke-width="2.5"/>
+            <path d="M-19,-2 Q0,3 19,-2" fill="none" stroke="#E86F8D" stroke-width="4.5" stroke-linecap="round"/>
+          </g>`;
+      case 'hat_sailor':
+        return `
+          <g class="chef-hat" transform="translate(0, -8)">
+            <path d="M-24,2 C-26,-16 26,-16 24,2 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+            <rect x="-22" y="-1" width="44" height="9" rx="4" fill="#2E5B9A" stroke="#4A3728" stroke-width="2.2"/>
+            <circle cx="0" cy="-7" r="4" fill="#F7C948" stroke="#4A3728" stroke-width="1.6"/>
+          </g>`;
+      case 'hat_dino':
+        return `
+          <g class="chef-hat" transform="translate(0, -8)">
+            <path d="M-23,5 C-25,-18 25,-18 23,5 Z" fill="#7BC96F" stroke="#4A3728" stroke-width="2.6"/>
+            <polygon points="-14,-11 -8,-23 -2,-13" fill="#F7C948" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="-2,-13 4,-25 10,-12" fill="#F4A261" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="8,-11 15,-21 19,-8" fill="#F7C948" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="-8" cy="-3" r="2.6" fill="#2D2118"/>
+            <circle cx="8" cy="-3" r="2.6" fill="#2D2118"/>
+          </g>`;
       case 'hat_rainbow':
         return `
           <g class="chef-hat" transform="translate(0, -10)">
@@ -5444,8 +5608,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       getArtDataUri(`char_${charId}_happy`);
 
     if (artUri) {
-      const showSpecialHat =
-        hatId && (hatId === 'hat_french' || hatId === 'hat_crown' || hatId === 'hat_rainbow');
+      const showSpecialHat = Boolean(hatId && hatId !== 'hat_classic');
       const hatBadge = showSpecialHat
         ? `<svg viewBox="-36 -44 72 56" class="bistro-hat-overlay" aria-hidden="true">${renderHatSvg(hatId)}</svg>`
         : '';
@@ -5797,9 +5960,69 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
             <polygon points="124,19 140,16 133,33" fill="#7BC96F" stroke="#4A3728" stroke-width="1.8"/>
             <polygon points="152,13 166,10 160,26" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
           </svg>`;
+      case 'sticker_butterfly':
+        return `
+          <svg viewBox="0 0 72 64" class="sticker-svg sticker-butterfly">
+            <ellipse cx="22" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="50" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="24" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="48" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+            <rect x="33" y="18" width="6" height="32" rx="3" fill="#4A3728"/>
+            <circle cx="21" cy="23" r="4" fill="#FFE07D"/><circle cx="51" cy="23" r="4" fill="#FFE07D"/>
+          </svg>`;
+      case 'sticker_unicorn':
+        return `
+          <svg viewBox="0 0 72 80" class="sticker-svg sticker-unicorn">
+            <path d="M24,74 L26,42 C26,28 46,28 46,42 L48,74 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+            <polygon points="36,4 30,24 42,24" fill="#F7C948" stroke="#4A3728" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M44,26 C54,28 56,40 46,48" fill="none" stroke="#E86F8D" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="32" cy="36" r="2.6" fill="#2D2118"/>
+            <path d="M22,42 Q32,48 40,42" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+      case 'sticker_rainbow':
+        return `
+          <svg viewBox="0 0 96 64" class="sticker-svg sticker-rainbow">
+            <path d="M12,50 A36,36 0 0,1 84,50" fill="none" stroke="#E85A6B" stroke-width="7" stroke-linecap="round"/>
+            <path d="M19,50 A29,29 0 0,1 77,50" fill="none" stroke="#F7C948" stroke-width="7" stroke-linecap="round"/>
+            <path d="M26,50 A22,22 0 0,1 70,50" fill="none" stroke="#7BC96F" stroke-width="7" stroke-linecap="round"/>
+            <path d="M33,50 A15,15 0 0,1 63,50" fill="none" stroke="#5B9BD5" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="14" cy="51" r="8" fill="#FFFFFF" stroke="#4A3728" stroke-width="2"/>
+            <circle cx="82" cy="51" r="8" fill="#FFFFFF" stroke="#4A3728" stroke-width="2"/>
+          </svg>`;
+      case 'sticker_trophy':
+        return `
+          <svg viewBox="0 0 72 80" class="sticker-svg sticker-trophy">
+            <path d="M18,16 L54,16 L48,46 C46,54 26,54 24,46 Z" fill="#F7C948" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M18,22 C8,22 8,38 22,38 M54,22 C64,22 64,38 50,38" fill="none" stroke="#F7C948" stroke-width="5" stroke-linecap="round"/>
+            <rect x="31" y="52" width="10" height="12" fill="#D99B1E" stroke="#4A3728" stroke-width="2.2"/>
+            <rect x="20" y="64" width="32" height="10" rx="4" fill="#8C5B32" stroke="#4A3728" stroke-width="2.4"/>
+            <text x="36" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#FFF8EA">★</text>
+          </svg>`;
       default:
         return '';
     }
+  }
+
+  function renderFxPreviewSvg(fxId) {
+    const iconMap = {
+      fx_classic: '⭐',
+      fx_bubbles: '🫧',
+      fx_rainbow: '🌈',
+      fx_dinosaurs: '🦖',
+      fx_fireworks: '🎆',
+    };
+    const bgMap = {
+      fx_classic: '#FFF3C4',
+      fx_bubbles: '#E3F4FF',
+      fx_rainbow: '#FFEAF2',
+      fx_dinosaurs: '#E8F8E5',
+      fx_fireworks: '#F2E8FF',
+    };
+    return `
+      <svg viewBox="0 0 64 64" class="fx-preview-svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="${bgMap[fxId] || '#FFF3C4'}" stroke="#4A3728" stroke-width="3"/>
+        <text x="32" y="42" text-anchor="middle" font-size="28">${iconMap[fxId] || '✨'}</text>
+      </svg>`;
   }
 
   function renderDollarbuckSvg() {
@@ -5851,7 +6074,40 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
            <path d="M17,34 L32,6 L47,34 Z" fill="#E85A5A" stroke="#4A3728" stroke-width="2.4"/>
          </g>`
       : '';
-    return `${flamingoHtml}${gnomeHtml}${balloonHtml}${garlandHtml}`;
+    const butterflyHtml = stickers.includes('sticker_butterfly')
+      ? `<g class="interactive-sticker" data-sticker="sticker_butterfly" transform="translate(150, 52) scale(0.85)">
+           <ellipse cx="22" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="50" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="24" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="48" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+           <rect x="33" y="18" width="6" height="32" rx="3" fill="#4A3728"/>
+         </g>`
+      : '';
+    const unicornHtml = stickers.includes('sticker_unicorn')
+      ? `<g class="interactive-sticker" data-sticker="sticker_unicorn" transform="translate(198, 178) scale(0.85)">
+           <path d="M24,74 L26,42 C26,28 46,28 46,42 L48,74 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+           <polygon points="36,4 30,24 42,24" fill="#F7C948" stroke="#4A3728" stroke-width="2.2"/>
+           <path d="M44,26 C54,28 56,40 46,48" fill="none" stroke="#E86F8D" stroke-width="6" stroke-linecap="round"/>
+           <circle cx="32" cy="36" r="2.6" fill="#2D2118"/>
+         </g>`
+      : '';
+    const rainbowHtml = stickers.includes('sticker_rainbow')
+      ? `<g class="interactive-sticker" data-sticker="sticker_rainbow" transform="translate(425, 22) scale(1.15)">
+           <path d="M12,50 A36,36 0 0,1 84,50" fill="none" stroke="#E85A6B" stroke-width="6" stroke-linecap="round"/>
+           <path d="M19,50 A29,29 0 0,1 77,50" fill="none" stroke="#F7C948" stroke-width="6" stroke-linecap="round"/>
+           <path d="M26,50 A22,22 0 0,1 70,50" fill="none" stroke="#7BC96F" stroke-width="6" stroke-linecap="round"/>
+           <path d="M33,50 A15,15 0 0,1 63,50" fill="none" stroke="#5B9BD5" stroke-width="6" stroke-linecap="round"/>
+         </g>`
+      : '';
+    const trophyHtml = stickers.includes('sticker_trophy')
+      ? `<g class="interactive-sticker" data-sticker="sticker_trophy" transform="translate(712, 188) scale(0.88)">
+           <path d="M18,16 L54,16 L48,46 C46,54 26,54 24,46 Z" fill="#F7C948" stroke="#4A3728" stroke-width="2.6"/>
+           <rect x="31" y="52" width="10" height="12" fill="#D99B1E" stroke="#4A3728" stroke-width="2.2"/>
+           <rect x="20" y="64" width="32" height="10" rx="4" fill="#8C5B32" stroke="#4A3728" stroke-width="2.4"/>
+           <text x="36" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#FFF8EA">★</text>
+         </g>`
+      : '';
+    return `${flamingoHtml}${gnomeHtml}${balloonHtml}${garlandHtml}${butterflyHtml}${unicornHtml}${rainbowHtml}${trophyHtml}`;
   }
 
   function renderSceneBackgroundSvg(sceneId, activeStickers) {
@@ -6276,6 +6532,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     renderCharacterSvg,
     renderIngredientSvg,
     renderStickerSvg,
+    renderFxPreviewSvg,
     renderDollarbuckSvg,
     renderSceneBackgroundSvg,
     renderVesselSvg,
@@ -6576,6 +6833,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
                     <button class="action-btn secondary" id="exportJsonBtn" type="button">导出 JSON</button>
                     <button class="action-btn primary" id="importJsonBtn" type="button">导入 JSON</button>
                     <button class="action-btn danger-soft" id="resetTodayBtn" type="button">清空今日战报</button>
+                    <button class="action-btn danger-solid" id="resetAllBtn" type="button">清空全部进度</button>
                   </div>
                   <div class="json-status" id="jsonStatus"></div>
                 </section>
@@ -6764,6 +7022,27 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       container.querySelector('#resetTodayBtn').addEventListener('click', () => {
         cb.onResetToday && cb.onResetToday();
         setJsonStatus('今日战报已清零。', false);
+      });
+
+      let confirmResetAllTimer = null;
+      let armedResetAll = false;
+      const resetAllBtn = container.querySelector('#resetAllBtn');
+      resetAllBtn.addEventListener('click', () => {
+        if (!armedResetAll) {
+          armedResetAll = true;
+          resetAllBtn.textContent = '再点一次确认清空！';
+          setJsonStatus('注意：再点一次将清空全部金币、关卡进度与解锁记录！', true);
+          confirmResetAllTimer = setTimeout(() => {
+            armedResetAll = false;
+            resetAllBtn.textContent = '清空全部进度';
+          }, 4000);
+          return;
+        }
+        if (confirmResetAllTimer) clearTimeout(confirmResetAllTimer);
+        armedResetAll = false;
+        resetAllBtn.textContent = '清空全部进度';
+        cb.onResetAll && cb.onResetAll();
+        setJsonStatus('已清空全部记录，恢复到第 1 关和 0 Dollarbucks！', false);
       });
     }
 
@@ -7325,14 +7604,32 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
         }
       }
 
-      // 2. Floating Hearts (full-screen romantic burst for Fancy Restaurant Smoochy Kiss!)
-      const heartTotal = opts.hearts ? 18 : 6;
-      for (let i = 0; i < heartTotal; i++) {
+      // 2. Floating Hearts / Equipped Celebration Magic FX
+      const fxTheme = opts.equippedFx || 'fx_classic';
+      let pool = ['⭐', '✨'];
+      let burstCount = 8;
+      if (opts.hearts) {
+        pool = ['💗', '💖', '💕'];
+        burstCount = 18;
+      } else if (fxTheme === 'fx_bubbles') {
+        pool = ['🫧', '💙', '💛', '✨'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_rainbow') {
+        pool = ['🌈', '✨', '⭐', '🌟'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_dinosaurs') {
+        pool = ['🦖', '🦕', '⭐', '✨'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_fireworks') {
+        pool = ['🎆', '🎇', '🎉', '✨', '⭐'];
+        burstCount = 20;
+      }
+      for (let i = 0; i < burstCount; i++) {
         const heart = document.createElement('div');
-        heart.className = opts.hearts ? 'fx-heart big-heart' : 'fx-sparkle';
-        heart.textContent = opts.hearts ? '💗' : i % 2 === 0 ? '⭐' : '✨';
-        heart.style.left = `${12 + Math.random() * 76}%`;
-        heart.style.top = `${28 + Math.random() * 44}%`;
+        heart.className = opts.hearts || fxTheme === 'fx_fireworks' ? 'fx-heart big-heart' : 'fx-sparkle';
+        heart.textContent = pool[i % pool.length];
+        heart.style.left = `${10 + Math.random() * 80}%`;
+        heart.style.top = `${24 + Math.random() * 48}%`;
         heart.style.animationDelay = `${Math.random() * 420}ms`;
         fxLayer.appendChild(heart);
         setTimeout(() => heart.remove(), 1800);
@@ -7340,33 +7637,68 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
     }
 
     function openShop(profile) {
-      container.querySelector('#shopBalanceText').textContent = `${profile.dollarbucks} Dollarbucks`;
+      const unlockedCount = profile.unlockedIds.length;
+      container.querySelector('#shopBalanceText').textContent = `${profile.dollarbucks} Dollarbucks（已收集 ${unlockedCount} / ${catalog.UNLOCKABLES.length}）`;
       const grid = container.querySelector('#shopGrid');
-      grid.innerHTML = catalog.UNLOCKABLES.map((item) => {
-        const unlocked = profile.unlockedIds.includes(item.id);
-        const equipped =
-          item.type === 'hat' ? profile.equippedHat === item.id : profile.activeStickers.includes(item.id);
-        const affordable = profile.dollarbucks >= item.cost;
-        const preview =
-          item.type === 'hat'
-            ? `<svg viewBox="-36 -46 72 64" class="shop-preview-svg">${scenes.renderHatSvg(item.id)}</svg>`
-            : `<div class="shop-preview-sticker">${scenes.renderStickerSvg(item.id)}</div>`;
 
-        let btnLabel = `${item.cost} $ 解锁`;
-        let btnClass = affordable ? 'action-btn primary' : 'action-btn locked';
-        if (unlocked) {
-          btnLabel = equipped ? (item.type === 'hat' ? '正在戴着 ✓' : '已贴上 ✓') : item.type === 'hat' ? '戴上它' : '贴到餐厅';
-          btnClass = equipped ? 'action-btn equipped' : 'action-btn secondary';
-        }
+      const sections = [
+        { type: 'hat', title: '👒 主厨帽帽（7 款）' },
+        { type: 'sticker', title: '✨ 餐厅互动贴纸（8 款，点一下会唱歌跳舞！）' },
+        { type: 'fx', title: '🎆 魔法庆祝特效（5 款）' },
+      ];
 
-        return `
-          <div class="shop-item ${unlocked ? 'is-unlocked' : ''} ${equipped ? 'is-equipped' : ''}">
-            <div class="shop-preview">${preview}</div>
-            <div class="shop-item-name">${item.nameZh}</div>
-            <div class="shop-item-en">${item.nameEn}</div>
-            <button class="${btnClass}" data-shop-id="${item.id}" type="button">${btnLabel}</button>
-          </div>`;
-      }).join('');
+      grid.innerHTML = sections
+        .map((sec) => {
+          const items = catalog.UNLOCKABLES.filter((u) => u.type === sec.type);
+          return `
+            <div class="shop-section">
+              <h3 class="shop-sec-title">${sec.title}</h3>
+              <div class="shop-sec-grid">
+                ${items
+                  .map((item) => {
+                    const unlocked = profile.unlockedIds.includes(item.id);
+                    const equipped =
+                      item.type === 'hat'
+                        ? profile.equippedHat === item.id
+                        : item.type === 'fx'
+                          ? (profile.equippedFx || 'fx_classic') === item.id
+                          : profile.activeStickers.includes(item.id);
+                    const affordable = profile.dollarbucks >= item.cost;
+                    const preview =
+                      item.type === 'hat'
+                        ? `<svg viewBox="-36 -46 72 64" class="shop-preview-svg">${scenes.renderHatSvg(item.id)}</svg>`
+                        : item.type === 'fx'
+                          ? `<div class="shop-preview-sticker">${scenes.renderFxPreviewSvg(item.id)}</div>`
+                          : `<div class="shop-preview-sticker">${scenes.renderStickerSvg(item.id)}</div>`;
+
+                    let btnLabel = `${item.cost} $ 解锁`;
+                    let btnClass = affordable ? 'action-btn primary' : 'action-btn locked';
+                    if (unlocked) {
+                      btnLabel = equipped
+                        ? item.type === 'sticker'
+                          ? '已贴上 ✓'
+                          : '使用中 ✓'
+                        : item.type === 'hat'
+                          ? '戴上它'
+                          : item.type === 'fx'
+                            ? '启用特效'
+                            : '贴到餐厅';
+                      btnClass = equipped ? 'action-btn equipped' : 'action-btn secondary';
+                    }
+
+                    return `
+                      <div class="shop-item ${unlocked ? 'is-unlocked' : ''} ${equipped ? 'is-equipped' : ''}">
+                        <div class="shop-preview">${preview}</div>
+                        <div class="shop-item-name">${item.nameZh}</div>
+                        <div class="shop-item-en">${item.nameEn}</div>
+                        <button class="${btnClass}" data-shop-id="${item.id}" type="button">${btnLabel}</button>
+                      </div>`;
+                  })
+                  .join('')}
+              </div>
+            </div>`;
+        })
+        .join('');
 
       grid.querySelectorAll('button[data-shop-id]').forEach((btn) => {
         btn.addEventListener('click', () => cb.onShopAction && cb.onShopAction(btn.dataset.shopId));
@@ -8435,7 +8767,11 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
           renderAll();
           audio.playSpicySteam();
           ui.playSpicyComedyFx();
-          ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: false });
+          ui.playCelebrationFx({
+            dollarbucks: result.dollarbucks,
+            hearts: false,
+            equippedFx: profile.equippedFx,
+          });
           setTimeout(() => {
             if (roundToken.isValid(myToken)) audio.playCoin();
           }, 350);
@@ -8458,10 +8794,18 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
 
           if (scene.id === 'fancy' && result.status === 'exact') {
             audio.playKiss();
-            ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: true });
+            ui.playCelebrationFx({
+              dollarbucks: result.dollarbucks,
+              hearts: true,
+              equippedFx: profile.equippedFx,
+            });
           } else {
             audio.playFanfare();
-            ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: result.customerMood === 'love' });
+            ui.playCelebrationFx({
+              dollarbucks: result.dollarbucks,
+              hearts: result.customerMood === 'love',
+              equippedFx: profile.equippedFx,
+            });
           }
 
           setTimeout(() => {
@@ -8697,6 +9041,17 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
+    function handleResetAll() {
+      const updated = profileStore.resetAll();
+      audio.setBgmEnabled(updated.bgmEnabled);
+      audio.setVoiceEnabled(updated.voiceEnabled);
+      previousSignature = '';
+      fancyTurnIndex = 0;
+      fortuneIndex = 0;
+      ui.openParentPanel(updated);
+      startNewRound({ triggerPhoneIfFancy: false, speak: false, resetLevelProgress: true });
+    }
+
     function handleTapSticker(stickerId) {
       unlockAudioOnce();
       audio.playStickerSfx(stickerId);
@@ -8790,6 +9145,7 @@ window.ART_DATA = {"bg_bbq":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQABLAEsAAD/
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,
+      onResetAll: handleResetAll,
       onTapSticker: handleTapSticker,
       onOpenPictureBook: handleOpenPictureBook,
       onSpeakBookIngredient: handleSpeakBookIngredient,

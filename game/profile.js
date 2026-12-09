@@ -50,8 +50,9 @@
       voiceEnabled: true,
       dollarbucks: 0,
       totalOrdersCompleted: 0,
-      unlockedIds: ['hat_classic'],
+      unlockedIds: ['hat_classic', 'fx_classic'],
       equippedHat: 'hat_classic',
+      equippedFx: 'fx_classic',
       activeStickers: [],
       levelProgress: createDefaultLevelProgress(),
       daily: {
@@ -228,7 +229,8 @@
       voiceEnabled: raw.voiceEnabled !== undefined ? Boolean(raw.voiceEnabled) : true,
       dollarbucks: Math.max(0, Math.floor(raw.dollarbucks || 0)),
       totalOrdersCompleted: Math.max(0, Math.floor(raw.totalOrdersCompleted || 0)),
-      unlockedIds: Array.from(new Set(['hat_classic', ...(raw.unlockedIds || [])])),
+      unlockedIds: Array.from(new Set(['hat_classic', 'fx_classic', ...(raw.unlockedIds || [])])),
+      equippedFx: typeof raw.equippedFx === 'string' ? raw.equippedFx : 'fx_classic',
       activeStickers: Array.from(new Set(raw.activeStickers || [])),
       daily: {
         date: raw.daily?.date || getTodayKey(nowDate),
@@ -240,6 +242,9 @@
     };
     if (!merged.unlockedIds.includes(merged.equippedHat)) {
       merged.equippedHat = 'hat_classic';
+    }
+    if (!merged.unlockedIds.includes(merged.equippedFx)) {
+      merged.equippedFx = 'fx_classic';
     }
     return merged;
   }
@@ -384,6 +389,8 @@
       const entry = state.levelProgress[key] || { unlocked: true, passed: false, bestScore: 0, stars: 0 };
       const firstPass = !entry.passed;
       const isNewBest = score > entry.bestScore;
+      // Full bonus only on first clear; replaying an already-passed level awards a small 1-coin bonus to prevent farming
+      const actualBonus = firstPass ? bonus : Math.min(1, bonus);
       entry.unlocked = true;
       entry.passed = true;
       entry.bestScore = Math.max(entry.bestScore, score);
@@ -401,8 +408,8 @@
         unlockedNextLevelId = id + 1;
       }
 
-      if (bonus > 0) {
-        state.dollarbucks += bonus;
+      if (actualBonus > 0) {
+        state.dollarbucks += actualBonus;
       }
       save();
 
@@ -412,7 +419,7 @@
         firstPass,
         isNewBest,
         starsEarned: stars,
-        bonusDollarbucks: bonus,
+        bonusDollarbucks: actualBonus,
         unlockedNextLevelId,
         totalDollarbucks: state.dollarbucks,
         isGrandFinale: id === TOTAL_LEVELS,
@@ -509,6 +516,8 @@
       state.unlockedIds.push(itemId);
       if (item.type === 'hat') {
         state.equippedHat = itemId;
+      } else if (item.type === 'fx') {
+        state.equippedFx = itemId;
       } else if (item.type === 'sticker' && !state.activeStickers.includes(itemId)) {
         state.activeStickers.push(itemId);
       }
@@ -524,6 +533,8 @@
       }
       if (item.type === 'hat') {
         state.equippedHat = itemId;
+      } else if (item.type === 'fx') {
+        state.equippedFx = itemId;
       } else if (item.type === 'sticker') {
         if (state.activeStickers.includes(itemId)) {
           state.activeStickers = state.activeStickers.filter((id) => id !== itemId);

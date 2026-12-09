@@ -475,7 +475,11 @@
           renderAll();
           audio.playSpicySteam();
           ui.playSpicyComedyFx();
-          ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: false });
+          ui.playCelebrationFx({
+            dollarbucks: result.dollarbucks,
+            hearts: false,
+            equippedFx: profile.equippedFx,
+          });
           setTimeout(() => {
             if (roundToken.isValid(myToken)) audio.playCoin();
           }, 350);
@@ -498,10 +502,18 @@
 
           if (scene.id === 'fancy' && result.status === 'exact') {
             audio.playKiss();
-            ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: true });
+            ui.playCelebrationFx({
+              dollarbucks: result.dollarbucks,
+              hearts: true,
+              equippedFx: profile.equippedFx,
+            });
           } else {
             audio.playFanfare();
-            ui.playCelebrationFx({ dollarbucks: result.dollarbucks, hearts: result.customerMood === 'love' });
+            ui.playCelebrationFx({
+              dollarbucks: result.dollarbucks,
+              hearts: result.customerMood === 'love',
+              equippedFx: profile.equippedFx,
+            });
           }
 
           setTimeout(() => {
@@ -737,6 +749,17 @@
       startNewRound({ triggerPhoneIfFancy: false, speak: false });
     }
 
+    function handleResetAll() {
+      const updated = profileStore.resetAll();
+      audio.setBgmEnabled(updated.bgmEnabled);
+      audio.setVoiceEnabled(updated.voiceEnabled);
+      previousSignature = '';
+      fancyTurnIndex = 0;
+      fortuneIndex = 0;
+      ui.openParentPanel(updated);
+      startNewRound({ triggerPhoneIfFancy: false, speak: false, resetLevelProgress: true });
+    }
+
     function handleTapSticker(stickerId) {
       unlockAudioOnce();
       audio.playStickerSfx(stickerId);
@@ -830,6 +853,7 @@
       onExportProfile: handleExportProfile,
       onImportProfile: handleImportProfile,
       onResetToday: handleResetToday,
+      onResetAll: handleResetAll,
       onTapSticker: handleTapSticker,
       onOpenPictureBook: handleOpenPictureBook,
       onSpeakBookIngredient: handleSpeakBookIngredient,

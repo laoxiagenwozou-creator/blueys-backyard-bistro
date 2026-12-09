@@ -330,7 +330,7 @@
         messageEn: reaction.text,
         messageZh: reaction.zh,
         voiceClips: cleanVoiceClips(reaction.voiceKeys),
-        dollarbucks: Math.min(3, 1 + Math.floor(totalOnPlate / 3)),
+        dollarbucks: 1,
         wrongServeCount: 0,
         showFrustrationHint: false,
         hintIngredientIds: [],
@@ -363,9 +363,11 @@
 
     if (missing.length === 0 && extra.length === 0) {
       const scene = catalog.getScene(order.sceneId);
-      const modeBonus = order.modeId === 'l2' ? 2 : 0;
-      const eggBonus = order.isEdamameEasterEgg ? 2 : 0;
-      const dollarbucks = (scene.rewardBase || 3) + modeBonus + eggBonus;
+      const baseCoin = scene.rewardBase || 1;
+      const modeBonus = order.modeId === 'l2' ? 1 : 0;
+      const zeroMistakeBonus = (order.wrongServeCount || 0) === 0 ? 1 : 0;
+      const eggBonus = order.isEdamameEasterEgg ? 1 : 0;
+      const dollarbucks = baseCoin + modeBonus + zeroMistakeBonus + eggBonus;
 
       const additionEquation =
         order.items.length === 2

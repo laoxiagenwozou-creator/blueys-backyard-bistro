@@ -280,6 +280,7 @@
                     <button class="action-btn secondary" id="exportJsonBtn" type="button">导出 JSON</button>
                     <button class="action-btn primary" id="importJsonBtn" type="button">导入 JSON</button>
                     <button class="action-btn danger-soft" id="resetTodayBtn" type="button">清空今日战报</button>
+                    <button class="action-btn danger-solid" id="resetAllBtn" type="button">清空全部进度</button>
                   </div>
                   <div class="json-status" id="jsonStatus"></div>
                 </section>
@@ -468,6 +469,27 @@
       container.querySelector('#resetTodayBtn').addEventListener('click', () => {
         cb.onResetToday && cb.onResetToday();
         setJsonStatus('今日战报已清零。', false);
+      });
+
+      let confirmResetAllTimer = null;
+      let armedResetAll = false;
+      const resetAllBtn = container.querySelector('#resetAllBtn');
+      resetAllBtn.addEventListener('click', () => {
+        if (!armedResetAll) {
+          armedResetAll = true;
+          resetAllBtn.textContent = '再点一次确认清空！';
+          setJsonStatus('注意：再点一次将清空全部金币、关卡进度与解锁记录！', true);
+          confirmResetAllTimer = setTimeout(() => {
+            armedResetAll = false;
+            resetAllBtn.textContent = '清空全部进度';
+          }, 4000);
+          return;
+        }
+        if (confirmResetAllTimer) clearTimeout(confirmResetAllTimer);
+        armedResetAll = false;
+        resetAllBtn.textContent = '清空全部进度';
+        cb.onResetAll && cb.onResetAll();
+        setJsonStatus('已清空全部记录，恢复到第 1 关和 0 Dollarbucks！', false);
       });
     }
 
@@ -1029,14 +1051,32 @@
         }
       }
 
-      // 2. Floating Hearts (full-screen romantic burst for Fancy Restaurant Smoochy Kiss!)
-      const heartTotal = opts.hearts ? 18 : 6;
-      for (let i = 0; i < heartTotal; i++) {
+      // 2. Floating Hearts / Equipped Celebration Magic FX
+      const fxTheme = opts.equippedFx || 'fx_classic';
+      let pool = ['⭐', '✨'];
+      let burstCount = 8;
+      if (opts.hearts) {
+        pool = ['💗', '💖', '💕'];
+        burstCount = 18;
+      } else if (fxTheme === 'fx_bubbles') {
+        pool = ['🫧', '💙', '💛', '✨'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_rainbow') {
+        pool = ['🌈', '✨', '⭐', '🌟'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_dinosaurs') {
+        pool = ['🦖', '🦕', '⭐', '✨'];
+        burstCount = 14;
+      } else if (fxTheme === 'fx_fireworks') {
+        pool = ['🎆', '🎇', '🎉', '✨', '⭐'];
+        burstCount = 20;
+      }
+      for (let i = 0; i < burstCount; i++) {
         const heart = document.createElement('div');
-        heart.className = opts.hearts ? 'fx-heart big-heart' : 'fx-sparkle';
-        heart.textContent = opts.hearts ? '💗' : i % 2 === 0 ? '⭐' : '✨';
-        heart.style.left = `${12 + Math.random() * 76}%`;
-        heart.style.top = `${28 + Math.random() * 44}%`;
+        heart.className = opts.hearts || fxTheme === 'fx_fireworks' ? 'fx-heart big-heart' : 'fx-sparkle';
+        heart.textContent = pool[i % pool.length];
+        heart.style.left = `${10 + Math.random() * 80}%`;
+        heart.style.top = `${24 + Math.random() * 48}%`;
         heart.style.animationDelay = `${Math.random() * 420}ms`;
         fxLayer.appendChild(heart);
         setTimeout(() => heart.remove(), 1800);
@@ -1044,33 +1084,68 @@
     }
 
     function openShop(profile) {
-      container.querySelector('#shopBalanceText').textContent = `${profile.dollarbucks} Dollarbucks`;
+      const unlockedCount = profile.unlockedIds.length;
+      container.querySelector('#shopBalanceText').textContent = `${profile.dollarbucks} Dollarbucks（已收集 ${unlockedCount} / ${catalog.UNLOCKABLES.length}）`;
       const grid = container.querySelector('#shopGrid');
-      grid.innerHTML = catalog.UNLOCKABLES.map((item) => {
-        const unlocked = profile.unlockedIds.includes(item.id);
-        const equipped =
-          item.type === 'hat' ? profile.equippedHat === item.id : profile.activeStickers.includes(item.id);
-        const affordable = profile.dollarbucks >= item.cost;
-        const preview =
-          item.type === 'hat'
-            ? `<svg viewBox="-36 -46 72 64" class="shop-preview-svg">${scenes.renderHatSvg(item.id)}</svg>`
-            : `<div class="shop-preview-sticker">${scenes.renderStickerSvg(item.id)}</div>`;
 
-        let btnLabel = `${item.cost} $ 解锁`;
-        let btnClass = affordable ? 'action-btn primary' : 'action-btn locked';
-        if (unlocked) {
-          btnLabel = equipped ? (item.type === 'hat' ? '正在戴着 ✓' : '已贴上 ✓') : item.type === 'hat' ? '戴上它' : '贴到餐厅';
-          btnClass = equipped ? 'action-btn equipped' : 'action-btn secondary';
-        }
+      const sections = [
+        { type: 'hat', title: '👒 主厨帽帽（7 款）' },
+        { type: 'sticker', title: '✨ 餐厅互动贴纸（8 款，点一下会唱歌跳舞！）' },
+        { type: 'fx', title: '🎆 魔法庆祝特效（5 款）' },
+      ];
 
-        return `
-          <div class="shop-item ${unlocked ? 'is-unlocked' : ''} ${equipped ? 'is-equipped' : ''}">
-            <div class="shop-preview">${preview}</div>
-            <div class="shop-item-name">${item.nameZh}</div>
-            <div class="shop-item-en">${item.nameEn}</div>
-            <button class="${btnClass}" data-shop-id="${item.id}" type="button">${btnLabel}</button>
-          </div>`;
-      }).join('');
+      grid.innerHTML = sections
+        .map((sec) => {
+          const items = catalog.UNLOCKABLES.filter((u) => u.type === sec.type);
+          return `
+            <div class="shop-section">
+              <h3 class="shop-sec-title">${sec.title}</h3>
+              <div class="shop-sec-grid">
+                ${items
+                  .map((item) => {
+                    const unlocked = profile.unlockedIds.includes(item.id);
+                    const equipped =
+                      item.type === 'hat'
+                        ? profile.equippedHat === item.id
+                        : item.type === 'fx'
+                          ? (profile.equippedFx || 'fx_classic') === item.id
+                          : profile.activeStickers.includes(item.id);
+                    const affordable = profile.dollarbucks >= item.cost;
+                    const preview =
+                      item.type === 'hat'
+                        ? `<svg viewBox="-36 -46 72 64" class="shop-preview-svg">${scenes.renderHatSvg(item.id)}</svg>`
+                        : item.type === 'fx'
+                          ? `<div class="shop-preview-sticker">${scenes.renderFxPreviewSvg(item.id)}</div>`
+                          : `<div class="shop-preview-sticker">${scenes.renderStickerSvg(item.id)}</div>`;
+
+                    let btnLabel = `${item.cost} $ 解锁`;
+                    let btnClass = affordable ? 'action-btn primary' : 'action-btn locked';
+                    if (unlocked) {
+                      btnLabel = equipped
+                        ? item.type === 'sticker'
+                          ? '已贴上 ✓'
+                          : '使用中 ✓'
+                        : item.type === 'hat'
+                          ? '戴上它'
+                          : item.type === 'fx'
+                            ? '启用特效'
+                            : '贴到餐厅';
+                      btnClass = equipped ? 'action-btn equipped' : 'action-btn secondary';
+                    }
+
+                    return `
+                      <div class="shop-item ${unlocked ? 'is-unlocked' : ''} ${equipped ? 'is-equipped' : ''}">
+                        <div class="shop-preview">${preview}</div>
+                        <div class="shop-item-name">${item.nameZh}</div>
+                        <div class="shop-item-en">${item.nameEn}</div>
+                        <button class="${btnClass}" data-shop-id="${item.id}" type="button">${btnLabel}</button>
+                      </div>`;
+                  })
+                  .join('')}
+              </div>
+            </div>`;
+        })
+        .join('');
 
       grid.querySelectorAll('button[data-shop-id]').forEach((btn) => {
         btn.addEventListener('click', () => cb.onShopAction && cb.onShopAction(btn.dataset.shopId));

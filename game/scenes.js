@@ -33,6 +33,30 @@
             <circle cx="-11" cy="-2" r="2.8" fill="#5B9BD5"/>
             <circle cx="11" cy="-2" r="2.8" fill="#7BC96F"/>
           </g>`;
+      case 'hat_straw':
+        return `
+          <g class="chef-hat" transform="translate(0, -6)">
+            <ellipse cx="0" cy="4" rx="34" ry="8" fill="#F2C879" stroke="#4A3728" stroke-width="2.5"/>
+            <path d="M-19,2 C-18,-18 18,-18 19,2 Z" fill="#F6D58E" stroke="#4A3728" stroke-width="2.5"/>
+            <path d="M-19,-2 Q0,3 19,-2" fill="none" stroke="#E86F8D" stroke-width="4.5" stroke-linecap="round"/>
+          </g>`;
+      case 'hat_sailor':
+        return `
+          <g class="chef-hat" transform="translate(0, -8)">
+            <path d="M-24,2 C-26,-16 26,-16 24,2 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+            <rect x="-22" y="-1" width="44" height="9" rx="4" fill="#2E5B9A" stroke="#4A3728" stroke-width="2.2"/>
+            <circle cx="0" cy="-7" r="4" fill="#F7C948" stroke="#4A3728" stroke-width="1.6"/>
+          </g>`;
+      case 'hat_dino':
+        return `
+          <g class="chef-hat" transform="translate(0, -8)">
+            <path d="M-23,5 C-25,-18 25,-18 23,5 Z" fill="#7BC96F" stroke="#4A3728" stroke-width="2.6"/>
+            <polygon points="-14,-11 -8,-23 -2,-13" fill="#F7C948" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="-2,-13 4,-25 10,-12" fill="#F4A261" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="8,-11 15,-21 19,-8" fill="#F7C948" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="-8" cy="-3" r="2.6" fill="#2D2118"/>
+            <circle cx="8" cy="-3" r="2.6" fill="#2D2118"/>
+          </g>`;
       case 'hat_rainbow':
         return `
           <g class="chef-hat" transform="translate(0, -10)">
@@ -76,8 +100,7 @@
       getArtDataUri(`char_${charId}_happy`);
 
     if (artUri) {
-      const showSpecialHat =
-        hatId && (hatId === 'hat_french' || hatId === 'hat_crown' || hatId === 'hat_rainbow');
+      const showSpecialHat = Boolean(hatId && hatId !== 'hat_classic');
       const hatBadge = showSpecialHat
         ? `<svg viewBox="-36 -44 72 56" class="bistro-hat-overlay" aria-hidden="true">${renderHatSvg(hatId)}</svg>`
         : '';
@@ -429,9 +452,69 @@
             <polygon points="124,19 140,16 133,33" fill="#7BC96F" stroke="#4A3728" stroke-width="1.8"/>
             <polygon points="152,13 166,10 160,26" fill="#F7C948" stroke="#4A3728" stroke-width="1.8"/>
           </svg>`;
+      case 'sticker_butterfly':
+        return `
+          <svg viewBox="0 0 72 64" class="sticker-svg sticker-butterfly">
+            <ellipse cx="22" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="50" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="24" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+            <ellipse cx="48" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+            <rect x="33" y="18" width="6" height="32" rx="3" fill="#4A3728"/>
+            <circle cx="21" cy="23" r="4" fill="#FFE07D"/><circle cx="51" cy="23" r="4" fill="#FFE07D"/>
+          </svg>`;
+      case 'sticker_unicorn':
+        return `
+          <svg viewBox="0 0 72 80" class="sticker-svg sticker-unicorn">
+            <path d="M24,74 L26,42 C26,28 46,28 46,42 L48,74 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+            <polygon points="36,4 30,24 42,24" fill="#F7C948" stroke="#4A3728" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M44,26 C54,28 56,40 46,48" fill="none" stroke="#E86F8D" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="32" cy="36" r="2.6" fill="#2D2118"/>
+            <path d="M22,42 Q32,48 40,42" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`;
+      case 'sticker_rainbow':
+        return `
+          <svg viewBox="0 0 96 64" class="sticker-svg sticker-rainbow">
+            <path d="M12,50 A36,36 0 0,1 84,50" fill="none" stroke="#E85A6B" stroke-width="7" stroke-linecap="round"/>
+            <path d="M19,50 A29,29 0 0,1 77,50" fill="none" stroke="#F7C948" stroke-width="7" stroke-linecap="round"/>
+            <path d="M26,50 A22,22 0 0,1 70,50" fill="none" stroke="#7BC96F" stroke-width="7" stroke-linecap="round"/>
+            <path d="M33,50 A15,15 0 0,1 63,50" fill="none" stroke="#5B9BD5" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="14" cy="51" r="8" fill="#FFFFFF" stroke="#4A3728" stroke-width="2"/>
+            <circle cx="82" cy="51" r="8" fill="#FFFFFF" stroke="#4A3728" stroke-width="2"/>
+          </svg>`;
+      case 'sticker_trophy':
+        return `
+          <svg viewBox="0 0 72 80" class="sticker-svg sticker-trophy">
+            <path d="M18,16 L54,16 L48,46 C46,54 26,54 24,46 Z" fill="#F7C948" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M18,22 C8,22 8,38 22,38 M54,22 C64,22 64,38 50,38" fill="none" stroke="#F7C948" stroke-width="5" stroke-linecap="round"/>
+            <rect x="31" y="52" width="10" height="12" fill="#D99B1E" stroke="#4A3728" stroke-width="2.2"/>
+            <rect x="20" y="64" width="32" height="10" rx="4" fill="#8C5B32" stroke="#4A3728" stroke-width="2.4"/>
+            <text x="36" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#FFF8EA">★</text>
+          </svg>`;
       default:
         return '';
     }
+  }
+
+  function renderFxPreviewSvg(fxId) {
+    const iconMap = {
+      fx_classic: '⭐',
+      fx_bubbles: '🫧',
+      fx_rainbow: '🌈',
+      fx_dinosaurs: '🦖',
+      fx_fireworks: '🎆',
+    };
+    const bgMap = {
+      fx_classic: '#FFF3C4',
+      fx_bubbles: '#E3F4FF',
+      fx_rainbow: '#FFEAF2',
+      fx_dinosaurs: '#E8F8E5',
+      fx_fireworks: '#F2E8FF',
+    };
+    return `
+      <svg viewBox="0 0 64 64" class="fx-preview-svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="${bgMap[fxId] || '#FFF3C4'}" stroke="#4A3728" stroke-width="3"/>
+        <text x="32" y="42" text-anchor="middle" font-size="28">${iconMap[fxId] || '✨'}</text>
+      </svg>`;
   }
 
   function renderDollarbuckSvg() {
@@ -483,7 +566,40 @@
            <path d="M17,34 L32,6 L47,34 Z" fill="#E85A5A" stroke="#4A3728" stroke-width="2.4"/>
          </g>`
       : '';
-    return `${flamingoHtml}${gnomeHtml}${balloonHtml}${garlandHtml}`;
+    const butterflyHtml = stickers.includes('sticker_butterfly')
+      ? `<g class="interactive-sticker" data-sticker="sticker_butterfly" transform="translate(150, 52) scale(0.85)">
+           <ellipse cx="22" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="50" cy="24" rx="16" ry="13" fill="#5B9BD5" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="24" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+           <ellipse cx="48" cy="42" rx="12" ry="10" fill="#8FD3F4" stroke="#4A3728" stroke-width="2.4"/>
+           <rect x="33" y="18" width="6" height="32" rx="3" fill="#4A3728"/>
+         </g>`
+      : '';
+    const unicornHtml = stickers.includes('sticker_unicorn')
+      ? `<g class="interactive-sticker" data-sticker="sticker_unicorn" transform="translate(198, 178) scale(0.85)">
+           <path d="M24,74 L26,42 C26,28 46,28 46,42 L48,74 Z" fill="#FFFFFF" stroke="#4A3728" stroke-width="2.5"/>
+           <polygon points="36,4 30,24 42,24" fill="#F7C948" stroke="#4A3728" stroke-width="2.2"/>
+           <path d="M44,26 C54,28 56,40 46,48" fill="none" stroke="#E86F8D" stroke-width="6" stroke-linecap="round"/>
+           <circle cx="32" cy="36" r="2.6" fill="#2D2118"/>
+         </g>`
+      : '';
+    const rainbowHtml = stickers.includes('sticker_rainbow')
+      ? `<g class="interactive-sticker" data-sticker="sticker_rainbow" transform="translate(425, 22) scale(1.15)">
+           <path d="M12,50 A36,36 0 0,1 84,50" fill="none" stroke="#E85A6B" stroke-width="6" stroke-linecap="round"/>
+           <path d="M19,50 A29,29 0 0,1 77,50" fill="none" stroke="#F7C948" stroke-width="6" stroke-linecap="round"/>
+           <path d="M26,50 A22,22 0 0,1 70,50" fill="none" stroke="#7BC96F" stroke-width="6" stroke-linecap="round"/>
+           <path d="M33,50 A15,15 0 0,1 63,50" fill="none" stroke="#5B9BD5" stroke-width="6" stroke-linecap="round"/>
+         </g>`
+      : '';
+    const trophyHtml = stickers.includes('sticker_trophy')
+      ? `<g class="interactive-sticker" data-sticker="sticker_trophy" transform="translate(712, 188) scale(0.88)">
+           <path d="M18,16 L54,16 L48,46 C46,54 26,54 24,46 Z" fill="#F7C948" stroke="#4A3728" stroke-width="2.6"/>
+           <rect x="31" y="52" width="10" height="12" fill="#D99B1E" stroke="#4A3728" stroke-width="2.2"/>
+           <rect x="20" y="64" width="32" height="10" rx="4" fill="#8C5B32" stroke="#4A3728" stroke-width="2.4"/>
+           <text x="36" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#FFF8EA">★</text>
+         </g>`
+      : '';
+    return `${flamingoHtml}${gnomeHtml}${balloonHtml}${garlandHtml}${butterflyHtml}${unicornHtml}${rainbowHtml}${trophyHtml}`;
   }
 
   function renderSceneBackgroundSvg(sceneId, activeStickers) {
@@ -908,6 +1024,7 @@
     renderCharacterSvg,
     renderIngredientSvg,
     renderStickerSvg,
+    renderFxPreviewSvg,
     renderDollarbuckSvg,
     renderSceneBackgroundSvg,
     renderVesselSvg,

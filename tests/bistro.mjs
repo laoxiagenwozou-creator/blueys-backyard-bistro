@@ -223,7 +223,8 @@ await runTest('3. Serve evaluation: exact match, missing/extra hints, and anti-f
   assert.equal(resOk.matched, true);
   assert.equal(resOk.clearPlate, true);
   assert.equal(resOk.additionEquation, '2 + 1 = 3');
-  assert.ok(resOk.dollarbucks >= 3);
+  // Rebalanced economy: bbq base 1 (wrongServeCount=1 -> no zero-mistake bonus) => 1 Dollarbuck
+  assert.ok(resOk.dollarbucks >= 1 && resOk.dollarbucks <= 3);
 
   // M2 check: voiceClips must NEVER contain empty strings or falsy items even with unknown ingredients
   for (const r of [res1, res2, resExtra, resOk]) {
@@ -283,29 +284,46 @@ await runTest('5. Dollarbucks settlement, unlockables purchase, and anti-double-
   // Rapid second click must be blocked!
   assert.equal(lock.acquire(), false);
 
-  // Award only once while locked
+  // Award 10 Dollarbucks to unlock French chef hat (rebalanced cost: 10 $)
   const award = store.awardOrderCompletion({
-    dollarbucks: 6,
+    dollarbucks: 10,
     sceneId: 'fancy',
     words: ['cheese', 'bread', 'thank you'],
   });
-  assert.equal(award.totalDollarbucks, 6);
+  assert.equal(award.totalDollarbucks, 10);
   assert.equal(award.ordersCompletedToday, 1);
 
   // Release after celebration
   lock.release();
   assert.equal(lock.isLocked(), false);
 
-  // Unlock French chef hat costing 6 Dollarbucks
+  // Unlock French chef hat costing 10 Dollarbucks
   const unlockOk = store.unlockItem('hat_french');
   assert.equal(unlockOk.ok, true);
   assert.equal(store.getState().dollarbucks, 0);
   assert.equal(store.getState().equippedHat, 'hat_french');
 
-  // Cannot unlock expensive crown when broke
+  // Cannot unlock expensive crown (24 $) when broke
   const unlockFail = store.unlockItem('hat_crown');
   assert.equal(unlockFail.ok, false);
   assert.equal(unlockFail.reason, 'insufficient_dollarbucks');
+
+  // Shop catalog expanded to 20 items across hats (7), stickers (8), and celebration FX (5)
+  assert.equal(Catalog.UNLOCKABLES.length, 20, 'Shop must have 20 unlockable items');
+  assert.equal(Catalog.UNLOCKABLES.filter((u) => u.type === 'hat').length, 7);
+  assert.equal(Catalog.UNLOCKABLES.filter((u) => u.type === 'sticker').length, 8);
+  assert.equal(Catalog.UNLOCKABLES.filter((u) => u.type === 'fx').length, 5);
+
+  // Unlock & equip a new Celebration FX item and resetAll() wipes everything back to fresh L1 & 0 $
+  store.awardOrderCompletion({ dollarbucks: 20, sceneId: 'bbq' });
+  assert.equal(store.unlockItem('fx_bubbles').ok, true);
+  assert.equal(store.getState().equippedFx, 'fx_bubbles');
+  const wiped = store.resetAll();
+  assert.equal(wiped.dollarbucks, 0);
+  assert.equal(wiped.activeLevelId, 1);
+  assert.equal(wiped.equippedHat, 'hat_classic');
+  assert.equal(wiped.equippedFx, 'fx_classic');
+  assert.equal(wiped.levelProgress['2'].unlocked, false);
 });
 
 // 6. Profile Persistence (`bluey-bistro-v1`), Export/Import Validation & Failure Rollback
@@ -874,14 +892,22 @@ await runTest('16. order.js scoring rules, star ratings, level completion, and n
   assert.equal(store.isLevelUnlocked(1), true);
   assert.equal(store.isLevelUnlocked(2), false);
 
-  const clr = store.recordLevelCompletion(1, { score: 40, stars: 3, bonusDollarbucks: 3 });
+  const clr = store.recordLevelCompletion(1, { score: 40, stars: 3, bonusDollarbucks: 2 });
   assert.equal(clr.ok, true);
+  assert.equal(clr.firstPass, true);
+  assert.equal(clr.bonusDollarbucks, 2);
   assert.equal(clr.unlockedNextLevelId, 2);
   assert.equal(clr.isGrandFinale, false);
   assert.equal(store.isLevelUnlocked(2), true);
   assert.equal(store.getState().levelProgress['1'].passed, true);
   assert.equal(store.getState().levelProgress['1'].stars, 3);
   assert.equal(store.getState().levelProgress['1'].bestScore, 40);
+  assert.equal(store.getState().dollarbucks, 2);
+
+  // Replaying an already-passed level caps replay bonus at 1 Dollarbuck (anti-farming)
+  const replay = store.recordLevelCompletion(1, { score: 45, stars: 3, bonusDollarbucks: 2 });
+  assert.equal(replay.firstPass, false);
+  assert.equal(replay.bonusDollarbucks, 1);
   assert.equal(store.getState().dollarbucks, 3);
 
   // L16 marks Grand Finale

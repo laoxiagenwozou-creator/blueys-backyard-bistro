@@ -603,10 +603,18 @@
         playTone(523.25, 0, 0.09, 'triangle', 0.38);
         playTone(659.25, 0.08, 0.09, 'triangle', 0.38);
         playTone(783.99, 0.16, 0.14, 'triangle', 0.4);
-      } else if (stickerId === 'sticker_garland') {
+      } else if (stickerId === 'sticker_garland' || stickerId === 'sticker_rainbow') {
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
           playTone(f, idx * 0.055, 0.22, 'sine', 0.32);
         });
+      } else if (stickerId === 'sticker_butterfly') {
+        playTone(784, 0, 0.1, 'sine', 0.3, 1175);
+        playTone(1175, 0.09, 0.12, 'sine', 0.28, 988);
+      } else if (stickerId === 'sticker_unicorn') {
+        playTone(340, 0, 0.12, 'sawtooth', 0.26, 720);
+        playTone(680, 0.11, 0.15, 'triangle', 0.32, 460);
+      } else if (stickerId === 'sticker_trophy') {
+        playFanfare();
       } else {
         playPop(3);
       }

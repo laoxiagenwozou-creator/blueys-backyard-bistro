@@ -1084,11 +1084,26 @@ body {
 }
 
 .shop-grid {
-  padding: 12px 20px 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 12px;
+  padding: 10px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
+}
+
+.shop-sec-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  border-left: 5px solid var(--gold);
+  padding-left: 10px;
+}
+
+.shop-sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
 }
 
 .shop-item {
@@ -1322,6 +1337,11 @@ body {
 .action-btn.danger-soft {
   background: #FFE5EA;
   color: #C94662;
+}
+
+.action-btn.danger-solid {
+  background: #E85A6B;
+  color: #FFFFFF;
 }
 
 /* ---- Menu Picture Book Modal ---- */
